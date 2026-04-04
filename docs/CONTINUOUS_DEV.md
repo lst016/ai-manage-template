@@ -12,9 +12,17 @@ V1.0 → V1.1 → V2.0 → V2.1 → V3.0 → V3.1
 ```
 
 ## 执行策略
-1. 每个版本完整执行: brainstorming → writing-plans → subagent → verification
+1. 每个版本完整执行: brainstorming → writing-plans → subagent → **QA验证** → verification
 2. 版本结束后自动进入下一个版本
 3. 每个版本创建 MD 文档记录变更
+
+## QA 要求
+**每个版本必须通过 QA 才能结束！**
+- 前端: 浏览器测试 (http://localhost:5173)
+- 后端: curl 接口测试
+- 报错必须修复后才能继续
+
+## 当前版本状态
 
 ## 待执行
 - V1.1: 增强搜索 + AI 对话

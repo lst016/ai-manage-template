@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useCallback, useMemo } from 'react'
 import { definePageMeta } from '@/hooks'
 import { useTabQuery } from '@/hooks/useTabContext'

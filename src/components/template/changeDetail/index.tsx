@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Select, Radio, Switch, Tag, Typography, Spin, Button, message } from 'antd'

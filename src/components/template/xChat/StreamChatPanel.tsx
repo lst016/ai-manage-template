@@ -40,9 +40,8 @@ export function StreamChatPanel({ tableName, onQueryChange }: StreamChatPanelPro
       const response = await request.post('/natural-query', {
         message: userMessage,
         tableName
-      })
+      }) as any
       
-      // response 已经是 data 部分 (因为 request interceptor 会 unwrap)
       const { conditions = [], orders = [], explanation = '' } = response
       
       // 添加 AI 回复

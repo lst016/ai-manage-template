@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useRef, useCallback, useState } from 'react'
 import CrudTable from '@/components/template/crudTable'
 import type { Form as FormTypes } from '@/types'

@@ -5,13 +5,10 @@ import {useTranslation as t} from '@/hooks/useTranslation'
 import {useAppStore} from '@/store/useAppStore'
 import SideMenu from '@/components/layout/SideMenu'
 import {SettingModal, SettingModalRef} from '@/components/layout'
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useRef} from 'react'
 import PageTabs from '@/components/layout/PageTabs'
 import {useLocation, useSearchParams} from 'react-router-dom'
 import {usePageStore} from '@/store/usePageStore'
-import {useAuthStore} from '@/store/useAuthStore'
-import PageLoading from '@/layouts/PageLoading'
-
 const {Header, Sider, Content} = AntLayout
 
 function useIframeTab() {

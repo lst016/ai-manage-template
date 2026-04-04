@@ -47,7 +47,7 @@ public class DynamicController {
     /**
      * 获取表配置
      */
-    @GetMapping("/config/{tableName}")
+    @GetMapping("/dynamic/config/{tableName}")
     public Result<TableConfigDTO> getTableConfig(@PathVariable String tableName) {
         return Result.success(dynamicTableService.getTableConfig(tableName));
     }
@@ -76,7 +76,7 @@ public class DynamicController {
     /**
      * 自然语言查询
      */
-    @PostMapping("/natural-query")
+    @PostMapping("/dynamic/natural-query")
     public Result<NaturalQueryResponse> naturalQuery(@RequestBody NaturalQueryRequest request) {
         NaturalQueryResponse response = aiChatService.naturalQuery(
             request.getMessage(), 

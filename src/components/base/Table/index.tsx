@@ -13,7 +13,6 @@ import './index.scss'
 import { filterEmptyFields, reduceData } from '@/utils'
 import { usePagination } from '@/hooks'
 import { useDictStore } from '@/store/useDictStore'
-import { useTranslation } from '@/hooks/useTranslation'
 import copy from 'copy-to-clipboard'
 
 /** 基础表格组件 props */
