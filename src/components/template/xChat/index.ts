@@ -1,1 +1,1 @@
-export { default as StreamChatPanel } from './StreamChatPanel'
+export { StreamChatPanel } from './StreamChatPanel'
