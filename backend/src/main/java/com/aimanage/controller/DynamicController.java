@@ -55,7 +55,7 @@ public class DynamicController {
     /**
      * 动态查询数据
      */
-    @PostMapping("/query")
+    @PostMapping("/dynamic/query")
     public Result<DynamicQueryResponse> queryData(@RequestBody DynamicQueryRequest request) {
         return Result.success(dynamicTableService.queryData(request));
     }
