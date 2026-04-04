@@ -15,10 +15,12 @@ import java.util.stream.Collectors;
 public class DynamicTableService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final PermissionService permissionService;
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DynamicTableService.class);
 
-    public DynamicTableService(JdbcTemplate jdbcTemplate) {
+    public DynamicTableService(JdbcTemplate jdbcTemplate, PermissionService permissionService) {
         this.jdbcTemplate = jdbcTemplate;
+        this.permissionService = permissionService;
     }
 
     /**
@@ -85,6 +87,16 @@ public class DynamicTableService {
      * 动态查询数据
      */
     public DynamicQueryResponse queryData(DynamicQueryRequest request) {
+        // TODO: 从 SecurityContext 或请求头获取实际用户ID
+        Long userId = 1L; // 临时使用默认用户
+
+        // 检查表权限
+        if (!permissionService.hasTablePermission(request.getTableName(), userId, "read")) {
+            DynamicQueryResponse errorResponse = new DynamicQueryResponse();
+            errorResponse.setSuccess(false);
+            return errorResponse;
+        }
+
         String tableName = request.getTableName();
         List<DynamicQueryRequest.SearchCondition> conditions = request.getConditions();
         List<DynamicQueryRequest.OrderCondition> orders = request.getOrders();

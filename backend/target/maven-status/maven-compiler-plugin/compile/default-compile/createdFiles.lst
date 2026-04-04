@@ -1,4 +1,5 @@
 com/aimanage/dto/DynamicQueryResponse.class
+com/aimanage/service/PermissionService.class
 com/aimanage/dto/TableRelationDTO$Relation.class
 com/aimanage/dto/TableConfigDTO$TableColumn.class
 com/aimanage/dto/DynamicQueryRequest$SearchCondition.class
@@ -6,9 +7,11 @@ com/aimanage/config/AppConfig.class
 com/aimanage/AiManageApplication.class
 com/aimanage/service/DynamicTableService.class
 com/aimanage/dto/DynamicQueryRequest.class
+com/aimanage/dto/TablePermissionDTO$FieldPermission.class
 com/aimanage/dto/TableRelationDTO.class
 com/aimanage/dto/TableConfigDTO$SearchColumn.class
 com/aimanage/service/AiChatService.class
+com/aimanage/dto/TablePermissionDTO.class
 com/aimanage/dto/NaturalQueryResponse.class
 com/aimanage/dto/TableConfigDTO.class
 com/aimanage/dto/DynamicQueryRequest$OrderCondition.class

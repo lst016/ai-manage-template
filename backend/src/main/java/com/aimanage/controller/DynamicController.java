@@ -3,6 +3,7 @@ package com.aimanage.controller;
 import com.aimanage.dto.*;
 import com.aimanage.service.AiChatService;
 import com.aimanage.service.DynamicTableService;
+import com.aimanage.service.PermissionService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,10 +16,12 @@ public class DynamicController {
 
     private final DynamicTableService dynamicTableService;
     private final AiChatService aiChatService;
+    private final PermissionService permissionService;
 
-    public DynamicController(DynamicTableService dynamicTableService, AiChatService aiChatService) {
+    public DynamicController(DynamicTableService dynamicTableService, AiChatService aiChatService, PermissionService permissionService) {
         this.dynamicTableService = dynamicTableService;
         this.aiChatService = aiChatService;
+        this.permissionService = permissionService;
     }
 
     /**
@@ -102,6 +105,16 @@ public class DynamicController {
     @GetMapping("/dynamic/relations/{tableName}")
     public Result<TableRelationDTO> getTableRelations(@PathVariable String tableName) {
         return Result.success(dynamicTableService.getTableRelations(tableName));
+    }
+
+    /**
+     * 获取表权限配置
+     */
+    @GetMapping("/dynamic/permission/{tableName}")
+    public Result<TablePermissionDTO> getTablePermission(
+            @PathVariable String tableName,
+            @RequestHeader(value = "X-User-Id", required = false, defaultValue = "1") Long userId) {
+        return Result.success(permissionService.getTablePermission(tableName, userId));
     }
 
     /**
