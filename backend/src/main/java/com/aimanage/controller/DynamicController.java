@@ -124,4 +124,12 @@ public class DynamicController {
     public Result<DynamicQueryResponse> queryWithJoin(@RequestBody DynamicQueryRequest request) {
         return Result.success(dynamicTableService.queryWithJoin(request));
     }
+
+    /**
+     * 统计分析 (COUNT, SUM, AVG, MAX, MIN, GROUP BY)
+     */
+    @PostMapping("/dynamic/analyze")
+    public Result<List<Map<String, Object>>> analyze(@RequestBody AnalyzeRequest request) {
+        return Result.success(dynamicTableService.analyze(request));
+    }
 }

@@ -6,6 +6,7 @@ com/aimanage/dto/DynamicQueryRequest$SearchCondition.class
 com/aimanage/config/AppConfig.class
 com/aimanage/AiManageApplication.class
 com/aimanage/service/DynamicTableService.class
+com/aimanage/dto/AnalyzeRequest.class
 com/aimanage/dto/DynamicQueryRequest.class
 com/aimanage/dto/TablePermissionDTO$FieldPermission.class
 com/aimanage/dto/TableRelationDTO.class

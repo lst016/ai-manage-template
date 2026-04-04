@@ -1,5 +1,6 @@
 package com.aimanage.service;
 
+import com.aimanage.dto.AnalyzeRequest;
 import com.aimanage.dto.NaturalQueryResponse;
 import com.aimanage.dto.TableConfigDTO;
 import com.aimanage.dto.DynamicQueryRequest;
@@ -311,5 +312,48 @@ public class DynamicTableService {
         response.setSuccess(true);
         
         return response;
+    }
+
+    /**
+     * 执行统计分析 (COUNT, SUM, AVG, MAX, MIN)
+     */
+    public List<Map<String, Object>> analyze(AnalyzeRequest request) {
+        String tableName = request.getTableName();
+        List<String> metrics = request.getMetrics();
+        List<String> groupBy = request.getGroupBy();
+        List<DynamicQueryRequest.SearchCondition> conditions = request.getConditions();
+
+        // 构建 SELECT 子句
+        StringBuilder select = new StringBuilder();
+        if (groupBy != null && !groupBy.isEmpty()) {
+            select.append(String.join(", ", groupBy));
+            select.append(", ");
+        }
+        select.append(String.join(", ", metrics));
+
+        // 构建 SQL
+        StringBuilder sql = new StringBuilder("SELECT ").append(select).append(" FROM ").append(tableName);
+        List<Object> params = new ArrayList<>();
+
+        // WHERE 条件
+        if (conditions != null && !conditions.isEmpty()) {
+            sql.append(" WHERE ");
+            for (int i = 0; i < conditions.size(); i++) {
+                if (i > 0) sql.append(" AND ");
+                DynamicQueryRequest.SearchCondition cond = conditions.get(i);
+                sql.append(cond.getField()).append(" LIKE ?");
+                params.add("%" + cond.getValue() + "%");
+            }
+        }
+
+        // GROUP BY
+        if (groupBy != null && !groupBy.isEmpty()) {
+            sql.append(" GROUP BY ").append(String.join(", ", groupBy));
+        }
+
+        log.info("Analyze SQL: {} params: {}", sql, params);
+
+        // 执行查询
+        return jdbcTemplate.queryForList(sql.toString(), params.toArray());
     }
 }

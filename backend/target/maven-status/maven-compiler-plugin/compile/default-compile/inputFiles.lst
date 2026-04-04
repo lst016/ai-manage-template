@@ -1,6 +1,7 @@
 /Users/lst01/Desktop/agent/projects/ai-manage-template/backend/src/main/java/com/aimanage/dto/TableRelationDTO.java
 /Users/lst01/Desktop/agent/projects/ai-manage-template/backend/src/main/java/com/aimanage/dto/TableConfigDTO.java
 /Users/lst01/Desktop/agent/projects/ai-manage-template/backend/src/main/java/com/aimanage/service/PermissionService.java
+/Users/lst01/Desktop/agent/projects/ai-manage-template/backend/src/main/java/com/aimanage/dto/AnalyzeRequest.java
 /Users/lst01/Desktop/agent/projects/ai-manage-template/backend/src/main/java/com/aimanage/controller/DynamicController.java
 /Users/lst01/Desktop/agent/projects/ai-manage-template/backend/src/main/java/com/aimanage/dto/NaturalQueryResponse.java
 /Users/lst01/Desktop/agent/projects/ai-manage-template/backend/src/main/java/com/aimanage/controller/Result.java
