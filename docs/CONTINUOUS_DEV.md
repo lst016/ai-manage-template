@@ -1,7 +1,7 @@
 # 持续开发任务
 
 ## 状态
-- 当前版本: V3.1 ✅ 完成 (2026-04-05)
+- 当前版本: V3.1 前端实现中 (2026-04-05)
 - 下个版本: 已完成全部计划版本
 - 运行时间: 5 小时 (00:00 - 05:00)
 - 每次执行间隔: 30 分钟
@@ -45,6 +45,9 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅
 ### V3.0 完成内容 (2026-04-05)
 - [x] 统计分析后端 API (POST /api/dynamic/analyze)
 - [x] AnalyzeRequest DTO
+- [x] StatChart 图表组件 (echarts-for-react)
+- [x] AnalysisPage 分析页面 (/aiDynamic/analysis)
+- [x] 支持 bar/line/pie 图表类型
 
 ### V3.1 完成内容 (2026-04-05)
 - [x] 需求转接后端 API (POST/GET/PUT /api/handoff)
@@ -68,6 +71,4 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅
 
 ## 待前端实现（未完成）
 - V2.0: AI 外键推断
-- V3.0: 图表组件 (StatChart)
-- V3.0: 分析页面 (AnalysisPage)
 - V3.1: 前端需求转接 UI
