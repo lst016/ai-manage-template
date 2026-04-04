@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, Button, Drawer, message } from 'antd'
 import { RobotOutlined } from '@ant-design/icons'
 import CrudTable from '@/components/template/crudTable'
 import { StreamChatPanel } from '@/components/template/xChat'
-import { getTableConfig, naturalQuery, type SearchCondition, type OrderCondition } from '@/api/aiChat'
+import { useAiQueryStore } from '@/store/useAiQueryStore'
 import type { Form as FormTypes } from '@/types'
 import type { Table } from '@/types'
 import { definePageMeta } from '@/hooks'
@@ -43,17 +43,18 @@ const getTableColumns = (): Table.Column<any>[] => {
 
 export default function AiDynamicTablePage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const { conditions: aiConditions, orders: aiOrders, clearQuery } = useAiQueryStore()
 
-  // AI 查询条件
-  let aiConditions: SearchCondition[] = []
-  let aiOrders: OrderCondition[] = []
+  // AI 查询条件变化时，强制刷新表格
+  useEffect(() => {
+    if (aiConditions.length > 0) {
+      // 表格会通过 key 变化自动刷新
+    }
+  }, [aiConditions])
 
-  // AI 触发查询条件变化
-  const handleAiQueryChange = (conditions: SearchCondition[], orders: OrderCondition[]) => {
-    aiConditions = conditions
-    aiOrders = orders
-    message.success('AI 已更新查询条件，表格将自动刷新')
-    // 刷新表格 - 通过改变 key 强制重新渲染
+  const handleAiQueryChange = (conditions: any[], orders: any[]) => {
+    setDrawerOpen(false)
+    // 强制刷新表格
     window.location.reload()
   }
 
@@ -74,10 +75,10 @@ export default function AiDynamicTablePage() {
           },
         ]}
         processSearchData={(data) => {
-          // 合并 AI 条件和手动搜索条件
+          // 合并 AI 条件和手动条件
           const conditions: any[] = []
 
-          // 添加 AI 条件
+          // AI 条件
           aiConditions.forEach(c => {
             conditions.push({
               field: c.field,
@@ -86,7 +87,7 @@ export default function AiDynamicTablePage() {
             })
           })
 
-          // 添加手动搜索条件
+          // 手动搜索条件
           Object.entries(data).forEach(([key, value]) => {
             if (value !== undefined && value !== null && value !== '') {
               conditions.push({
