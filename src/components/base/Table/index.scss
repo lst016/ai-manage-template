@@ -1,0 +1,58 @@
+$table-body-height: 630px;
+
+.base-table-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0; // 🔥 flex 布局下必须
+
+  /* 表格撑满容器：数据少时 body 也保持最小高度 */
+  .ant-table-wrapper {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .ant-table-body {
+    min-height: var(--table-body-height, $table-body-height);
+  }
+
+  /* 单元格内容溢出省略，悬浮由 Tooltip 显示完整内容 */
+  .base-table-cell-ellipsis {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* copy 样式：整格 flex，文字省略，图标不收缩 */
+  .base-table-copy {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .base-table-copy .base-table-cell-ellipsis {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .base-table-copy-icon {
+    flex-shrink: 0;
+    cursor: pointer;
+    font-size: 12px;
+    color: #999;
+  }
+
+  .base-table-copy-icon:hover {
+    color: #1677ff;
+  }
+
+  .base-table-empty {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

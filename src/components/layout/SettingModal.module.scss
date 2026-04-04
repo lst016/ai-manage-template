@@ -1,0 +1,15 @@
+.tzLabel {
+  font-weight: 500;
+
+  &--positive {
+    color: #ff4d4f;
+  }
+
+  &--zero {
+    color: #000;
+  }
+
+  &--negative {
+    color: #52c41a;
+  }
+}

@@ -1,0 +1,27 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: ai-manage-backend
+  
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3307/aimanage?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: root123
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+# AI 配置
+ai:
+  api:
+    base-url: http://localhost:5337/v1
+    key: sk-3eQOilDNxUQs5oZ14hGOZa9914OeXBPYhvr70gQrfXjhrtv0
+    model: MiniMax-M2.7-highspeed
+
+logging:
+  level:
+    com.aimanage: DEBUG
+    org.springframework.jdbc: DEBUG

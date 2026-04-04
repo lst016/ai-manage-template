@@ -1,0 +1,21 @@
+.dynamic-table-page {
+    height: 100%;
+    padding: 16px;
+    background: #f0f2f5;
+
+    .ant-card {
+        height: 100%;
+        
+        .ant-card-body {
+            height: calc(100% - 57px);
+            padding: 12px;
+        }
+    }
+}
+
+.ai-chat-drawer {
+    .ant-drawer-body {
+        padding: 0;
+        height: 100%;
+    }
+}

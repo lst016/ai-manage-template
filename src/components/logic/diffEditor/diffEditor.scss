@@ -1,0 +1,262 @@
+// 组件自身样式（仅对比区域，不含外部 topbar/footer 等）
+@use 'sass:color';
+@use '@/styles/variables' as *;
+
+$border-color: #d9d9d9;
+$border-color-light: #e0e0e0;
+$text-color: rgba(0, 0, 0, 0.88);
+$scrollbar-thumb: #bfbfbf;
+$scrollbar-track: #f5f5f5;
+
+.base-diff-editor-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  border-radius: 2px;
+  background: #fff;
+
+  &[data-readonly] .diff-editor-column {
+    user-select: none;
+    cursor: not-allowed;
+  }
+
+  &[data-show-only-changes] {
+    .diff-panel,
+    .diff-lines {
+      background: #fff;
+    }
+
+    .diff-line-whole,
+    .diff-line-value-only,
+    .diff-line-placeholder-block {
+      background: #fff;
+    }
+  }
+}
+
+.base-diff-editor {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  line-height: 1.5;
+  gap: 0;
+}
+
+/* 列容器：仅垂直滚动，顶部 header 不随水平滚动 */
+.diff-editor-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid $border-color;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: $scrollbar-thumb $scrollbar-track;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $scrollbar-track;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $scrollbar-thumb;
+    border-radius: 4px;
+    min-height: 40px;
+
+    &:hover {
+      background: #999;
+    }
+  }
+}
+
+/* 内容区：水平滚动，带可见横向滚动条 */
+.diff-editor-content-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+
+  scrollbar-width: thin;
+  scrollbar-color: $scrollbar-thumb $scrollbar-track;
+
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $scrollbar-track;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $scrollbar-thumb;
+    border-radius: 4px;
+    min-width: 40px;
+
+    &:hover {
+      background: #999;
+    }
+  }
+}
+
+.base-diff-editor-header {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  min-width: 0;
+  background: #fff;
+
+  .base-diff-editor-header-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-color;
+
+    .version-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2BA471;
+      background: #E3F9E9;
+      border: 1px solid #2BA471;
+      border-radius: 4px;
+    }
+  }
+
+  .base-diff-editor-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .diff-editor-copy-btn {
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    cursor: pointer;
+    color: $diff-del;
+    border: 1px solid $diff-del;
+    background: transparent;
+    border-radius: 4px;
+    outline: none;
+
+    &:hover {
+      color: color.adjust($diff-del, $lightness: 8%);
+      border-color: color.adjust($diff-del, $lightness: 8%);
+      background: $diff-del-bg;
+    }
+
+    &:active {
+      color: color.adjust($diff-del, $lightness: -6%);
+      border-color: color.adjust($diff-del, $lightness: -6%);
+    }
+  }
+}
+
+.diff-panel {
+  flex: none;
+  min-width: 0;
+  background: #fff;
+  border: none;
+}
+
+/* 左右两栏之间的间隔 */
+.diff-panel-divider {
+  width: 12px;
+  min-width: 12px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.diff-lines {
+  padding: 8px 12px;
+  white-space: pre;
+  min-width: min-content;
+  background: #fff;
+}
+
+.diff-line {
+  min-height: 1.5em;
+
+  .diff-line-inner {
+    display: inline;
+  }
+}
+
+.diff-line-same {
+  color: $text-color;
+}
+
+/* 整行高亮：左栏=新增背景，右栏=删除背景；字体沿用红色 */
+.diff-panel-left .diff-line-whole {
+  background: $diff-add-bg;
+
+  .diff-line-inner {
+    color: #c00 !important;
+  }
+}
+
+.diff-panel-right .diff-line-whole {
+  background: $diff-del-bg;
+
+  .diff-line-inner {
+    color: #c00 !important;
+  }
+}
+
+/* 仅 value 高亮：修改背景；变更 value 字体红色 */
+.diff-line-value-only {
+  background: $diff-mod-bg;
+
+  .diff-value {
+    color: #c00 !important;
+  }
+}
+
+/* 连续占位：左栏占位=删除色，右栏占位=新增色；块内图标居中 */
+.diff-line-placeholder-block {
+  position: relative;
+  min-height: 1.5em;
+
+  .diff-line-placeholder-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    display: block;
+    pointer-events: none;
+
+    &.diff-line-placeholder-icon--small {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.diff-panel-left .diff-line-placeholder-block {
+  background: $diff-del-bg;
+}
+
+.diff-panel-right .diff-line-placeholder-block {
+  background: $diff-add-bg;
+}

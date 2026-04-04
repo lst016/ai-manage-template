@@ -1,0 +1,24 @@
+.step-form {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .step-form-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 0;
+  }
+
+  .step-form-step--hidden {
+    display: none;
+  }
+
+  .step-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 0;
+    border-top: 1px solid #f0f0f0;
+  }
+}

@@ -1,0 +1,48 @@
+#1. 凭证与密钥 (Secrets)
+**/.env
+**/.env.*
+**/*secret*
+**/*token*
+**/*key*
+**/*credential*
+**/*credentials*
+**/*.pem
+**/*.p12
+**/*.pfx
+**/id_rsa
+**/id_ed25519
+**/tokens.json
+#2. 静态资源、构建产物与二进制 
+**/*.bin 
+**/*.exe 
+**/*.dll 
+**/*.so 
+**/dist/** 
+**/build/** 
+**/target/**
+#3. 数据转储与日志 (Data Dumps & Logs)
+**/*.csv
+**/*.parquet
+**/*.xlsx
+**/*.jsonl
+**/*.ndjson
+**/tq_results.json
+**/*.db 
+**/*.sqlite 
+**/core 
+**/*.dmp 
+**/*.stackdump
+**/downloads/**
+**/data/**
+**/dataset/**
+**/dump/**
+**/logs/**
+**/tmp/**
+**/node_modules/**
+# 4. IDE、依赖与 AI 元数据 
+**/.cursor/ 
+**/.vscode/ 
+**/.idea/ 
+**/node_modules/ 
+**/vendor/ 
+**/__pycache__/

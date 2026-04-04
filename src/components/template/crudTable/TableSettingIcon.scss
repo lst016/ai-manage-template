@@ -1,0 +1,69 @@
+.table-setting-sortable-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+
+  .table-setting-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ant-color-text-tertiary);
+    font-size: 14px;
+    cursor: grab;
+    flex-shrink: 0;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:hover {
+      color: var(--ant-color-text-secondary);
+    }
+  }
+}
+
+.table-setting-order-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  user-select: none;
+  flex: 1;
+  min-width: 0;
+
+  .table-setting-order-icons {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    flex-shrink: 0;
+    width: 28px;
+    min-width: 28px;
+
+    .table-setting-order-btn {
+      color: var(--ant-color-text-tertiary);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--ant-color-primary);
+      }
+    }
+
+    .table-setting-order-placeholder {
+      visibility: hidden;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .ant-checkbox-wrapper {
+    flex: 1;
+    margin-inline-start: 0;
+  }
+}

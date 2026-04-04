@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # MySQL 测试数据库
+  mysql-test:
+    image: mysql:8.0
+    container_name: aimanage-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: aimanage
+      MYSQL_USER: aimanage
+      MYSQL_PASSWORD: aimanage123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Oracle Express (可选，如需Oracle测试)
+  # 注意：Oracle XE Docker镜像较大，首次下载需要时间
+  oracle-test:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: aimanage-oracle
+    environment:
+      ORACLE_PASSWORD: aimanage123
+      ORACLE_DATABASE: ORCL
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
+volumes:
+  mysql-data:
+  oracle-data:

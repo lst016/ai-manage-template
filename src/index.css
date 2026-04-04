@@ -1,0 +1,59 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { height: 100%; }
+
+/* 隐藏滚动条但保留滚动 */
+.scrollbar-hide {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Opera */
+}
+
+.row-start {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.row-end {
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: row;
+}
+
+.row-center {
+  display: flex;
+  justify-content: center;
+  flex-direction: row;
+}
+
+.row-between {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+}
+
+.column-start {
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: column;
+}
+
+.column-end {
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: column;
+}
+
+.column-center {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.column-between {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+}

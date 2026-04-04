@@ -1,0 +1,79 @@
+import request from '@/request'
+
+/**
+ * 动态表格 API
+ */
+
+// 获取所有表
+export const getAllTables = () => request.get('/dynamic/tables')
+
+// 获取表配置
+export const getTableConfig = (tableName: string) => 
+    request.get(`/dynamic/config/${tableName}`)
+
+// 动态查询数据
+export interface SearchCondition {
+    field: string
+    operator: string
+    value: any
+}
+
+export interface OrderCondition {
+    field: string
+    direction: 'asc' | 'desc'
+}
+
+export interface QueryRequest {
+    tableName: string
+    conditions?: SearchCondition[]
+    orders?: OrderCondition[]
+    page?: number
+    pageSize?: number
+}
+
+export const queryData = (data: QueryRequest) => 
+    request.post('/dynamic/query', data)
+
+/**
+ * AI 聊天 API
+ */
+
+// 自然语言转查询
+export interface NaturalQueryRequest {
+    message: string
+    tableName: string
+    currentConditions?: Record<string, unknown>
+    sessionId?: string
+}
+
+export interface NaturalQueryResponse {
+    message: string
+    type: 'text' | 'query_conditions' | 'analysis'
+    conditions?: SearchCondition[]
+    orders?: OrderCondition[]
+    tableConfig?: {
+        searchColumns: any[]
+        tableColumns: any[]
+    }
+    data?: {
+        dataList: any[]
+        total: number
+        current: number
+        pageSize: number
+    }
+    analysis?: string
+}
+
+export const naturalQuery = (data: NaturalQueryRequest) => 
+    request.post('/ai/natural-query', data)
+
+// 分析数据
+export const analyzeData = (data: {
+    message: string
+    tableName: string
+    conditions?: SearchCondition[]
+}) => request.post('/ai/analyze', data)
+
+// 获取推荐问题
+export const getSuggestions = (tableName: string) => 
+    request.get(`/ai/suggestions/${tableName}`)

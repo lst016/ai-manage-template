@@ -1,0 +1,32 @@
+.base-number-range {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 4px;
+  width: 100%;
+
+  .base-number-range-input {
+    flex: 1 1 0;
+    min-width: 0;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+
+    &.ant-input-number {
+      padding: 0;
+    }
+
+    .ant-input-number-input {
+      text-align: center;
+    }
+  }
+
+  .base-number-range-sep {
+    flex-shrink: 0;
+    padding: 0 6px;
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 14px;
+    font-weight: 500;
+    user-select: none;
+  }
+}

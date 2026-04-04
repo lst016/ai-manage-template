@@ -1,0 +1,261 @@
+// 纯文本对比器自身样式（不引用其他组件）
+@use '@/styles/variables' as *;
+
+$border-color: #d9d9d9;
+$text-color: rgba(0, 0, 0, 0.88);
+$scrollbar-thumb: #bfbfbf;
+$line-num-bg: #f5f5f5;
+
+.text-diff-viewer-wrap.base-diff-editor-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.base-diff-editor {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  gap: 0;
+}
+
+/* 列容器：仅垂直滚动，顶部 header 不随水平滚动 */
+.diff-editor-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $border-color;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: $scrollbar-thumb $line-num-bg;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: $line-num-bg;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $scrollbar-thumb;
+    border-radius: 4px;
+    min-height: 40px;
+
+    &:hover {
+      background: #999;
+    }
+  }
+}
+
+/* 内容区：水平滚动，带可见横向滚动条 */
+.diff-editor-content-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+
+  scrollbar-width: thin;
+  scrollbar-color: $scrollbar-thumb $line-num-bg;
+
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: $line-num-bg;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $scrollbar-thumb;
+    border-radius: 4px;
+    min-width: 40px;
+
+    &:hover {
+      background: #999;
+    }
+  }
+}
+
+.base-diff-editor-header {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #fff;
+
+  .base-diff-editor-header-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-color;
+
+    .version-badge {
+      padding: 2px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2ba471;
+      background: #e3f9e9;
+      border: 1px solid #2ba471;
+      border-radius: 4px;
+    }
+  }
+
+  .base-diff-editor-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .diff-editor-copy-btn {
+    padding: 4px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    color: $diff-del;
+    border: 1px solid $diff-del;
+    background: transparent;
+    border-radius: 4px;
+    outline: none;
+
+    &:hover {
+      background: $diff-del-bg;
+    }
+  }
+}
+
+.diff-panel-divider {
+  width: 12px;
+  min-width: 12px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.diff-panel {
+  flex: none;
+  min-width: 0;
+}
+
+.diff-lines {
+  padding: 8px 12px;
+  white-space: pre;
+  min-width: min-content;
+}
+
+.diff-line {
+  min-height: 1.5em;
+
+  .diff-line-inner {
+    display: inline;
+  }
+}
+
+.diff-line-same {
+  color: $text-color;
+}
+
+.diff-panel-left .diff-line-whole {
+  background: $diff-add-bg;
+  .diff-line-inner {
+    color: #c00 !important;
+  }
+}
+
+.diff-panel-right .diff-line-whole {
+  background: $diff-del-bg;
+  .diff-line-inner {
+    color: #c00 !important;
+  }
+}
+
+.diff-line-placeholder-block {
+  position: relative;
+  min-height: 1.5em;
+
+  .diff-line-placeholder-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+
+    &.diff-line-placeholder-icon--small {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.diff-panel-left .diff-line-placeholder-block {
+  background: $diff-del-bg;
+}
+
+.diff-panel-right .diff-line-placeholder-block {
+  background: $diff-add-bg;
+}
+
+/* 行号列、占位块行号、修改 word 红色高亮 */
+.base-diff-editor-wrap[data-text-diff] {
+  .diff-line {
+    display: flex;
+    align-items: flex-start;
+
+    .text-diff-line-num {
+      flex-shrink: 0;
+      width: 48px;
+      padding-right: 12px;
+      text-align: right;
+      color: #999;
+      user-select: none;
+      background: $line-num-bg;
+    }
+
+    .diff-line-inner {
+      flex: 1;
+      min-width: min-content;
+    }
+
+    .text-diff-word-changed {
+      color: #c00;
+    }
+  }
+
+  .diff-line-placeholder-block.text-diff-placeholder-with-num {
+    display: flex;
+    align-items: stretch;
+
+    .text-diff-line-num {
+      flex-shrink: 0;
+      width: 48px;
+      padding-right: 12px;
+      background: $line-num-bg;
+    }
+
+    .text-diff-placeholder-cell {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+
+    .diff-line-placeholder-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  }
+}

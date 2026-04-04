@@ -1,0 +1,9 @@
+// 全局 SCSS 变量（可被各组件 @use 引用）
+
+// Diff 对比：新增 / 删除 / 修改
+$diff-add: #2ba471;
+$diff-add-bg: rgba(43, 164, 113, 0.12);
+$diff-del: #d54941;
+$diff-del-bg: rgba(213, 73, 65, 0.12);
+$diff-mod: #0052d9;
+$diff-mod-bg: rgba(0, 82, 217, 0.12);

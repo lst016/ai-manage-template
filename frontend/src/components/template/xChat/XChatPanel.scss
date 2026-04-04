@@ -1,0 +1,18 @@
+.x-chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+}
+
+.x-chat-panel .ant-sender {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.x-chat-panel .ant-bubble-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}

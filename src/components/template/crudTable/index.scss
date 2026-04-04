@@ -1,0 +1,39 @@
+.crud-table-wrapper {
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+
+  .search-form-container {
+    flex: 0 0 auto;
+  }
+
+  .base-table-container {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .crud-table-row-start {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .crud-table-selected-count {
+    font-size: 14px;
+    height: 32px;
+    line-height: 32px;
+    padding: 0 15px;
+    background-color: #f5f7fa;
+    border-radius: 4px;
+    margin-right: 10px;
+    margin-left: 8px;
+
+    .crud-table-close-icon {
+      margin-left: 4px;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+  }
+}

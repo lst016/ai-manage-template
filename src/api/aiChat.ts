@@ -1,0 +1,37 @@
+import request from '@/request'
+
+// 获取表配置
+export const getTableConfig = (tableName: string) =>
+  request.get<any, any>(`/dynamic/config/${tableName}`)
+
+// 动态查询数据
+export const queryData = (params: QueryRequest) =>
+  request.post<any, any>('/dynamic/query', params)
+
+// 自然语言查询
+export const naturalQuery = (params: { message: string; tableName: string }) =>
+  request.post<any, any>('/dynamic/natural-query', params)
+
+// AI 数据分析
+export const analyzeData = (params: { data: string; question: string }) =>
+  request.post<any, any>('/dynamic/analyze', params)
+
+// 查询请求类型
+export interface QueryRequest {
+  tableName: string
+  conditions: SearchCondition[]
+  orders: OrderCondition[]
+}
+
+// 搜索条件
+export interface SearchCondition {
+  field: string
+  operator: 'like' | 'eq' | 'gt' | 'lt' | 'between'
+  value: any
+}
+
+// 排序条件
+export interface OrderCondition {
+  field: string
+  sort: 'ASC' | 'DESC'
+}

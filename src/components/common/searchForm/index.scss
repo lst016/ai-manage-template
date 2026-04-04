@@ -1,0 +1,93 @@
+.search-form-container {
+  margin-bottom: 16px;
+  background: #fff;
+  border-radius: 8px;
+
+  .search-form-alert {
+    margin-bottom: 16px;
+  }
+
+  .search-form-area {
+    .ant-form-item {
+      padding: 2px 16px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 6px;
+      overflow: hidden;
+
+      &.ant-form-item-has-error {
+        border-color: #ff4d4f;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: visible;
+
+        .ant-form-item-explain {
+          position: absolute;
+          left: 0;
+          top: 35px;
+          font-size: 12px;
+        }
+      }
+    }
+
+    .ant-form-item-control {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ant-input,
+    .ant-select {
+      width: 100%;
+    }
+
+    .ant-input,
+    .ant-input-number,
+    .ant-input-number-input,
+    .ant-input-affix-wrapper,
+    .ant-select .ant-select-selector,
+    .ant-picker,
+    .ant-picker-input input,
+    .ant-color-picker-trigger,
+    .ant-upload.ant-upload-select {
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    .ant-picker {
+      width: 100%;
+    }
+    .ant-input:focus,
+    .ant-input-number:focus,
+    .ant-select-focused .ant-select-selector,
+    .ant-picker-focused {
+      border: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  .search-form-collapse {
+    line-height: 32px;
+    vertical-align: middle;
+    padding-left: 8px;
+    padding-right: 8px;
+    color: var(--ant-color-primary);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .search-form-hide {
+    height: 48px;
+    overflow: hidden;
+  }
+  .search-form-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .search-form-buttons-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

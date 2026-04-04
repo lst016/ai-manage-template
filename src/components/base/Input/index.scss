@@ -1,0 +1,13 @@
+.base-input {
+  width: 100%;
+}
+
+.base-input-number {
+  width: 100%;
+  min-width: 0;
+
+  .ant-input-number-input-wrap,
+  .ant-input-number-input {
+    width: 100% !important;
+  }
+}
