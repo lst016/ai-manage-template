@@ -43,4 +43,22 @@ public class DynamicQueryRequest {
         public String getSort() { return sort; }
         public void setSort(String sort) { this.sort = sort; }
     }
+
+    public static class JoinConfig {
+        private String type;      // LEFT, RIGHT, INNER
+        private String table;     // 关联表名
+        private String on;        // ON 条件，如 "a.id = b.user_id"
+
+        public String getType() { return type; }
+        public void setType(String type) { this.type = type; }
+        public String getTable() { return table; }
+        public void setTable(String table) { this.table = table; }
+        public String getOn() { return on; }
+        public void setOn(String on) { this.on = on; }
+    }
+
+    private List<JoinConfig> joins;
+
+    public List<JoinConfig> getJoins() { return joins; }
+    public void setJoins(List<JoinConfig> joins) { this.joins = joins; }
 }

@@ -95,4 +95,20 @@ public class DynamicController {
         String result = aiChatService.analyzeData(data, question);
         return Result.success(result);
     }
+
+    /**
+     * 获取表关联关系
+     */
+    @GetMapping("/dynamic/relations/{tableName}")
+    public Result<TableRelationDTO> getTableRelations(@PathVariable String tableName) {
+        return Result.success(dynamicTableService.getTableRelations(tableName));
+    }
+
+    /**
+     * JOIN 查询
+     */
+    @PostMapping("/dynamic/query/join")
+    public Result<DynamicQueryResponse> queryWithJoin(@RequestBody DynamicQueryRequest request) {
+        return Result.success(dynamicTableService.queryWithJoin(request));
+    }
 }

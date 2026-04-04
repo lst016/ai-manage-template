@@ -4,6 +4,10 @@ import request from '@/request'
 export const getTableConfig = (tableName: string) =>
   request.get<any, any>(`/dynamic/config/${tableName}`)
 
+// 获取表关联关系
+export const getTableRelations = (tableName: string) =>
+  request.get<any, any>(`/dynamic/relations/${tableName}`)
+
 // 动态查询数据
 export const queryData = (params: QueryRequest) =>
   request.post<any, any>('/dynamic/query', params)

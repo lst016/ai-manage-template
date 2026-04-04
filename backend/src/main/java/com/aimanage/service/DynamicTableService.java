@@ -4,6 +4,7 @@ import com.aimanage.dto.NaturalQueryResponse;
 import com.aimanage.dto.TableConfigDTO;
 import com.aimanage.dto.DynamicQueryRequest;
 import com.aimanage.dto.DynamicQueryResponse;
+import com.aimanage.dto.TableRelationDTO;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -185,5 +186,118 @@ public class DynamicTableService {
             return "switch";
         }
         return "input";
+    }
+
+    /**
+     * 获取表的外键关联关系
+     */
+    public TableRelationDTO getTableRelations(String tableName) {
+        TableRelationDTO dto = new TableRelationDTO();
+        dto.setTableName(tableName);
+        
+        // 从 INFORMATION_SCHEMA 读取外键关系
+        String sql = """
+            SELECT 
+                kcu.COLUMN_NAME as foreign_key,
+                kcu.REFERENCED_TABLE_NAME as target_table,
+                kcu.REFERENCED_COLUMN_NAME as target_key
+            FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE kcu
+            WHERE kcu.TABLE_SCHEMA = DATABASE()
+                AND kcu.TABLE_NAME = ?
+                AND kcu.REFERENCED_TABLE_NAME IS NOT NULL
+            """;
+        
+        List<TableRelationDTO.Relation> relations = new ArrayList<>();
+        
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, tableName);
+            for (Map<String, Object> row : rows) {
+                TableRelationDTO.Relation rel = new TableRelationDTO.Relation();
+                rel.setForeignKey((String) row.get("foreign_key"));
+                rel.setTargetTable((String) row.get("target_table"));
+                rel.setTargetKey((String) row.get("target_key"));
+                rel.setRelationType("many-to-one");
+                rel.setDescription(rel.getForeignKey() + " → " + rel.getTargetTable() + "." + rel.getTargetKey());
+                relations.add(rel);
+            }
+        } catch (Exception e) {
+            log.warn("获取表关系失败: {}", e.getMessage());
+        }
+        
+        dto.setRelations(relations);
+        return dto;
+    }
+
+    /**
+     * 执行 JOIN 查询
+     */
+    public DynamicQueryResponse queryWithJoin(DynamicQueryRequest request) {
+        String mainTable = request.getTableName();
+        List<DynamicQueryRequest.JoinConfig> joins = request.getJoins();
+        List<DynamicQueryRequest.SearchCondition> conditions = request.getConditions();
+        List<DynamicQueryRequest.OrderCondition> orders = request.getOrders();
+        int page = request.getPage() != null ? request.getPage() : 1;
+        int pageSize = request.getPageSize() != null ? request.getPageSize() : 25;
+        
+        StringBuilder sql = new StringBuilder("SELECT * FROM ").append(mainTable);
+        StringBuilder countSql = new StringBuilder("SELECT COUNT(*) FROM ").append(mainTable);
+        List<Object> params = new ArrayList<>();
+        List<Object> countParams = new ArrayList<>();
+        
+        // JOIN 子句
+        if (joins != null && !joins.isEmpty()) {
+            for (DynamicQueryRequest.JoinConfig join : joins) {
+                sql.append(" ").append(join.getType() != null ? join.getType() : "LEFT")
+                   .append(" JOIN ").append(join.getTable())
+                   .append(" ON ").append(join.getOn());
+                countSql.append(" ").append(join.getType() != null ? join.getType() : "LEFT")
+                   .append(" JOIN ").append(join.getTable())
+                   .append(" ON ").append(join.getOn());
+            }
+        }
+        
+        // WHERE 条件
+        if (conditions != null && !conditions.isEmpty()) {
+            StringBuilder where = new StringBuilder(" WHERE ");
+            for (int i = 0; i < conditions.size(); i++) {
+                if (i > 0) where.append(" AND ");
+                DynamicQueryRequest.SearchCondition cond = conditions.get(i);
+                where.append(cond.getField()).append(" LIKE ?");
+                params.add("%" + cond.getValue() + "%");
+                countParams.add("%" + cond.getValue() + "%");
+            }
+            String whereStr = where.toString().replace(" WHERE ", "");
+            sql.append(" WHERE ").append(whereStr);
+            countSql.append(where);
+        }
+        
+        // ORDER BY
+        if (orders != null && !orders.isEmpty()) {
+            sql.append(" ORDER BY ");
+            for (int i = 0; i < orders.size(); i++) {
+                if (i > 0) sql.append(", ");
+                DynamicQueryRequest.OrderCondition order = orders.get(i);
+                sql.append(order.getField()).append(" ").append(order.getSort() != null ? order.getSort() : "ASC");
+            }
+        }
+        
+        // 分页
+        int offset = (page - 1) * pageSize;
+        sql.append(" LIMIT ").append(pageSize).append(" OFFSET ").append(offset);
+        
+        log.info("JOIN Query SQL: {}", sql);
+        
+        // 执行计数查询
+        int total = jdbcTemplate.queryForObject(countSql.toString(), countParams.toArray(), Integer.class);
+        
+        // 执行数据查询
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql.toString(), params.toArray());
+        
+        DynamicQueryResponse response = new DynamicQueryResponse();
+        response.setData(rows);
+        response.setTotal(total);
+        response.setSuccess(true);
+        
+        return response;
     }
 }
