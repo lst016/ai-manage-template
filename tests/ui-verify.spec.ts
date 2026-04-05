@@ -17,13 +17,8 @@ const BASE_URL = 'http://localhost:5173'
 test.describe('AI Manage Template UI 验证', () => {
 
   test('1. 页面加载和表格显示', async ({ page }) => {
-    await page.goto(BASE_URL)
-    
-    // 等待页面加载
-    await page.waitForLoadState('networkidle')
-    
-    // 点击「用户管理」或导航到 sys_user 页面
-    await page.click('text=用户管理')
+    // 直接导航到 AI 动态表格页面
+    await page.goto(`${BASE_URL}/aiDynamic`)
     await page.waitForLoadState('networkidle')
     
     // 验证搜索栏显示
@@ -38,8 +33,7 @@ test.describe('AI Manage Template UI 验证', () => {
   })
 
   test('2. 搜索栏 - 状态下拉选择', async ({ page }) => {
-    await page.goto(BASE_URL)
-    await page.click('text=用户管理')
+    await page.goto(`${BASE_URL}/aiDynamic`)
     await page.waitForLoadState('networkidle')
     
     // 查找状态搜索栏（应该显示为 Select 下拉框，不是 Input）
@@ -62,8 +56,7 @@ test.describe('AI Manage Template UI 验证', () => {
   })
 
   test('3. AI 助手 - 自然语言查询', async ({ page }) => {
-    await page.goto(BASE_URL)
-    await page.click('text=用户管理')
+    await page.goto(`${BASE_URL}/aiDynamic`)
     await page.waitForLoadState('networkidle')
     
     // 点击「AI 助手」按钮
@@ -103,8 +96,7 @@ test.describe('AI Manage Template UI 验证', () => {
   })
 
   test('4. 表格数据展示', async ({ page }) => {
-    await page.goto(BASE_URL)
-    await page.click('text=用户管理')
+    await page.goto(`${BASE_URL}/aiDynamic`)
     await page.waitForLoadState('networkidle')
     
     // 验证表格有数据（中文列名正常显示）

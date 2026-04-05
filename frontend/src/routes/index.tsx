@@ -1,0 +1,64 @@
+import { Routes, Route, Navigate } from 'react-router-dom'
+import AppLayout from '../layouts/AppLayout'
+import BlankLayout from '../layouts/BlankLayout'
+import HomePage from '../pages/home/HomePage'
+import WizardPage from '../pages/wizard/WizardPage'
+
+// 路由配置
+const routes = [
+  {
+    path: '/',
+    component: HomePage,
+    layout: AppLayout,
+    exact: true
+  },
+  {
+    path: '/wizard',
+    component: WizardPage,
+    layout: AppLayout
+  },
+  {
+    path: '/login',
+    component: () => <div>Login Page</div>,
+    layout: BlankLayout
+  },
+  {
+    path: '/aiDynamic',
+    component: () => <div>AI Dynamic Page</div>,
+    layout: AppLayout
+  }
+]
+
+// 路由包装组件
+function RouteWrapper({ component: Component, layout: Layout }: any) {
+  return (
+    <Layout>
+      <Component />
+    </Layout>
+  )
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      {routes.map((route, index) => (
+        <Route
+          key={index}
+          path={route.path}
+          element={
+            route.exact ? (
+              <Navigate to={route.path} replace />
+            ) : (
+              <RouteWrapper
+                component={route.component}
+                layout={route.layout}
+              />
+            )
+          }
+        />
+      ))}
+    </Routes>
+  )
+}
+
+export default AppRoutes
