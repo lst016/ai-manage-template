@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect, useImperativeHandle, useMemo } from 'react'
 import { flushSync } from 'react-dom'
-import { CloseOutlined } from '@ant-design/icons'
+import { CloseOutlined, DownloadOutlined, FilterOutlined } from '@ant-design/icons'
 import SearchForm from '@/components/common/searchForm'
 import type { SearchFormRef } from '@/components/common/searchForm'
 import ButtonLine from '@/components/common/buttonLine'
@@ -14,7 +14,15 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { DEFAULT_BUTTON_FACTORIES } from '@/utils/tableUtils'
 import type { ButtonColumnFactory, TableButtonContext } from '@/utils/tableUtils'
 import { useTableColumnStore } from '@/store/useTableColumnStore'
+import { Button, Space, Input, message } from 'antd'
+import * as XLSX from 'xlsx'
 import './index.scss'
+
+export interface BatchAction<T = object> {
+  label: string
+  key: string
+  onClick: (selectedRows: T[], selectedKeys: string[]) => void
+}
 
 export interface CrudTableProps<T = object> {
   ref?: React.Ref<CrudTableRef<T>>
@@ -35,15 +43,25 @@ export interface CrudTableProps<T = object> {
   injectValues?: Record<string, unknown>
   modelConfigs?: FormTypes.BaseFormItemConfig[],
   showSettingIcon?: boolean
+  // M2.5 新增属性
+  enableFilter?: boolean      // 启用列筛选（默认 false）
+  enableSelect?: boolean      // 启用行选择（默认 false）
+  enableExport?: boolean      // 启用导出 Excel（默认 false）
+  selectedRowKeys?: string[]  // 控制选择的行 keys
+  onSelectionChange?: (keys: string[], rows: T[]) => void  // 选择变化回调
+  batchActions?: BatchAction[]  // 批量操作按钮
+  exportFileName?: string     // 导出文件名（默认 export.xlsx）
 }
 
 export interface CrudTableRef<T = object> {
   search: () => Promise<void>
   clearSelectedItems: () => void
   selectedItems: T[]
+  selectedRowKeys: string[]
   searchFormRef: React.RefObject<SearchFormRef | null>
   paginationData: Table.Pagination
   datasource: T[]
+  getSelectedRows: () => T[]
 }
 
 import { TableSettingIcon, getTableColumnKey } from './TableSettingIcon'
@@ -68,15 +86,34 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
     injectValues,
     modelConfigs = [],
     title: pageTitle,
-    showSettingIcon = true
+    showSettingIcon = true,
+    // M2.5 新增
+    enableFilter = false,
+    enableSelect = false,
+    enableExport = false,
+    selectedRowKeys: controlledSelectedRowKeys,
+    onSelectionChange,
+    batchActions = [],
+    exportFileName = 'export.xlsx'
   } = props
+
   const buttonFactories = buttonColumnsProp ?? DEFAULT_BUTTON_FACTORIES
+
+  // 内部选择状态
+  const [internalSelectedKeys, setInternalSelectedKeys] = useState<string[]>([])
+  
+  // 使用受控或内部选择状态
+  const selectedRowKeys = controlledSelectedRowKeys ?? internalSelectedKeys
+  const setSelectedRowKeys = onSelectionChange 
+    ? (keys: string[]) => onSelectionChange(keys, [])
+    : setInternalSelectedKeys
 
   const searchFormRef = useRef<SearchFormRef | null>(null)
   const tableRef = useRef<BaseTableRef<T> | null>(null)
   const buttonLineRef = useRef<ButtonLineRef>(null)
   const [tableSearchForm, setTableSearchForm] = useState<Record<string, unknown>>(() => ({}))
   const [selectedItems, setSelectedItems] = useState<T[]>([])
+  const [tableColumnsWithFilter, setTableColumnsWithFilter] = useState<Table.Column<T>[]>([])
   const byRequestPath = useTableColumnStore((s) => s.byRequestPath)
   const entry = requestPath ? byRequestPath[requestPath] : undefined
   const visibility = entry ?? {}
@@ -146,6 +183,74 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
     return list
   }, [resolvedTableColumnsArray, visibleTableColumnKeys, tableOrder])
 
+  // 添加列筛选功能
+  useEffect(() => {
+    if (!enableFilter) {
+      setTableColumnsWithFilter(columnsForTable)
+      return
+    }
+    
+    const withFilter = columnsForTable.map(col => {
+      // 如果已经有 filter 配置或没有 dataIndex，跳过
+      if (col.filters || !col.dataIndex) return col
+      
+      return {
+        ...col,
+        filterDropdown: ({
+          setSelectedKeys,
+          selectedKeys,
+          confirm,
+          clearFilters
+        }: {
+          setSelectedKeys: (keys: React.Key[]) => void
+          selectedKeys: React.Key[]
+          confirm: () => void
+          clearFilters: () => void
+        }) => (
+          <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
+            <Input
+              placeholder={`搜索 ${typeof col.title === 'string' ? col.title : ''}`}
+              value={selectedKeys[0]}
+              onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+              onPressEnter={() => confirm()}
+              style={{ width: 188, marginBottom: 8, display: 'block' }}
+            />
+            <Space>
+              <Button
+                type="primary"
+                onClick={() => confirm()}
+                size="small"
+                style={{ width: 60 }}
+              >
+                确定
+              </Button>
+              <Button
+                onClick={() => {
+                  clearFilters?.()
+                  confirm()
+                }}
+                size="small"
+                style={{ width: 60 }}
+              >
+                重置
+              </Button>
+            </Space>
+          </div>
+        ),
+        filterIcon: <FilterOutlined />,
+        onFilter: (value: unknown, record: T) => {
+          const fieldValue = (record as Record<string, unknown>)[col.dataIndex as string]
+          if (fieldValue == null) return false
+          return String(fieldValue)
+            .toLowerCase()
+            .includes(String(value).toLowerCase())
+        }
+      } as Table.Column<T>
+    })
+    
+    setTableColumnsWithFilter(withFilter)
+  }, [columnsForTable, enableFilter])
+
   const resolvedSearchColumnsArray = useMemo(() => {
     const c = typeof searchColumns === 'function' ? searchColumns({ searchFormData: tableSearchForm }) : searchColumns
     return Array.isArray(c) ? c : []
@@ -171,9 +276,67 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
     return extraButtonFactories.map(f => typeof f === 'function' ? f(tableButtonContext) : f)
   }, [extraButtonFactories, tableButtonContext])
 
-  const needSelectable = selectable || buttonColumns.some((b) => b.disabled != null && b.disabled !== false)
+  const needSelectable = selectable || enableSelect || buttonColumns.some((b) => b.disabled != null && b.disabled !== false)
   const selectedCount = selectedItems.length
   const selectText = useTranslation('table.selectItems', { num: selectedCount })
+
+  // 导出 Excel
+  const handleExport = useCallback(() => {
+    const dataToExport = selectedItems.length > 0 ? selectedItems : (tableRef.current?.datasource ?? [])
+    
+    if (dataToExport.length === 0) {
+      message.warning('没有数据可导出')
+      return
+    }
+    
+    // 移除不需要导出的列（如操作列）
+    const exportColumns = columnsForTable.filter(col => {
+      // 排除隐藏列、操作列等
+      if (col.dataIndex === undefined) return false
+      if (typeof col.title === 'string' && (col.title.includes('操作') || col.title.includes('Actions'))) return false
+      return true
+    })
+    
+    // 构建导出数据
+    const exportData = dataToExport.map(row => {
+      const newRow: Record<string, unknown> = {}
+      exportColumns.forEach(col => {
+        const key = col.dataIndex as string
+        const value = (row as Record<string, unknown>)[key]
+        // 处理嵌套对象和特殊值
+        newRow[key] = typeof value === 'object' ? JSON.stringify(value) : value ?? ''
+      })
+      return newRow
+    })
+    
+    const ws = XLSX.utils.json_to_sheet(exportData)
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, ws, 'Data')
+    
+    // 设置列宽
+    const colWidths = exportColumns.map(col => ({
+      wch: Math.max(
+        String(col.title ?? '').length,
+        10
+      )
+    }))
+    ws['!cols'] = colWidths
+    
+    XLSX.writeFile(wb, exportFileName)
+    message.success(`导出成功，共 ${exportData.length} 条数据`)
+  }, [selectedItems, columnsForTable, exportFileName])
+
+  // 批量操作处理
+  const handleBatchAction = useCallback((action: BatchAction) => {
+    action.onClick(selectedItems, selectedRowKeys)
+  }, [selectedItems, selectedRowKeys])
+
+  // 清空选择
+  const clearSelectedItems = useCallback(() => {
+    setSelectedRowKeys([])
+    setSelectedItems([])
+    tableRef.current?.clearSelectedItems()
+  }, [setSelectedRowKeys])
 
   const hasLeftButtons = buttonColumns.length > 0
   const leftButtons =
@@ -188,7 +351,7 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
             {selectText}
             <CloseOutlined
               className="crud-table-close-icon"
-              onClick={() => tableRef.current?.clearSelectedItems()}
+              onClick={clearSelectedItems}
             />
           </span>
         )}
@@ -202,21 +365,79 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
       />
     ) : null
 
+  // 批量操作栏
+  const BatchActionBar = useMemo(() => {
+    if (!enableSelect || selectedCount === 0) return null
+    
+    return (
+      <div 
+        style={{ 
+          marginBottom: 16, 
+          padding: '8px 16px', 
+          background: '#f0f0f0', 
+          borderRadius: 4,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12
+        }}
+      >
+        <Space>
+          <span style={{ fontWeight: 500 }}>已选择 {selectedCount} 项</span>
+          {batchActions.map(action => (
+            <Button 
+              key={action.key} 
+              size="small" 
+              onClick={() => handleBatchAction(action)}
+            >
+              {action.label}
+            </Button>
+          ))}
+          <Button size="small" onClick={clearSelectedItems}>
+            取消选择
+          </Button>
+        </Space>
+      </div>
+    )
+  }, [enableSelect, selectedCount, batchActions, handleBatchAction, clearSelectedItems])
+
+  // 工具栏（包含导出按钮）
+  const Toolbar = useMemo(() => {
+    if (!enableExport && !BatchActionBar) return null
+    
+    return (
+      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>{BatchActionBar}</div>
+        {enableExport && (
+          <div>
+            <Button 
+              icon={<DownloadOutlined />} 
+              onClick={handleExport}
+            >
+              导出 Excel
+            </Button>
+          </div>
+        )}
+      </div>
+    )
+  }, [enableExport, handleExport, BatchActionBar])
+
   useImperativeHandle(
     ref,
     () => ({
       search,
-      clearSelectedItems: () => tableRef.current?.clearSelectedItems(),
+      clearSelectedItems,
       selectedItems,
+      selectedRowKeys,
       searchFormRef,
       get paginationData() {
         return tableRef.current?.paginationData ?? { total: 0, pageSize: 25, current: 1, currentPage: 1 }
       },
       get datasource() {
         return tableRef.current?.datasource ?? []
-      }
+      },
+      getSelectedRows: () => selectedItems
     }),
-    [search, selectedItems]
+    [search, selectedItems, selectedRowKeys, clearSelectedItems]
   )
 
   const handleSearchFormSearch = useCallback(async () => {
@@ -225,7 +446,23 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
     await tableRef.current?.search()
   }, [])
 
-  const tableSelectable = selectable || (Array.isArray(buttonColumns) ? buttonColumns.some((b) => b.disabled != null && b.disabled !== false) : true)
+  // 选择变化处理 - BaseTable passes (items: T[]) but we need keys too
+  // We use internal state to track keys based on rows
+  const handleSelectionChange = useCallback((rows: T[]) => {
+    // Derive keys from rowKey if it's a function, or use the row itself
+    const keys = rows.map((row, index) => {
+      if (typeof rowKey === 'function') {
+        return rowKey(row)
+      }
+      return String((row as Record<string, unknown>)[rowKey as string] ?? index)
+    }) as string[]
+    
+    setSelectedRowKeys(keys)
+    setSelectedItems(rows)
+    onSelectionChange?.(keys, rows)
+  }, [rowKey, setSelectedRowKeys, onSelectionChange])
+
+  const tableSelectable = selectable || enableSelect || (Array.isArray(buttonColumns) ? buttonColumns.some((b) => b.disabled != null && b.disabled !== false) : true)
 
   return (
     <div ref={wrapperRef} className="crud-table-wrapper" style={{ height: '100%', minHeight: 400 }}>
@@ -250,10 +487,11 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
         />
       </div>
       {typeof buttonColumns !== 'function' && Array.isArray(buttonColumns) && buttonColumns.length >= 6 && leftButtons}
+      {Toolbar}
       <BaseTable<T>
         ref={tableRef}
         attrs={tableAttrs as TableProps<T>}
-        columns={columnsForTable}
+        columns={tableColumnsWithFilter}
         searchForm={tableSearchForm}
         height={computedHeight }
         key={requestPath}
@@ -261,7 +499,7 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
         rowKey={rowKey}
         processSearchData={processSearchData}
         selectable={tableSelectable}
-        onSelectedItemsChange={setSelectedItems}
+        onSelectedItemsChange={handleSelectionChange}
         initQuery={initQuery}
       />
     </div>

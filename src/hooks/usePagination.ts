@@ -41,11 +41,21 @@ export function usePagination<T>(fetchUrl: string, options: PaginationOptions = 
   const stateRef = useRef(state)
   stateRef.current = state
 
+  // Transform sortConditions to orders format for backend
+  const transformToOrders = (sortConditions: unknown[]) => {
+    if (!Array.isArray(sortConditions) || sortConditions.length === 0) return []
+    return sortConditions.map((s: any) => ({
+      field: s.column ?? s.field,
+      sort: s.asc === true ? 'ASC' : s.asc === false ? 'DESC' : (s.sort ?? 'ASC')
+    }))
+  }
+
   const getParam = useCallback((params?: Record<string, unknown>) => ({
     page: stateRef.current.currentPage,
     pageSize: stateRef.current.pageSize,
     param: params ?? {},
-    sortConditions: stateRef.current.sortConditions
+    // Transform sortConditions to orders for backend API compatibility
+    orders: transformToOrders(stateRef.current.sortConditions)
   }), [])
 
   /** 分页列表 URL：requestPath/list（.do 由 request 拦截器统一追加） */
