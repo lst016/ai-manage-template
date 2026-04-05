@@ -6,6 +6,8 @@ import WizardPage from '../pages/wizard/WizardPage'
 import ConfigManagement from '../pages/config/ConfigManagement'
 import DataSourcePage from '../pages/config/DataSourcePage'
 import RelationConfigPage from '../pages/config/RelationConfigPage'
+import PluginManagement from '../pages/config/PluginManagement'
+import TemplateMarket from '../pages/config/TemplateMarket'
 
 // 路由配置
 const routes = [
@@ -43,6 +45,16 @@ const routes = [
   {
     path: '/config/relation',
     component: RelationConfigPage,
+    layout: AppLayout
+  },
+  {
+    path: '/config/plugin',
+    component: PluginManagement,
+    layout: AppLayout
+  },
+  {
+    path: '/config/template',
+    component: TemplateMarket,
     layout: AppLayout
   }
 ]

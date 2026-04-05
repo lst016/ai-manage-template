@@ -8,7 +8,9 @@ import {
   DatabaseOutlined,
   ApiOutlined,
   LinkOutlined,
-  FileTextOutlined
+  FileTextOutlined,
+  AppstoreAddOutlined,
+  ShopOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -43,6 +45,16 @@ const menuItems = [
         key: '/config',
         icon: <FileTextOutlined />,
         label: '页面配置'
+      },
+      {
+        key: '/config/plugin',
+        icon: <ApiOutlined />,
+        label: '插件管理'
+      },
+      {
+        key: '/config/template',
+        icon: <ShopOutlined />,
+        label: '模板市场'
       }
     ]
   }
