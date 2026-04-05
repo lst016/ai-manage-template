@@ -65,15 +65,15 @@ export interface NaturalQueryResponse {
 }
 
 export const naturalQuery = (data: NaturalQueryRequest) => 
-    request.post('/ai/natural-query', data)
+    request.post('/dynamic/natural-query', data)
 
 // 分析数据
 export const analyzeData = (data: {
     message: string
     tableName: string
     conditions?: SearchCondition[]
-}) => request.post('/ai/analyze', data)
+}) => request.post('/dynamic/analyze', data)
 
 // 获取推荐问题
 export const getSuggestions = (tableName: string) => 
-    request.get(`/ai/suggestions/${tableName}`)
+    request.get(`/dynamic/suggestions/${tableName}`)

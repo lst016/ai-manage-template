@@ -58,9 +58,18 @@ public class DynamicTableService {
             TableConfigDTO.SearchColumn searchCol = new TableConfigDTO.SearchColumn();
             searchCol.setTitle(comment);
             searchCol.setField(field);
-            searchCol.setType(detectFieldType(type));
+            String fieldType = detectFieldType(type, field, comment);
+            searchCol.setType(fieldType);
             Map<String, Object> attrs = new HashMap<>();
-            attrs.put("placeholder", "请输入" + comment);
+            
+            // 解析注释中的枚举选项，如 "状态：0-禁用，1-正常"
+            List<Map<String, Object>> options = parseEnumOptions(comment);
+            if (options != null && !options.isEmpty()) {
+                attrs.put("options", options);
+                searchCol.setType("select");
+            } else {
+                attrs.put("placeholder", "请输入" + comment);
+            }
             searchCol.setAttrs(attrs);
             if ("NO".equals(nullable)) {
                 List<Map<String, Object>> rules = new ArrayList<>();
@@ -73,7 +82,7 @@ public class DynamicTableService {
             TableConfigDTO.TableColumn tableCol = new TableConfigDTO.TableColumn();
             tableCol.setTitle(comment);
             tableCol.setDataIndex(field);
-            tableCol.setDataType(detectFieldType(type));
+            tableCol.setDataType(detectFieldType(type, field, comment));
             tableCol.setWidth(150);
             tableColumns.add(tableCol);
         }
@@ -183,10 +192,22 @@ public class DynamicTableService {
     }
 
     /**
-     * 根据 SQL 类型推断前端组件类型
+     * 根据 SQL 类型、字段名、注释推断前端组件类型
      */
-    private String detectFieldType(String sqlType) {
+    private String detectFieldType(String sqlType, String fieldName, String comment) {
         String type = sqlType.toLowerCase();
+        
+        // 特殊字段名识别为下拉框
+        if (isEnumField(fieldName)) {
+            return "select";
+        }
+        
+        // 从注释中解析枚举选项
+        if (parseEnumOptions(comment) != null) {
+            return "select";
+        }
+        
+        // 根据 SQL 类型推断
         if (type.contains("int") || type.contains("bigint") || type.contains("decimal") || type.contains("double") || type.contains("float")) {
             return "number";
         } else if (type.contains("date") || type.contains("time")) {
@@ -199,6 +220,45 @@ public class DynamicTableService {
             return "switch";
         }
         return "input";
+    }
+    
+    /**
+     * 判断是否为枚举字段
+     */
+    private boolean isEnumField(String fieldName) {
+        // 常见的枚举字段名
+        Set<String> enumFields = Set.of(
+            "status", "deleted", "is_deleted", "is_enable", "enabled",
+            "role_id", "gender", "sex", "type", "level", "priority"
+        );
+        return enumFields.contains(fieldName.toLowerCase());
+    }
+    
+    /**
+     * 解析注释中的枚举选项，如 "状态：0-禁用，1-正常"
+     * 返回 [{label: "禁用", value: 0}, {label: "正常", value: 1}] 或 null
+     */
+    private List<Map<String, Object>> parseEnumOptions(String comment) {
+        if (comment == null || comment.isEmpty()) {
+            return null;
+        }
+        
+        // 简单匹配：数字-中文/英文/数字 选项
+        // 如：0-禁用，1-正常  或  状态：0-禁用，1-正常
+        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
+            "(\\d+)\\s*[-－]\\s*([\\u4e00-\\u9fa5a-zA-Z0-9（）()]+)"
+        );
+        java.util.regex.Matcher matcher = pattern.matcher(comment);
+        
+        List<Map<String, Object>> options = new ArrayList<>();
+        while (matcher.find()) {
+            Map<String, Object> option = new HashMap<>();
+            option.put("value", Integer.parseInt(matcher.group(1)));
+            option.put("label", matcher.group(2).replace("（", "(").replace("）", ")"));
+            options.add(option);
+        }
+        
+        return options.size() >= 2 ? options : null;  // 至少需要2个选项才认为是枚举
     }
 
     /**

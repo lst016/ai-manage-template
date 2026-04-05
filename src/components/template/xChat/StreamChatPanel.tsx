@@ -37,7 +37,7 @@ export function StreamChatPanel({ tableName, onQueryChange }: StreamChatPanelPro
     setLoading(true)
     
     try {
-      const response = await request.post('/natural-query', {
+      const response = await request.post('/dynamic/natural-query', {
         message: userMessage,
         tableName
       }) as any
