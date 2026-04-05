@@ -1,0 +1,20 @@
+.crud-table {
+  .search-card {
+    margin-bottom: 16px;
+    
+    .search-form {
+      flex-wrap: wrap;
+      
+      .ant-form-item {
+        margin-bottom: 12px;
+        min-width: 200px;
+      }
+    }
+  }
+  
+  .ant-table {
+    .ant-table-thead > tr > th {
+      background-color: #fafafa;
+    }
+  }
+}
