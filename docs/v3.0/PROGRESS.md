@@ -224,6 +224,88 @@ components/xchat/
 
 ---
 
+## ✅ M3.3 完成内容
+
+### 1. AI 配置修改 + 热更新
+
+**后端新增文件：**
+- `dto/ConfigModification.java` - 配置修改指令（type/field/title/newValue/width/feature/enabled）
+- `dto/ModifyConfigRequest.java` - 配置修改请求（pageKey/message）
+- `dto/ConfigModifyResponse.java` - 配置修改响应（message/modifications/newConfig）
+
+**后端新增 Service 方法（AiChatService）：**
+- `parseModifications()` - 解析自然语言修改意图，返回修改指令列表
+- `applyModifications()` - 应用修改到配置（深拷贝后修改）
+- `updateColumnType()` - 修改列类型（如 status → enum 下拉选择）
+- `addColumn()` - 添加新列
+- `removeColumn()` - 删除列
+- `updateColumnWidth()` - 修改列宽
+- `updateFeature()` - 修改功能开关
+- `deepClone()` / `deepCloneList()` - 深拷贝工具
+- `extractFieldName()` / `extractFieldTitle()` / `extractWidth()` - 字段信息提取
+- `toFieldName()` - 中文转英文字段名
+
+**后端修改：**
+- `AiChatController` - 新增 `POST /api/ai/modify` 接口
+  - 依赖注入 `ConfigService`
+  - 获取当前配置 → 解析意图 → 应用修改 → 保存 → 返回新配置
+
+**前端修改：**
+- `api/aiChat.ts` - 新增 `modifyConfig()` API
+- `components/xchat/XChatPanel.tsx`:
+  - `pageConfig.pageKey` 新增字段
+  - `detectConfigModification()` - 检测配置修改意图
+  - `handleModifyConfig()` - 调用 `/api/ai/modify` 并触发热更新 `onConfigChange`
+
+### 2. API 接口
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/ai/modify` | 配置热修改 |
+
+**请求示例：**
+```json
+{
+  "pageKey": "order_management",
+  "message": "把状态字段改成下拉选择"
+}
+```
+
+**响应示例：**
+```json
+{
+  "code": 0,
+  "message": "已修改配置",
+  "data": {
+    "message": "已修改配置",
+    "modifications": [
+      {"type": "column_type", "field": "status", "newValue": "enum"}
+    ],
+    "newConfig": {
+      "tableColumns": [...],
+      "features": {...}
+    }
+  }
+}
+```
+
+### 3. 支持的修改类型
+
+| 关键词 | 修改类型 | 说明 |
+|--------|----------|------|
+| 改成下拉/改成enum | column_type | 状态字段改为下拉选择 |
+| 添加/新增/加一个 | add_column | 添加新列 |
+| 删除/移除/去掉 | remove_column | 删除列 |
+| 禁用/关闭 | feature | 禁用功能（create/update/delete/export） |
+| 启用/开启/打开 | feature | 启用功能 |
+| 列宽/宽度 | column_width | 修改列宽 |
+
+### 4. 深拷贝机制
+
+`applyModifications` 使用深拷贝生成新配置，不修改原对象，确保回滚能力。
+
+---
+
 ## ✅ M3.4 完成内容
 
 ### 1. AI 数据解读后端实现
