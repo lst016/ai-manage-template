@@ -1,16 +1,23 @@
 package com.aimanage.service;
 
 import com.aimanage.dto.PageConfigDTO;
+import com.aimanage.dto.PageConfigHistoryDTO;
+import com.aimanage.dto.PageConfigExportDTO;
 import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.PageConfig;
 import com.aimanage.entity.DataSourceConfig;
 import com.aimanage.entity.TableRelation;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -242,6 +249,193 @@ public class ConfigService {
         if (relation != null) {
             entityManager.remove(relation);
         }
+    }
+    
+    // ==================== 配置版本历史 + 导入导出 ====================
+    
+    /**
+     * 获取配置版本历史
+     */
+    @SuppressWarnings("unchecked")
+    public List<PageConfigHistoryDTO> getPageHistory(String pageKey) {
+        List<PageConfig> results = entityManager
+            .createQuery("SELECT p FROM PageConfig p WHERE p.pageKey = :pageKey")
+            .setParameter("pageKey", pageKey)
+            .getResultList();
+        
+        if (results.isEmpty()) {
+            throw new RuntimeException("配置不存在: " + pageKey);
+        }
+        
+        PageConfig config = results.get(0);
+        List<PageConfigHistoryDTO> history = new ArrayList<>();
+        
+        // 当前版本
+        PageConfigHistoryDTO current = new PageConfigHistoryDTO();
+        current.setVersion(config.getConfigVersion());
+        current.setConfig(config.getConfig());
+        current.setUpdateTime(config.getUpdateTime() != null ? config.getUpdateTime().toString() : null);
+        history.add(current);
+        
+        // 从快照中恢复历史版本
+        String snapshot = config.getConfigSnapshot();
+        if (snapshot != null && !snapshot.isEmpty()) {
+            try {
+                JSONArray snapshots = JSON.parseArray(snapshot);
+                for (int i = snapshots.size() - 1; i >= 0; i--) {
+                    JSONObject snap = snapshots.getJSONObject(i);
+                    PageConfigHistoryDTO item = new PageConfigHistoryDTO();
+                    item.setVersion(snap.getInteger("version"));
+                    item.setConfig(snap.getString("config"));
+                    item.setUpdateTime(snap.getString("updateTime"));
+                    item.setUpdateBy(snap.getString("updateBy"));
+                    history.add(item);
+                }
+            } catch (Exception e) {
+                // 快照解析失败，忽略
+            }
+        }
+        
+        return history;
+    }
+    
+    /**
+     * 回滚到指定版本
+     */
+    @SuppressWarnings("unchecked")
+    @Transactional
+    public void rollbackPage(String pageKey, Integer version) {
+        List<PageConfig> results = entityManager
+            .createQuery("SELECT p FROM PageConfig p WHERE p.pageKey = :pageKey")
+            .setParameter("pageKey", pageKey)
+            .getResultList();
+        
+        if (results.isEmpty()) {
+            throw new RuntimeException("配置不存在: " + pageKey);
+        }
+        
+        PageConfig config = results.get(0);
+        
+        if (version >= config.getConfigVersion()) {
+            throw new RuntimeException("不能回滚到当前版本或更高版本");
+        }
+        
+        String targetConfig = null;
+        
+        // 先从当前配置的历史快照中查找
+        String snapshot = config.getConfigSnapshot();
+        if (snapshot != null && !snapshot.isEmpty()) {
+            try {
+                JSONArray snapshots = JSON.parseArray(snapshot);
+                for (int i = 0; i < snapshots.size(); i++) {
+                    JSONObject snap = snapshots.getJSONObject(i);
+                    if (snap.getInteger("version").equals(version)) {
+                        targetConfig = snap.getString("config");
+                        break;
+                    }
+                }
+            } catch (Exception e) {
+                throw new RuntimeException("解析历史快照失败");
+            }
+        }
+        
+        if (targetConfig == null) {
+            throw new RuntimeException("未找到版本 " + version + " 的配置快照");
+        }
+        
+        // 保存当前配置到快照（如果还没有）
+        JSONArray snapshots = new JSONArray();
+        if (snapshot != null && !snapshot.isEmpty()) {
+            try {
+                snapshots = JSON.parseArray(snapshot);
+            } catch (Exception e) {
+                snapshots = new JSONArray();
+            }
+        }
+        
+        // 添加当前版本到快照
+        JSONObject currentSnap = new JSONObject();
+        currentSnap.put("version", config.getConfigVersion());
+        currentSnap.put("config", config.getConfig());
+        currentSnap.put("updateTime", config.getUpdateTime() != null ? config.getUpdateTime().toString() : LocalDateTime.now().toString());
+        currentSnap.put("updateBy", "system");
+        snapshots.add(currentSnap);
+        
+        // 更新配置
+        config.setConfig(targetConfig);
+        config.setConfigVersion(version + 1);
+        config.setConfigSnapshot(snapshots.toJSONString());
+        config.setUpdateTime(LocalDateTime.now());
+        
+        entityManager.merge(config);
+    }
+    
+    /**
+     * 导出配置
+     */
+    @SuppressWarnings("unchecked")
+    public PageConfigExportDTO exportPage(String pageKey) {
+        List<PageConfig> results = entityManager
+            .createQuery("SELECT p FROM PageConfig p WHERE p.pageKey = :pageKey")
+            .setParameter("pageKey", pageKey)
+            .getResultList();
+        
+        if (results.isEmpty()) {
+            throw new RuntimeException("配置不存在: " + pageKey);
+        }
+        
+        PageConfig config = results.get(0);
+        
+        // 获取数据源 key
+        String datasourceKey = null;
+        if (config.getDatasourceId() != null) {
+            DataSourceConfig ds = entityManager.find(DataSourceConfig.class, config.getDatasourceId());
+            if (ds != null) {
+                datasourceKey = ds.getDsKey();
+            }
+        }
+        
+        PageConfigExportDTO export = new PageConfigExportDTO();
+        export.setPageKey(config.getPageKey());
+        export.setPageName(config.getPageName());
+        export.setDatasourceKey(datasourceKey);
+        export.setConfig(JSON.parseObject(config.getConfig()));
+        export.setExportTime(LocalDateTime.now().toString());
+        
+        return export;
+    }
+    
+    /**
+     * 导入配置
+     */
+    @Transactional
+    public Long importPage(PageConfigExportDTO importData) {
+        // 生成新的 pageKey（避免冲突）
+        String newPageKey = importData.getPageKey() + "_" + System.currentTimeMillis();
+        
+        // 查找数据源 ID
+        Long datasourceId = null;
+        if (importData.getDatasourceKey() != null) {
+            List<DataSourceConfig> dsList = entityManager
+                .createQuery("SELECT d FROM DataSourceConfig d WHERE d.dsKey = :dsKey")
+                .setParameter("dsKey", importData.getDatasourceKey())
+                .getResultList();
+            if (!dsList.isEmpty()) {
+                datasourceId = dsList.get(0).getId();
+            }
+        }
+        
+        PageConfig config = new PageConfig();
+        config.setPageKey(newPageKey);
+        config.setPageName(importData.getPageName());
+        config.setDatasourceId(datasourceId);
+        config.setConfig(JSON.toJSONString(importData.getConfig()));
+        config.setConfigVersion(1);
+        config.setVersion(1);
+        config.setConfigSnapshot(null);
+        
+        entityManager.persist(config);
+        return config.getId();
     }
     
 }

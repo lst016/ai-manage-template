@@ -25,6 +25,12 @@ public class PageConfig {
     
     private Integer version = 1;
     
+    @Column(name = "config_version")
+    private Integer configVersion = 1;  // 配置版本号（独立计数）
+    
+    @Column(name = "config_snapshot", columnDefinition = "TEXT")
+    private String configSnapshot;  // 配置快照（JSON，存储历史版本）
+    
     @Column(name = "create_time")
     private LocalDateTime createTime;
     
@@ -67,4 +73,10 @@ public class PageConfig {
     
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
+    
+    public Integer getConfigVersion() { return configVersion; }
+    public void setConfigVersion(Integer configVersion) { this.configVersion = configVersion; }
+    
+    public String getConfigSnapshot() { return configSnapshot; }
+    public void setConfigSnapshot(String configSnapshot) { this.configSnapshot = configSnapshot; }
 }

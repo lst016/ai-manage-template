@@ -182,6 +182,51 @@ export async function getPage(
   return request<PageConfigDTO>(`${API_BASE}/page/${pageKey}`)
 }
 
+// ============ 配置版本历史 + 导入导出 API ============
+
+// 配置历史项
+export interface PageConfigHistoryDTO {
+  version: number
+  config: string
+  updateTime: string
+  updateBy?: string
+}
+
+// 导出格式
+export interface PageConfigExportDTO {
+  pageKey: string
+  pageName: string
+  datasourceKey?: string
+  config: any
+  exportTime?: string
+  exportBy?: string
+}
+
+// 获取配置版本历史
+export async function getPageHistory(pageKey: string): Promise<ApiResult<PageConfigHistoryDTO[]>> {
+  return request<PageConfigHistoryDTO[]>(`${API_BASE}/page/${pageKey}/history`)
+}
+
+// 回滚到指定版本
+export async function rollbackPage(pageKey: string, version: number): Promise<ApiResult<boolean>> {
+  return request<boolean>(`${API_BASE}/page/${pageKey}/rollback/${version}`, {
+    method: 'POST'
+  })
+}
+
+// 导出配置
+export async function getPageExport(pageKey: string): Promise<ApiResult<PageConfigExportDTO>> {
+  return request<PageConfigExportDTO>(`${API_BASE}/page/${pageKey}/export`)
+}
+
+// 导入配置
+export async function importPage(data: PageConfigExportDTO): Promise<ApiResult<number>> {
+  return request<number>(`${API_BASE}/page/import`, {
+    method: 'POST',
+    body: JSON.stringify(data)
+  })
+}
+
 // ============ 表关联 API ============
 
 // 获取指定表的关联关系

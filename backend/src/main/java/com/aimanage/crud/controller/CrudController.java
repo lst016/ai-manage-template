@@ -45,4 +45,36 @@ public class CrudController {
     public Result<Boolean> delete(@RequestBody CrudDeleteRequest request) {
         return Result.success(crudService.delete(request));
     }
+
+    /**
+     * 批量删除
+     */
+    @PostMapping("/batch-delete")
+    public Result<Integer> batchDelete(@RequestBody BatchDeleteRequest request) {
+        int count = crudService.batchDelete(request.getTable(), request.getIds());
+        return Result.success(count);
+    }
+
+    /**
+     * 软删除
+     */
+    @PostMapping("/soft-delete")
+    public Result<Integer> softDelete(@RequestBody SoftDeleteRequest request) {
+        int count = crudService.softDelete(request.getTable(), request.getId(), request.getSoftDeleteField());
+        return Result.success(count);
+    }
+
+    /**
+     * 乐观锁更新
+     */
+    @PostMapping("/update-with-version")
+    public Result<Boolean> updateWithVersion(@RequestBody VersionedUpdateRequest request) {
+        crudService.updateWithVersion(
+            request.getTable(),
+            request.getId(),
+            request.getData(),
+            request.getVersion()
+        );
+        return Result.success(true);
+    }
 }

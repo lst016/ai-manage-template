@@ -3,6 +3,8 @@ package com.aimanage.controller;
 import com.aimanage.dto.ColumnDTO;
 import com.aimanage.dto.DataSourceDTO;
 import com.aimanage.dto.PageConfigDTO;
+import com.aimanage.dto.PageConfigHistoryDTO;
+import com.aimanage.dto.PageConfigExportDTO;
 import com.aimanage.dto.TableDTO;
 import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.DataSourceConfig;
@@ -219,6 +221,60 @@ public class ConfigController {
             return Result.success(null);
         } catch (Exception e) {
             return Result.error("删除页面配置失败: " + e.getMessage());
+        }
+    }
+    
+    // ==================== 配置版本历史 + 导入导出 ====================
+    
+    /**
+     * 获取配置版本历史
+     */
+    @GetMapping("/page/{pageKey}/history")
+    public Result<List<PageConfigHistoryDTO>> getPageHistory(@PathVariable String pageKey) {
+        try {
+            List<PageConfigHistoryDTO> history = configService.getPageHistory(pageKey);
+            return Result.success(history);
+        } catch (Exception e) {
+            return Result.error("获取配置历史失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 回滚到指定版本
+     */
+    @PostMapping("/page/{pageKey}/rollback/{version}")
+    public Result<Boolean> rollbackPage(@PathVariable String pageKey, @PathVariable Integer version) {
+        try {
+            configService.rollbackPage(pageKey, version);
+            return Result.success(true);
+        } catch (Exception e) {
+            return Result.error("回滚配置失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 导出配置
+     */
+    @GetMapping("/page/{pageKey}/export")
+    public Result<PageConfigExportDTO> exportPage(@PathVariable String pageKey) {
+        try {
+            PageConfigExportDTO export = configService.exportPage(pageKey);
+            return Result.success(export);
+        } catch (Exception e) {
+            return Result.error("导出配置失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 导入配置
+     */
+    @PostMapping("/page/import")
+    public Result<Long> importPage(@RequestBody PageConfigExportDTO importData) {
+        try {
+            Long id = configService.importPage(importData);
+            return Result.success(id);
+        } catch (Exception e) {
+            return Result.error("导入配置失败: " + e.getMessage());
         }
     }
     
