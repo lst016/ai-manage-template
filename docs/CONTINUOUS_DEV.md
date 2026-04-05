@@ -1,10 +1,10 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V4.0 🚧 开发中 (2026-04-05 16:50)
+- **当前版本:** V4.0 🚧 开发中 (2026-04-05 17:25)
 - **下个版本:** 待规划
-- **上次执行:** 2026-04-05 16:50 (cron)
-- **检查结果:** V1.1 已完成（cron 触发时已标记 ✅），进入 V4.0 生产化版本
+- **上次执行:** 2026-04-05 17:25 (cron)
+- **检查结果:** V4.0 实体层完成（审计日志+租户RBAC），准备 Service 层开发
 
 ## 版本计划
 ```
@@ -18,7 +18,12 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3
 - [x] RelationConfigPage - 表关联配置
 - [x] `/config/datasource` 和 `/config/relation` 路由
 - [x] `deleteDataSource` API 函数
-- [x] Build 成功，TypeScript 错误已修复
+
+### 配置版本历史 + AI 推荐
+- [x] 配置版本历史 API + 前端 VersionHistory
+- [x] 配置导入导出
+- [x] AI 配置推荐 (ConfigRecommendService)
+- [x] SQL: v3.8-m3.8-version.sql
 
 ### 路由清单
 | 路径 | 页面 | 说明 |
@@ -133,14 +138,26 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3
 - [x] Git 提交: ✅ (M3.7 已提交 3c89fd1)
 - [x] 遗留问题: 无
 
+## ✅ V4.0 开发中 (2026-04-05)
+
+### 已完成: 实体层
+- [x] SysAuditLog 审计日志 (entity + repository + DTO)
+- [x] 租户 RBAC 实体 (SysTenant, SysRole, SysUserRole, SysPermission, SysRolePermission, SysTablePermission, SysFieldPermission, SysDept)
+- [x] AuditLogAspect 审计切面
+- [x] TenantInterceptor 租户拦截器
+- [x] SQL: v4.0-audit-log.sql + v4.0-tenant-rbac.sql
+
+### 待完成
+- [ ] V4.0 Service 层
+- [ ] V4.0 前端页面
+- [ ] 多租户隔离实现
+
 ## Git 提交记录
 
 | Commit | 描述 | 时间 |
 |--------|------|------|
+| 49cb553 | feat(V4.0): 审计日志 + 租户 RBAC 实体 | 2026-04-05 17:25 |
+| 8b8cc72 | feat(v3.8): 配置版本管理 + 导入导出 + AI 配置推荐 | 2026-04-05 |
 | 53fab79 | docs(V4.0): 创建 V4.0 生产化版本规划 | 2026-04-05 16:50 |
-| 76b35d2 | docs(V3.8): 完成 V3.8 版本文档 + 更新 CONTINUOUS_DEV.md | 2026-04-05 15:20 |
-| 3c89fd1 | feat(M3.7): AI 配置质量评估 + 用户反馈优化流程 | 2026-04-05 13:08 |
-| 1684efe | docs: 更新 PROGRESS.md - M3.5 完成 | 2026-04-05 |
-| 471c157 | docs(M3.6): 更新 PROGRESS.md 添加 M3.6 完成内容 | 2026-04-05 |
-| cd178ae | feat(M3.5): 添加可视化配置面板 + AI配置双入口 | 2026-04-05 |
-| 098896d | feat(M3.6): AI 提示词库 - CRUD领域模板 | 2026-04-05 |
+| 76b35d2 | docs(V3.8): 完成 V3.8 版本文档 | 2026-04-05 15:20 |
+| 3c89fd1 | feat(M3.7): AI 配置质量评估 + 用户反馈 | 2026-04-05 13:08 |
