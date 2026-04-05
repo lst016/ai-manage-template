@@ -1,14 +1,14 @@
 # V3.0 XChat 全局组件集成 - 项目进度
 
-**更新时间：** 2026-04-05 13:05
+**更新时间：** 2026-04-05 13:10
 **状态:** 🚧 进行中
 
 ---
 
 ## 📋 当前任务
 
-**任务编号：** M3.4
-**任务名称：** AI 数据解读 - 选中行/单元格摘要
+**任务编号：** M3.5
+**任务名称：** 手动配置面板 - 可视化配置 + AI 配置双入口
 
 ### 背景
 用户选中表格行或单元格后，AI 自动生成数据摘要、解释、异常提示。
@@ -27,6 +27,113 @@ M3.1 已完成 XChat 基础组件。M3.2 需要实现：用户用自然语言描
 用户说：「创建一个订单管理页面，包含订单号、客户名称、订单金额、订单状态、下单时间」
 
 AI 解析字段 → 自动推断类型/校验规则 → 生成完整 PageConfig
+
+---
+
+## ✅ M3.5 完成内容
+
+### 1. EnhancedConfigPanel 增强配置面板
+
+**新增文件：**
+- `frontend/src/components/xchat/EnhancedConfigPanel.tsx` - 增强配置面板组件
+
+**特性：**
+- **Tab 切换** - 表格列 / 搜索栏 / 功能 / 预览 四个 Tab
+- **列管理** - 添加/删除/编辑列配置（标题、类型、宽度、排序、调整）
+- **搜索栏配置** - 多选搜索字段
+- **功能开关** - 新增/编辑/删除功能开关
+- **配置预览** - JSON 格式预览
+- **AI 建议按钮** - 触发 AI 配置建议
+- **保存功能** - 调用 onSave 保存配置
+
+**组件 Props：**
+```typescript
+interface EnhancedConfigPanelProps {
+  pageConfig: PageConfig
+  onChange?: (config: Partial<PageConfig>) => void
+  onSave?: (config: PageConfig) => void
+  onAiSuggest?: () => void
+}
+```
+
+### 2. XChatContainer 双模式切换
+
+**修改文件：** `frontend/src/components/xchat/XChatContainer.tsx`
+
+**新增功能：**
+- **简单模式** - 原有 ConfigPanel
+- **增强模式** - 新的 EnhancedConfigPanel
+- **模式切换按钮** - 「简单配置」/「高级配置」切换
+
+**布局：**
+```
+┌─────────────────────────────┐
+│ [简单配置] [高级配置]        │  ← 模式切换
+├─────────────────────────────┤
+│                             │
+│   ConfigPanel /             │
+│   EnhancedConfigPanel       │  ← 动态切换
+│                             │
+└─────────────────────────────┘
+```
+
+### 3. 新增类型定义
+
+**文件：** `frontend/src/types/index.ts`
+
+**新增类型：**
+```typescript
+// 增强列配置
+export interface ColumnConfig {
+  field: string
+  title: string
+  type: 'text' | 'number' | 'date' | 'enum'
+  width?: number
+  sortable?: boolean
+  resizable?: boolean
+}
+
+// 搜索栏列配置
+export interface SearchColumn {
+  field: string
+  title: string
+  type: 'text' | 'number' | 'date' | 'enum'
+  operator?: 'LIKE' | '=' | '>' | '<' | '>=' | '<='
+}
+
+// 功能配置
+export interface FeatureConfig {
+  create?: boolean
+  update?: boolean
+  delete?: boolean
+  export?: boolean
+}
+
+// 页面配置（新增字段）
+export interface PageConfig {
+  pageKey?: string
+  tableName?: string
+  pageName?: string
+  tableColumns?: Array<{ field: string; title: string; dataType: string }>
+  searchColumns?: string[]
+  searchLayout?: 'inline' | 'horizontal' | 'grid'
+  features?: {
+    create?: boolean
+    update?: boolean
+    delete?: boolean
+  }
+}
+```
+
+### 4. 组件导出更新
+
+**文件：** `frontend/src/components/xchat/index.tsx`
+
+**新增导出：**
+```typescript
+export { default as EnhancedConfigPanel } from './EnhancedConfigPanel'
+export type { ColumnConfig, SearchColumn, FeatureConfig } from '../../types'
+```
 
 ---
 
