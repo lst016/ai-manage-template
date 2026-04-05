@@ -10,3 +10,4 @@ dist/
 .idea
 .vscode
 .cursor/hooks/state/
+backend/target/
