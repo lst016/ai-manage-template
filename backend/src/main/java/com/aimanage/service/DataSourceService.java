@@ -54,10 +54,12 @@ public class DataSourceService {
      * 获取数据源下的所有表
      */
     public List<TableDTO> getTables(Long dsId) {
+        DataSourceConfig config = configService.getDataSourceById(dsId)
+            .orElseThrow(() -> new RuntimeException("数据源不存在: " + dsId));
         DataSource ds = getOrCreateDataSource(dsId);
         List<TableDTO> tables = new ArrayList<>();
         
-        String sql = getShowTablesSql();
+        String sql = getShowTablesSql(config.getDsType());
         
         try (Connection conn = ds.getConnection();
              Statement stmt = conn.createStatement();
@@ -65,9 +67,15 @@ public class DataSourceService {
             
             while (rs.next()) {
                 String tableName = rs.getString(1);
-                ResultSetMetaData metaData = rs.getMetaData();
-                int columnCount = metaData.getColumnCount();
-                String tableComment = columnCount > 2 ? rs.getString(columnCount) : rs.getString(2);
+                String tableComment = "";
+                // 尝试获取备注信息（不同数据库结构不同）
+                try {
+                    ResultSetMetaData metaData = rs.getMetaData();
+                    int columnCount = metaData.getColumnCount();
+                    if (columnCount > 1) {
+                        tableComment = rs.getString(2) != null ? rs.getString(2) : "";
+                    }
+                } catch (Exception ignored) {}
                 tables.add(new TableDTO(tableName, tableComment));
             }
         } catch (SQLException e) {
@@ -82,11 +90,13 @@ public class DataSourceService {
      * 获取表的所有列信息
      */
     public List<ColumnDTO> getColumns(Long dsId, String tableName) {
+        DataSourceConfig config = configService.getDataSourceById(dsId)
+            .orElseThrow(() -> new RuntimeException("数据源不存在: " + dsId));
         DataSource ds = getOrCreateDataSource(dsId);
         List<ColumnDTO> columns = new ArrayList<>();
         
-        // MySQL 使用 SHOW FULL COLUMNS
-        String sql = "SHOW FULL COLUMNS FROM `" + tableName + "`";
+        String sql = getShowColumnsSql(config.getDsType(), tableName);
+        String dsType = config.getDsType();
         
         try (Connection conn = ds.getConnection();
              Statement stmt = conn.createStatement();
@@ -94,12 +104,35 @@ public class DataSourceService {
             
             while (rs.next()) {
                 ColumnDTO col = new ColumnDTO();
-                col.setColumnName(rs.getString("Field"));
-                col.setColumnType(rs.getString("Type"));
-                col.setColumnComment(rs.getString("Comment"));
-                col.setIsNullable(rs.getString("Null"));
-                col.setColumnKey(rs.getString("Key"));
-                col.setExtra(rs.getString("Extra"));
+                
+                if ("mysql".equalsIgnoreCase(dsType)) {
+                    col.setColumnName(rs.getString("Field"));
+                    col.setColumnType(rs.getString("Type"));
+                    col.setColumnComment(rs.getString("Comment") != null ? rs.getString("Comment") : "");
+                    col.setIsNullable(rs.getString("Null"));
+                    col.setColumnKey(rs.getString("Key"));
+                    col.setExtra(rs.getString("Extra"));
+                } else if ("postgresql".equalsIgnoreCase(dsType)) {
+                    col.setColumnName(rs.getString("column_name"));
+                    col.setColumnType(rs.getString("data_type"));
+                    col.setColumnComment(rs.getString("comment") != null ? rs.getString("comment") : "");
+                    col.setIsNullable(rs.getString("is_nullable"));
+                    col.setColumnDefault(rs.getString("column_default"));
+                } else if ("sqlserver".equalsIgnoreCase(dsType)) {
+                    col.setColumnName(rs.getString("COLUMN_NAME"));
+                    col.setColumnType(rs.getString("DATA_TYPE"));
+                    col.setColumnComment(rs.getString("comment") != null ? rs.getString("comment") : "");
+                    col.setIsNullable(rs.getString("IS_NULLABLE"));
+                    col.setColumnDefault(rs.getString("COLUMN_DEFAULT"));
+                } else {
+                    // Fallback to MySQL format
+                    col.setColumnName(rs.getString("Field"));
+                    col.setColumnType(rs.getString("Type"));
+                    col.setColumnComment(rs.getString("Comment") != null ? rs.getString("Comment") : "");
+                    col.setIsNullable(rs.getString("Null"));
+                    col.setColumnKey(rs.getString("Key"));
+                    col.setExtra(rs.getString("Extra"));
+                }
                 columns.add(col);
             }
         } catch (SQLException e) {
@@ -151,6 +184,9 @@ public class DataSourceService {
             case "postgresql":
                 return String.format("jdbc:postgresql://%s:%d/%s",
                     host, port != null ? port : 5432, database);
+            case "sqlserver":
+                return String.format("jdbc:sqlserver://%s:%d;databaseName=%s",
+                    host, port != null ? port : 1433, database);
             case "oracle":
                 return String.format("jdbc:oracle:thin:@%s:%d:%s",
                     host, port != null ? port : 1521, database);
@@ -170,6 +206,8 @@ public class DataSourceService {
                 return "com.mysql.cj.jdbc.Driver";
             case "postgresql":
                 return "org.postgresql.Driver";
+            case "sqlserver":
+                return "com.microsoft.sqlserver.jdbc.SQLServerDriver";
             case "oracle":
                 return "oracle.jdbc.OracleDriver";
             default:
@@ -178,11 +216,41 @@ public class DataSourceService {
     }
     
     /**
-     * 获取 SHOW TABLES SQL
+     * 获取 SHOW TABLES SQL (根据数据库类型)
      */
-    private String getShowTablesSql() {
-        // 默认 MySQL
-        return "SHOW TABLE STATUS";
+    private String getShowTablesSql(String dsType) {
+        if (dsType == null) dsType = "mysql";
+        
+        switch (dsType.toLowerCase()) {
+            case "mysql":
+                return "SHOW TABLE STATUS";
+            case "postgresql":
+                return "SELECT tablename FROM pg_tables WHERE schemaname = 'public'";
+            case "sqlserver":
+                return "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE'";
+            default:
+                return "SHOW TABLE STATUS";
+        }
+    }
+    
+    /**
+     * 获取表列信息的 SQL (根据数据库类型)
+     */
+    private String getShowColumnsSql(String dsType, String tableName) {
+        if (dsType == null) dsType = "mysql";
+        
+        switch (dsType.toLowerCase()) {
+            case "mysql":
+                return "SHOW FULL COLUMNS FROM `" + tableName + "`";
+            case "postgresql":
+                return "SELECT column_name, data_type, is_nullable, column_default, col_description((table_schema || '.' || table_name)::regclass, ordinal_position) as comment " +
+                       "FROM information_schema.columns WHERE table_name = '" + tableName + "'";
+            case "sqlserver":
+                return "SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE, COLUMN_DEFAULT, COL_DESCRIPTION(OBJECT_ID('" + tableName + "'), ORDINAL_POSITION) as comment " +
+                       "FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" + tableName + "'";
+            default:
+                return "SHOW FULL COLUMNS FROM `" + tableName + "`";
+        }
     }
     
     /**

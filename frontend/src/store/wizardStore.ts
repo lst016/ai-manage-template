@@ -4,10 +4,18 @@ import { create } from 'zustand'
 export interface ColumnConfig {
   field: string
   title: string
-  type: 'input' | 'select' | 'date' | 'dateRange' | 'number' | 'password' | 'textarea'
+  type: 'input' | 'select' | 'date' | 'dateRange' | 'number' | 'password' | 'image' | 'enum'
   visible: boolean
   position: ('search' | 'table' | 'form')[]
-  options?: { label: string; value: any }[]
+  order?: number          // 排序顺序
+  width?: number          // 列宽
+  fixed?: 'left' | 'right' | false  // 固定列
+  // 枚举配置
+  options?: { label: string; value: any; color?: string }[]  // select/enum 专用
+  // 高级选项
+  sortable?: boolean      // 是否可排序
+  filterable?: boolean    // 是否可筛选
+  ellipsis?: boolean      // 文字省略
 }
 
 // 表关联配置

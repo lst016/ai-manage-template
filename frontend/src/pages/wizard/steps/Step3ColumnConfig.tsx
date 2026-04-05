@@ -1,26 +1,88 @@
 import { useEffect, useState } from 'react'
-import { Card, Table, Checkbox, Select, Tag, Space, message, Typography } from 'antd'
+import { Card, Table, Checkbox, Select, Tag, Space, message, Typography, InputNumber, Button, Tooltip } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { useWizardStore, ColumnConfig } from '../../../store/wizardStore'
 import { getColumns, ColumnDTO } from '../../../api/config'
 
 const { Option } = Select
 const { Text } = Typography
 
-// 根据数据类型推断组件类型
-function inferComponentType(columnType: string): ColumnConfig['type'] {
-  const type = columnType.toLowerCase()
-  if (type.includes('varchar') || type.includes('text') || type.includes('char')) {
+// 自动识别枚举选项
+function inferEnumOptions(field: string): ColumnConfig['options'] {
+  const lowerField = field.toLowerCase()
+  
+  // status 类字段
+  if (lowerField.includes('status') || lowerField.includes('状态')) {
+    return [
+      { label: '正常', value: 1, color: 'green' },
+      { label: '禁用', value: 0, color: 'red' }
+    ]
+  }
+  
+  // deleted 类字段
+  if (lowerField.includes('deleted') || lowerField.includes('删除')) {
+    return [
+      { label: '未删', value: 0, color: 'green' },
+      { label: '已删', value: 1, color: 'red' }
+    ]
+  }
+  
+  // gender 类字段
+  if (lowerField.includes('gender') || lowerField.includes('性别')) {
+    return [
+      { label: '男', value: 1 },
+      { label: '女', value: 0 }
+    ]
+  }
+  
+  // type 类字段 (通用枚举)
+  if (lowerField.includes('type') || lowerField.includes('类型')) {
+    return [
+      { label: '启用', value: 1, color: 'green' },
+      { label: '禁用', value: 0, color: 'red' }
+    ]
+  }
+  
+  return null
+}
+
+// 自动识别列类型
+function inferColumnType(field: string, dbType: string): ColumnConfig['type'] {
+  const lowerField = field.toLowerCase()
+  const lowerType = dbType.toLowerCase()
+  
+  // 图片字段
+  if (lowerField.includes('avatar') || lowerField.includes('photo') || 
+      lowerField.includes('image') || lowerField.includes('头像') || lowerField.includes('图片')) {
+    return 'image'
+  }
+  
+  // 枚举字段
+  if (lowerField.includes('status') || lowerField.includes('deleted') || 
+      lowerField.includes('gender') || lowerField.includes('type') ||
+      lowerField.includes('状态') || lowerField.includes('性别') || lowerField.includes('类型')) {
+    return 'enum'
+  }
+  
+  // 文本类型
+  if (lowerType.includes('varchar') || lowerType.includes('text') || lowerType.includes('char')) {
     return 'input'
   }
-  if (type.includes('int') || type.includes('bigint') || type.includes('smallint') || type.includes('tinyint')) {
+  
+  // 日期时间
+  if (lowerType.includes('datetime') || lowerType.includes('timestamp') || lowerType.includes('date')) {
+    return 'dateRange'  // 默认范围选择
+  }
+  
+  // 数字
+  if (lowerType.includes('int') || lowerType.includes('bigint') || 
+      lowerType.includes('decimal') || lowerType.includes('float')) {
     return 'number'
   }
-  if (type.includes('datetime') || type.includes('timestamp') || type.includes('date')) {
-    return 'date'
-  }
-  if (type.includes('decimal') || type.includes('float') || type.includes('double')) {
-    return 'number'
-  }
+  
   return 'input'
 }
 
@@ -33,6 +95,173 @@ interface ColumnInfo extends ColumnDTO {
   inForm: boolean
   formType: ColumnConfig['type']
   title: string
+  visible: boolean
+  order: number
+  width?: number
+  fixed?: 'left' | 'right' | false
+  options: { label: string; value: any; color?: string }[]
+}
+
+// 可拖拽的行组件
+interface SortableRowProps {
+  column: ColumnInfo
+  onUpdate: (col: ColumnInfo) => void
+  onDelete: (key: string) => void
+}
+
+function SortableColumnRow({ column, onUpdate, onDelete }: SortableRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: column.key })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    backgroundColor: isDragging ? '#f5f5f5' : 'transparent'
+  }
+
+  return (
+    <tr ref={setNodeRef} style={style} {...attributes}>
+      {/* 拖拽手柄 */}
+      <td style={{ width: 50, textAlign: 'center', cursor: 'grab' }}>
+        <Button 
+          type="text" 
+          size="small" 
+          icon={<span style={{ cursor: 'grab' }}>⋮⋮</span>}
+          {...listeners}
+          disabled={column.columnKey === 'PRI'}  // 主键不可拖拽
+        />
+      </td>
+      
+      {/* 显示/隐藏 */}
+      <td style={{ width: 80, textAlign: 'center' }}>
+        <Tooltip title="表格中显示">
+          <Checkbox
+            checked={column.inTable}
+            onChange={(e) => onUpdate({ ...column, inTable: e.target.checked })}
+            disabled={column.columnKey === 'PRI'}
+          />
+        </Tooltip>
+      </td>
+      
+      {/* 字段名 */}
+      <td style={{ width: 150 }}>
+        <Text code>{column.columnName}</Text>
+        {column.columnKey === 'PRI' && <Tag color="red" style={{ marginLeft: 4 }}>PK</Tag>}
+        {column.isNullable === 'YES' && <Tag color="blue" style={{ marginLeft: 4 }}>N</Tag>}
+      </td>
+      
+      {/* 标题 */}
+      <td style={{ width: 150 }}>
+        <Input
+          value={column.title}
+          onChange={(e) => onUpdate({ ...column, title: e.target.value })}
+          size="small"
+          placeholder="列标题"
+        />
+      </td>
+      
+      {/* 数据库类型 */}
+      <td style={{ width: 120 }}>
+        <Text type="secondary">{column.columnType}</Text>
+      </td>
+      
+      {/* 表单组件 */}
+      <td style={{ width: 130 }}>
+        <Select
+          value={column.formType}
+          onChange={(value) => {
+            const updated = { ...column, formType: value }
+            // 如果切换到 enum 类型，自动推断选项
+            if (value === 'enum') {
+              updated.options = inferEnumOptions(column.columnName) || []
+            } else {
+              updated.options = []
+            }
+            onUpdate(updated)
+          }}
+          size="small"
+          style={{ width: 100 }}
+        >
+          <Option value="input">输入框</Option>
+          <Option value="number">数字</Option>
+          <Option value="date">日期</Option>
+          <Option value="dateRange">日期范围</Option>
+          <Option value="select">下拉</Option>
+          <Option value="enum">枚举</Option>
+          <Option value="image">图片</Option>
+          <Option value="password">密码</Option>
+        </Select>
+      </td>
+      
+      {/* 列宽 */}
+      <td style={{ width: 100 }}>
+        <InputNumber
+          value={column.width}
+          onChange={(value) => onUpdate({ ...column, width: value || undefined })}
+          size="small"
+          placeholder="auto"
+          min={50}
+          max={500}
+          style={{ width: 70 }}
+        />
+      </td>
+      
+      {/* 固定列 */}
+      <td style={{ width: 100 }}>
+        <Select
+          value={column.fixed || false}
+          onChange={(value) => onUpdate({ ...column, fixed: value })}
+          size="small"
+          style={{ width: 70 }}
+          allowClear
+          placeholder="不固定"
+        >
+          <Option value={false}>不固定</Option>
+          <Option value="left">左固定</Option>
+          <Option value="right">右固定</Option>
+        </Select>
+      </td>
+      
+      {/* 枚举选项 */}
+      <td style={{ minWidth: 150 }}>
+        {column.formType === 'enum' ? (
+          column.options && column.options.length > 0 ? (
+            <Space size={[4, 4]} wrap>
+              {column.options.map((opt, idx) => (
+                <Tag key={idx} color={opt.color}>
+                  {opt.label}: {opt.value}
+                </Tag>
+              ))}
+            </Space>
+          ) : (
+            <Text type="secondary">无可用选项</Text>
+          )
+        ) : (
+          <Text type="secondary">-</Text>
+        )}
+      </td>
+      
+      {/* 删除 */}
+      <td style={{ width: 60, textAlign: 'center' }}>
+        <Button 
+          type="text" 
+          danger 
+          size="small"
+          disabled={column.columnKey === 'PRI'}  // 主键不可删除
+          onClick={() => onDelete(column.key)}
+        >
+          删除
+        </Button>
+      </td>
+    </tr>
+  )
 }
 
 function Step3ColumnConfig() {
@@ -56,29 +285,30 @@ function Step3ColumnConfig() {
       const res = await getColumns(datasourceId, selectedTable)
       if (res.code === 0 && res.data) {
         // 转换为本地状态
-        const columnInfos: ColumnInfo[] = res.data.map(col => {
+        const columnInfos: ColumnInfo[] = res.data.map((col, index) => {
           const title = col.columnComment || col.columnName
-          const formType = inferComponentType(col.columnType)
+          const formType = inferColumnType(col.columnName, col.columnType)
+          const options = inferEnumOptions(col.columnName)
+          
           return {
             ...col,
             key: col.columnName,
             title,
             formType,
+            options: options || [],
             inSearch: false,
             inTable: true, // 默认显示在表格中
-            inForm: col.columnKey !== 'PRI' // 主键默认不在表单中
+            inForm: col.columnKey !== 'PRI', // 主键默认不在表单中
+            visible: true,
+            order: index,
+            width: undefined,
+            fixed: false
           }
         })
         setColumns(columnInfos)
         
         // 自动设置表格列
-        setTableColumns(columnInfos.map(col => ({
-          field: col.columnName,
-          title: col.title,
-          type: inferComponentType(col.columnType),
-          visible: true,
-          position: ['table']
-        })))
+        updateStoreFromColumns(columnInfos)
       } else {
         message.error(res.message || '加载列信息失败')
       }
@@ -89,165 +319,106 @@ function Step3ColumnConfig() {
     }
   }
 
-  // 更新列的用途
-  const updateColumnUsage = (field: string, usage: 'search' | 'table' | 'form', checked: boolean) => {
-    setColumns(prev => prev.map(col => {
-      if (col.columnName !== field) return col
-      
-      const updated = { ...col }
-      if (usage === 'search') updated.inSearch = checked
-      else if (usage === 'table') updated.inTable = checked
-      else if (usage === 'form') updated.inForm = checked
-      
-      return updated
-    }))
+  // 拖拽结束处理
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
     
-    // 更新 store
-    updateStoreColumns()
+    if (over && active.id !== over.id) {
+      setColumns((items) => {
+        const oldIndex = items.findIndex(item => item.key === active.id)
+        const newIndex = items.findIndex(item => item.key === over.id)
+        
+        const newItems = [...items]
+        const [removed] = newItems.splice(oldIndex, 1)
+        newItems.splice(newIndex, 0, removed)
+        
+        // 更新排序顺序
+        const reorderedItems = newItems.map((item, idx) => ({
+          ...item,
+          order: idx
+        }))
+        
+        // 更新 store
+        updateStoreFromColumns(reorderedItems)
+        
+        return reorderedItems
+      })
+    }
   }
 
-  // 更新列的表单类型
-  const updateFormType = (field: string, type: ColumnConfig['type']) => {
-    setColumns(prev => prev.map(col => {
-      if (col.columnName !== field) return col
-      return { ...col, formType: type }
-    }))
-    updateStoreColumns()
+  // 更新单个列
+  const handleUpdate = (updatedColumn: ColumnInfo) => {
+    setColumns(prev => prev.map(col => 
+      col.key === updatedColumn.key ? updatedColumn : col
+    ))
+    updateStoreFromColumns(columns.map(col => 
+      col.key === updatedColumn.key ? updatedColumn : col
+    ))
   }
 
-  // 从本地状态更新 store
-  const updateStoreColumns = () => {
+  // 删除列
+  const handleDelete = (key: string) => {
+    setColumns(prev => {
+      const filtered = prev.filter(col => col.key !== key)
+      // 更新 store
+      updateStoreFromColumns(filtered)
+      return filtered
+    })
+  }
+
+  // 从列状态更新 store
+  const updateStoreFromColumns = (cols: ColumnInfo[]) => {
     // 计算 searchColumns
-    const searchCols = columns
+    const searchCols = cols
       .filter(col => col.inSearch)
+      .sort((a, b) => a.order - b.order)
       .map(col => ({
         field: col.columnName,
         title: col.title,
         type: col.formType,
-        visible: true,
-        position: ['search'] as ('search' | 'table' | 'form')[]
+        visible: col.visible,
+        position: ['search'] as ('search' | 'table' | 'form')[],
+        order: col.order,
+        width: col.width,
+        fixed: col.fixed,
+        options: col.options
       }))
     setSearchColumns(searchCols)
 
     // 计算 tableColumns
-    const tableCols = columns
+    const tableCols = cols
       .filter(col => col.inTable)
+      .sort((a, b) => a.order - b.order)
       .map(col => ({
         field: col.columnName,
         title: col.title,
         type: col.formType,
-        visible: true,
-        position: ['table'] as ('search' | 'table' | 'form')[]
+        visible: col.visible,
+        position: ['table'] as ('search' | 'table' | 'form')[],
+        order: col.order,
+        width: col.width,
+        fixed: col.fixed,
+        options: col.options
       }))
     setTableColumns(tableCols)
 
     // 计算 formColumns
-    const formCols = columns
+    const formCols = cols
       .filter(col => col.inForm)
+      .sort((a, b) => a.order - b.order)
       .map(col => ({
         field: col.columnName,
         title: col.title,
         type: col.formType,
-        visible: true,
-        position: ['form'] as ('search' | 'table' | 'form')[]
+        visible: col.visible,
+        position: ['form'] as ('search' | 'table' | 'form')[],
+        order: col.order,
+        width: col.width,
+        fixed: col.fixed,
+        options: col.options
       }))
     setFormColumns(formCols)
   }
-
-  const columnsTable = [
-    { 
-      title: '字段名', 
-      dataIndex: 'columnName', 
-      key: 'columnName',
-      width: 150
-    },
-    { 
-      title: '标题', 
-      dataIndex: 'title', 
-      key: 'title',
-      width: 150
-    },
-    { 
-      title: '类型', 
-      dataIndex: 'columnType', 
-      key: 'columnType',
-      width: 120
-    },
-    { 
-      title: '可空', 
-      dataIndex: 'isNullable', 
-      key: 'isNullable',
-      width: 80,
-      render: (v: string) => v === 'YES' ? '是' : '否'
-    },
-    { 
-      title: '主键', 
-      dataIndex: 'columnKey', 
-      key: 'columnKey',
-      width: 80,
-      render: (v: string) => v === 'PRI' ? <Tag color="red">PRI</Tag> : ''
-    },
-    {
-      title: '搜索栏',
-      dataIndex: 'inSearch',
-      key: 'inSearch',
-      width: 100,
-      render: (v: boolean, record: ColumnInfo) => (
-        <Checkbox
-          checked={v}
-          onChange={(e) => updateColumnUsage(record.columnName, 'search', e.target.checked)}
-        />
-      )
-    },
-    {
-      title: '表格列',
-      dataIndex: 'inTable',
-      key: 'inTable',
-      width: 100,
-      render: (v: boolean, record: ColumnInfo) => (
-        <Checkbox
-          checked={v}
-          onChange={(e) => updateColumnUsage(record.columnName, 'table', e.target.checked)}
-        />
-      )
-    },
-    {
-      title: '表单字段',
-      dataIndex: 'inForm',
-      key: 'inForm',
-      width: 120,
-      render: (v: boolean, record: ColumnInfo) => (
-        <Checkbox
-          checked={v}
-          disabled={record.columnKey === 'PRI'}
-          onChange={(e) => updateColumnUsage(record.columnName, 'form', e.target.checked)}
-        />
-      )
-    },
-    {
-      title: '表单组件',
-      dataIndex: 'formType',
-      key: 'formType',
-      width: 130,
-      render: (v: ColumnConfig['type'], record: ColumnInfo) => (
-        record.inForm ? (
-          <Select
-            value={v}
-            onChange={(type) => updateFormType(record.columnName, type)}
-            size="small"
-            style={{ width: 100 }}
-          >
-            <Option value="input">输入框</Option>
-            <Option value="number">数字</Option>
-            <Option value="date">日期</Option>
-            <Option value="dateRange">日期范围</Option>
-            <Option value="select">下拉选择</Option>
-            <Option value="textarea">文本域</Option>
-          </Select>
-        ) : '-'
-      )
-    }
-  ]
 
   // 统计信息
   const searchCount = columns.filter(c => c.inSearch).length
@@ -266,29 +437,68 @@ function Step3ColumnConfig() {
           </Space>
         }
       >
-        <Table
-          dataSource={columns}
-          columns={columnsTable}
-          rowKey="columnName"
-          size="small"
-          loading={loading}
-          pagination={false}
-        />
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ backgroundColor: '#fafafa' }}>
+                <th style={{ width: 50, textAlign: 'center' }}>拖拽</th>
+                <th style={{ width: 80, textAlign: 'center' }}>显示</th>
+                <th style={{ width: 150 }}>字段名</th>
+                <th style={{ width: 150 }}>标题</th>
+                <th style={{ width: 120 }}>类型</th>
+                <th style={{ width: 130 }}>表单组件</th>
+                <th style={{ width: 100 }}>列宽</th>
+                <th style={{ width: 100 }}>固定</th>
+                <th style={{ minWidth: 150 }}>枚举选项</th>
+                <th style={{ width: 60 }}>操作</th>
+              </tr>
+            </thead>
+            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <SortableContext items={columns.map(c => c.key)} strategy={verticalListSortingStrategy}>
+                <tbody>
+                  {columns.map(column => (
+                    <SortableColumnRow 
+                      key={column.key} 
+                      column={column} 
+                      onUpdate={handleUpdate}
+                      onDelete={handleDelete}
+                    />
+                  ))}
+                </tbody>
+              </SortableContext>
+            </DndContext>
+          </table>
+        </div>
+        
+        {columns.length === 0 && !loading && (
+          <div style={{ textAlign: 'center', padding: 40 }}>
+            <Text type="secondary">暂无列信息，请先选择数据源和表</Text>
+          </div>
+        )}
       </Card>
       
       <Card title="配置说明" style={{ marginTop: 16 }}>
         <Space direction="vertical">
           <Text type="secondary">
-            • <strong>搜索栏</strong>：在搜索区域显示的字段，支持模糊搜索
+            • <strong>拖拽</strong>：拖动 ⋮⋮ 图标可以调整列的显示顺序
           </Text>
           <Text type="secondary">
-            • <strong>表格列</strong>：在数据列表中显示的列
+            • <strong>显示</strong>：勾选后该列会在数据表格中显示
           </Text>
           <Text type="secondary">
-            • <strong>表单字段</strong>：在新增/编辑表单中显示的字段
+            • <strong>标题</strong>：自定义表格中显示的列标题
           </Text>
           <Text type="secondary">
-            • <strong>表单组件</strong>：根据数据类型自动推断，可手动调整
+            • <strong>表单组件</strong>：根据字段名和类型自动识别，可手动调整
+          </Text>
+          <Text type="secondary">
+            • <strong>列宽</strong>：设置表格列的宽度（像素），留空则自适应
+          </Text>
+          <Text type="secondary">
+            • <strong>固定</strong>：设置列是否固定在左侧或右侧
+          </Text>
+          <Text type="secondary">
+            • <strong>枚举选项</strong>：自动识别 status/deleted/gender/type 等字段，显示对应选项标签
           </Text>
         </Space>
       </Card>

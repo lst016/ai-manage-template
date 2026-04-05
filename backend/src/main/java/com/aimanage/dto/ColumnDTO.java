@@ -8,6 +8,7 @@ public class ColumnDTO {
     private String isNullable;
     private String columnKey;
     private String extra;
+    private String columnDefault;
     
     // Constructor
     public ColumnDTO() {}
@@ -36,4 +37,7 @@ public class ColumnDTO {
     
     public String getExtra() { return extra; }
     public void setExtra(String extra) { this.extra = extra; }
+    
+    public String getColumnDefault() { return columnDefault; }
+    public void setColumnDefault(String columnDefault) { this.columnDefault = columnDefault; }
 }

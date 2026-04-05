@@ -1,6 +1,8 @@
 package com.aimanage.crud.util;
 
 import com.aimanage.crud.dto.CrudQueryRequest;
+import com.aimanage.crud.dto.CrudQueryRequest.QueryCondition;
+import com.aimanage.crud.dto.CrudQueryRequest.QueryOperator;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -20,7 +22,7 @@ public class SqlBuilder {
      * 构建 WHERE 条件
      * @return Map: { sql: "WHERE ...", params: [...] }
      */
-    public Map<String, Object> buildWhere(List<CrudQueryRequest.QueryCondition> conditions) {
+    public Map<String, Object> buildWhere(List<QueryCondition> conditions) {
         Map<String, Object> result = new HashMap<>();
         if (conditions == null || conditions.isEmpty()) {
             result.put("sql", "");
@@ -31,12 +33,8 @@ public class SqlBuilder {
         List<String> clauses = new ArrayList<>();
         List<Object> params = new ArrayList<>();
 
-        for (CrudQueryRequest.QueryCondition condition : conditions) {
-            String field = condition.getField();
-            String operator = condition.getOperator();
-            Object value = condition.getValue();
-
-            String clause = buildConditionClause(field, operator, value, params);
+        for (QueryCondition condition : conditions) {
+            String clause = buildConditionClause(condition, params);
             if (clause != null) {
                 clauses.add(clause);
             }
@@ -51,37 +49,61 @@ public class SqlBuilder {
     /**
      * 构建单个条件子句
      */
-    private String buildConditionClause(String field, String operator, Object value, List<Object> params) {
-        if (operator == null) operator = "eq";
-        
-        switch (operator) {
-            case "eq":
+    private String buildConditionClause(QueryCondition condition, List<Object> params) {
+        String field = condition.getField();
+        String operator = condition.getOperator();
+        Object value = condition.getValue();
+        Object value2 = condition.getValue2();
+
+        // 解析操作符枚举
+        QueryOperator opEnum;
+        if (operator == null) {
+            opEnum = QueryOperator.EQ;
+        } else {
+            try {
+                opEnum = QueryOperator.valueOf(operator.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                opEnum = QueryOperator.EQ;
+            }
+        }
+
+        switch (opEnum) {
+            case EQ:
                 params.add(value);
                 return field + " = ?";
-            case "ne":
+            case NE:
                 params.add(value);
                 return field + " != ?";
-            case "gt":
+            case GT:
                 params.add(value);
                 return field + " > ?";
-            case "lt":
-                params.add(value);
-                return field + " < ?";
-            case "gte":
+            case GE:
                 params.add(value);
                 return field + " >= ?";
-            case "lte":
+            case LT:
+                params.add(value);
+                return field + " < ?";
+            case LE:
                 params.add(value);
                 return field + " <= ?";
-            case "like":
+            case LIKE:
                 params.add("%" + value + "%");
                 return field + " LIKE ?";
-            case "between":
-                return buildBetweenClause(field, value, params);
-            case "in":
-                return buildInClause(field, value, params);
-            case "dateRange":
+            case NOT_LIKE:
+                params.add("%" + value + "%");
+                return field + " NOT LIKE ?";
+            case IN:
+                return buildInClause(field, value, params, false);
+            case NOT_IN:
+                return buildInClause(field, value, params, true);
+            case BETWEEN:
+                return buildBetweenClause(field, value, value2, params);
+            case DATE_RANGE:
                 return buildDateRangeClause(field, value, params);
+            case IS_NULL:
+                return field + " IS NULL";
+            case IS_NOT_NULL:
+                return field + " IS NOT NULL";
             default:
                 params.add(value);
                 return field + " = ?";
@@ -90,8 +112,11 @@ public class SqlBuilder {
 
     /**
      * BETWEEN 条件处理
+     * 支持两种格式：
+     * 1. 使用 value (List) 传入 [begin, end]
+     * 2. 使用 value 和 value2 分别传入 begin 和 end
      */
-    private String buildBetweenClause(String field, Object value, List<Object> params) {
+    private String buildBetweenClause(String field, Object value, Object value2, List<Object> params) {
         if (value instanceof List) {
             List<?> list = (List<?>) value;
             if (list.size() >= 2) {
@@ -99,20 +124,33 @@ public class SqlBuilder {
                 params.add(list.get(1));
                 return field + " BETWEEN ? AND ?";
             }
+        } else if (value != null && value2 != null) {
+            params.add(value);
+            params.add(value2);
+            return field + " BETWEEN ? AND ?";
         }
         return null;
     }
 
     /**
-     * IN 条件处理
+     * IN / NOT IN 条件处理
      */
-    private String buildInClause(String field, Object value, List<Object> params) {
+    private String buildInClause(String field, Object value, List<Object> params, boolean negate) {
         if (value instanceof List) {
             List<?> list = (List<?>) value;
             if (!list.isEmpty()) {
                 String placeholders = String.join(", ", Collections.nCopies(list.size(), "?"));
                 params.addAll(list);
-                return field + " IN (" + placeholders + ")";
+                String keyword = negate ? "NOT IN" : "IN";
+                return field + " " + keyword + " (" + placeholders + ")";
+            }
+        } else if (value instanceof Collection) {
+            Collection<?> coll = (Collection<?>) value;
+            if (!coll.isEmpty()) {
+                String placeholders = String.join(", ", Collections.nCopies(coll.size(), "?"));
+                params.addAll(coll);
+                String keyword = negate ? "NOT IN" : "IN";
+                return field + " " + keyword + " (" + placeholders + ")";
             }
         }
         return null;
