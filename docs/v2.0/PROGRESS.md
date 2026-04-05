@@ -5,6 +5,78 @@
 
 ---
 
+## M2.8 - 配置管理 API（版本历史 + 导入导出）
+
+**更新时间：** 2026-04-05 11:40
+**状态：** ✅ 完成
+
+### 完成内容
+
+#### 1. 后端改动 ✅
+
+**1.1 修改 PageConfig 实体**
+- 新增 `configVersion` 字段 - 配置版本号（独立计数）
+- 新增 `configSnapshot` 字段 - 配置快照（JSON，存储历史版本）
+
+**1.2 新增 DTO**
+- `PageConfigHistoryDTO.java` - 版本历史项（version, config, updateTime, updateBy）
+- `PageConfigExportDTO.java` - 导出格式（pageKey, pageName, datasourceKey, config, exportTime, exportBy）
+
+**1.3 扩展 ConfigService**
+- `getPageHistory(pageKey)` - 获取配置版本历史
+- `rollbackPage(pageKey, version)` - 回滚到指定版本
+- `exportPage(pageKey)` - 导出配置
+- `importPage(importData)` - 导入配置
+
+**1.4 扩展 ConfigController**
+- `GET /page/{pageKey}/history` - 获取版本历史
+- `POST /page/{pageKey}/rollback/{version}` - 回滚到指定版本
+- `GET /page/{pageKey}/export` - 导出配置
+- `POST /page/import` - 导入配置
+
+#### 2. 前端改动 ✅
+
+**2.1 扩展 API (`config.ts`)**
+- `getPages()` - 获取所有页面配置
+- `getPageHistory(pageKey)` - 获取版本历史
+- `rollbackPage(pageKey, version)` - 回滚
+- `getPageExport(pageKey)` - 导出配置
+- `importPage(data)` - 导入配置
+
+**2.2 新增页面 `pages/config/ConfigManagement.tsx`**
+- 配置列表展示（页面标识、名称、数据源ID、版本）
+- 历史查看 - Timeline 展示所有历史版本
+- 导出 - 下载 JSON 配置文件
+- 回滚 - 下拉菜单选择版本回滚
+- 导入 - 上传 JSON 文件导入配置
+
+#### 3. 版本快照机制
+
+每次更新配置时：
+1. 将当前配置保存到 `configSnapshot` 数组
+2. 新配置写入 `config` 字段
+3. `configVersion` 递增
+
+回滚时：
+1. 从 `configSnapshot` 中查找目标版本
+2. 将目标版本配置恢复到 `config`
+3. `configVersion` 更新为新版本号
+
+### 遗留问题
+
+- 无
+
+### 测试清单
+
+- [x] 后端编译通过
+- [ ] 测试导出配置
+- [ ] 测试导入配置
+- [ ] 测试版本历史
+- [ ] 测试回滚功能
+- [x] Git commit
+
+---
+
 ## M2.7 - 批量操作 + 软删除 + 乐观锁
 
 ### 完成内容
