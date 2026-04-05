@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
-import { Input, Button, List, Spin, App, Modal, Table, Tag } from 'antd'
+import { Input, Button, List, Spin, App, Modal, Table, Tag, Space } from 'antd'
 import { SendOutlined, UserOutlined, RobotOutlined } from '@ant-design/icons'
 import { naturalQuery, generateConfig, modifyConfig, GeneratedConfigResponse } from '@/api/aiChat'
+import TemplateSelector from './TemplateSelector'
 
 export interface Message {
   id: string
@@ -38,6 +39,7 @@ export default function XChatPanel({
 }: XChatPanelProps) {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [currentTemplate, setCurrentTemplate] = useState('general')
   const listRef = useRef<HTMLDivElement>(null)
   const { message } = App.useApp()
 
@@ -385,6 +387,17 @@ export default function XChatPanel({
             </p>
           </div>
         )}
+      </div>
+
+      {/* 模板选择器 */}
+      <div style={{ padding: '8px 16px', borderBottom: '1px solid #f0f0f0', background: '#fafafa' }}>
+        <Space>
+          <span style={{ color: '#666', fontSize: 12 }}>行业模板：</span>
+          <TemplateSelector
+            value={currentTemplate}
+            onChange={setCurrentTemplate}
+          />
+        </Space>
       </div>
 
       {/* 输入框 */}

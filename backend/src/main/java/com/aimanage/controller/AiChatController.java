@@ -1,15 +1,19 @@
 package com.aimanage.controller;
 
+import com.aimanage.config.AiPromptTemplate;
 import com.aimanage.dto.AiChatRequest;
 import com.aimanage.dto.AiChatResponse;
 import com.aimanage.dto.ConfigModifyResponse;
 import com.aimanage.dto.GeneratedConfigDTO;
 import com.aimanage.dto.GenerateConfigRequest;
 import com.aimanage.dto.ModifyConfigRequest;
+import com.aimanage.repository.AiPromptTemplateRepository;
 import com.aimanage.service.AiChatService;
+import java.util.List;
 import java.util.Map;
 import com.aimanage.service.ConfigService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -21,9 +25,32 @@ public class AiChatController {
     private final ConfigService configService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    @Autowired
+    private AiPromptTemplateRepository templateRepository;
+
     public AiChatController(AiChatService aiChatService, ConfigService configService) {
         this.aiChatService = aiChatService;
         this.configService = configService;
+    }
+
+    /**
+     * 获取所有提示词模板
+     */
+    @GetMapping("/templates")
+    public Result<List<AiPromptTemplate>> getTemplates() {
+        return Result.success(templateRepository.findAll());
+    }
+
+    /**
+     * 根据 ID 获取提示词模板
+     */
+    @GetMapping("/templates/{id}")
+    public Result<AiPromptTemplate> getTemplate(@PathVariable String id) {
+        AiPromptTemplate template = templateRepository.findById(id);
+        if (template == null) {
+            return Result.error("模板不存在");
+        }
+        return Result.success(template);
     }
 
     /**
