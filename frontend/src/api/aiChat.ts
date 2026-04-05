@@ -7,6 +7,48 @@ import request from '@/request'
 // 获取所有表
 export const getAllTables = () => request.get('/dynamic/tables')
 
+/**
+ * AI 生成页面配置
+ */
+export interface GenerateConfigRequest {
+  description: string
+  datasourceKey?: string
+}
+
+export interface GeneratedConfigResponse {
+  pageKey: string
+  pageName: string
+  datasourceKey: string
+  tableName: string
+  tableColumns: Array<{
+    field: string
+    title: string
+    type: string
+    width?: number
+    align?: string
+    sortable?: boolean
+    resizable?: boolean
+    required?: boolean
+    maxLength?: number
+    enums?: Array<{ label: string; value: any; color: string }>
+  }>
+  searchColumns: Array<{
+    field: string
+    title: string
+    type: string
+    operator: string
+  }>
+  features: {
+    create: boolean
+    update: boolean
+    delete: boolean
+    export: boolean
+  }
+}
+
+export const generateConfig = (data: GenerateConfigRequest) =>
+  request.post<GeneratedConfigResponse>('/ai/generate', data)
+
 // 获取表配置
 export const getTableConfig = (tableName: string) => 
     request.get(`/dynamic/config/${tableName}`)

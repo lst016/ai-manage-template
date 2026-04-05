@@ -2,7 +2,8 @@ package com.aimanage.controller;
 
 import com.aimanage.dto.AiChatRequest;
 import com.aimanage.dto.AiChatResponse;
-import com.aimanage.dto.Result;
+import com.aimanage.dto.GeneratedConfigDTO;
+import com.aimanage.dto.GenerateConfigRequest;
 import com.aimanage.service.AiChatService;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,5 +43,17 @@ public class AiChatController {
                 .intent("chat")
                 .build());
         }
+    }
+    
+    /**
+     * 自然语言生成页面配置
+     */
+    @PostMapping("/generate")
+    public Result<GeneratedConfigDTO> generateConfig(@RequestBody GenerateConfigRequest request) {
+        GeneratedConfigDTO config = aiChatService.generateConfigFromNaturalLanguage(
+            request.getDescription(),
+            request.getDatasourceKey()
+        );
+        return Result.success(config);
     }
 }

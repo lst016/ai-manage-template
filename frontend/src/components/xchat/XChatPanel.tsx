@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
-import { Input, Button, List, Spin, App } from 'antd'
+import { Input, Button, List, Spin, App, Modal, Table, Tag } from 'antd'
 import { SendOutlined, UserOutlined, RobotOutlined } from '@ant-design/icons'
-import { naturalQuery } from '@/api/aiChat'
+import { naturalQuery, generateConfig, GeneratedConfigResponse } from '@/api/aiChat'
 
 export interface Message {
   id: string
@@ -47,6 +47,112 @@ export default function XChatPanel({
     }
   }, [messages, loading])
 
+  // 检测是否需要生成页面配置
+  const detectPageCreation = (text: string): boolean => {
+    const patterns = [
+      /创建.*页面/,
+      /新建.*页面/,
+      /生成.*页面/,
+      /包含.*订单/,
+      /包含.*用户/,
+      /包含.*商品/,
+      /管理.*页面/,
+      /列表.*页面/,
+    ]
+    return patterns.some(pattern => pattern.test(text))
+  }
+
+  // 生成配置处理
+  const handleGenerateConfig = async (description: string) => {
+    try {
+      const res = await generateConfig({
+        description,
+        datasourceKey: 'mysql_default',
+      })
+      
+      const config = res.data
+      
+      // 显示预览 Modal
+      Modal.confirm({
+        title: '生成的配置预览',
+        width: 800,
+        icon: <RobotOutlined />,
+        content: (
+          <div style={{ maxHeight: 400, overflow: 'auto' }}>
+            <div style={{ marginBottom: 16 }}>
+              <h4>基本信息</h4>
+              <p><strong>页面名称:</strong> {config.pageName}</p>
+              <p><strong>数据表:</strong> {config.tableName}</p>
+              <p><strong>页面 Key:</strong> {config.pageKey}</p>
+            </div>
+            
+            <div style={{ marginBottom: 16 }}>
+              <h4>表格列 ({config.tableColumns?.length || 0} 列)</h4>
+              <Table 
+                size="small"
+                dataSource={config.tableColumns}
+                rowKey="field"
+                pagination={false}
+                columns={[
+                  { title: '字段', dataIndex: 'field', key: 'field' },
+                  { title: '标题', dataIndex: 'title', key: 'title' },
+                  { title: '类型', dataIndex: 'type', key: 'type', render: (type: string) => <Tag color="blue">{type}</Tag> },
+                  { title: '宽度', dataIndex: 'width', key: 'width' },
+                  { 
+                    title: '必填', 
+                    dataIndex: 'required', 
+                    key: 'required',
+                    render: (required?: boolean) => required ? <Tag color="red">是</Tag> : <Tag>否</Tag>
+                  },
+                ]}
+              />
+            </div>
+            
+            <div style={{ marginBottom: 16 }}>
+              <h4>搜索列 ({config.searchColumns?.length || 0} 列)</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {config.searchColumns?.map((col) => (
+                  <Tag key={col.field} color="green">{col.title} ({col.type})</Tag>
+                ))}
+              </div>
+            </div>
+            
+            <div>
+              <h4>功能开关</h4>
+              <div style={{ display: 'flex', gap: 8 }}>
+                {config.features?.create && <Tag color="blue">新增</Tag>}
+                {config.features?.update && <Tag color="orange">编辑</Tag>}
+                {config.features?.delete && <Tag color="red">删除</Tag>}
+                {config.features?.export && <Tag color="purple">导出</Tag>}
+              </div>
+            </div>
+          </div>
+        ),
+        onOk: () => {
+          // 保存配置
+          if (onConfigChange) {
+            onConfigChange({
+              tableName: config.tableName,
+              tableColumns: config.tableColumns.map(c => ({
+                field: c.field,
+                title: c.title,
+                dataType: c.type,
+              })),
+              searchColumns: config.searchColumns.map(c => c.field),
+              features: config.features,
+            } as PageConfig)
+          }
+          message.success('配置已应用')
+        },
+        onCancel: () => {
+          message.info('已取消')
+        },
+      })
+    } catch (error: any) {
+      message.error(error.message || '生成配置失败')
+    }
+  }
+
   const handleSend = async () => {
     if (!input.trim() || loading) return
 
@@ -60,6 +166,22 @@ export default function XChatPanel({
     onAddMessage(userMessage)
     setInput('')
     setLoading(true)
+
+    // 检测是否需要生成页面配置
+    if (detectPageCreation(input.trim())) {
+      const loadingMessage = message.loading('正在生成配置...', 0)
+      try {
+        await handleGenerateConfig(input.trim())
+        loadingMessage()
+        setLoading(false)
+        return
+      } catch (error: any) {
+        loadingMessage()
+        message.error(error.message || '生成配置失败')
+        setLoading(false)
+        return
+      }
+    }
 
     try {
       // 调用 AI 对话 API

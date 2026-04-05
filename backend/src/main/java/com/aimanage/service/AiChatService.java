@@ -2,6 +2,7 @@ package com.aimanage.service;
 
 import com.aimanage.dto.AiChatResponse;
 import com.aimanage.dto.DynamicQueryRequest;
+import com.aimanage.dto.GeneratedConfigDTO;
 import com.aimanage.dto.NaturalQueryResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,6 +11,9 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
 import org.springframework.web.client.RestClientException;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class AiChatService {
@@ -222,29 +226,30 @@ public class AiChatService {
      * 生成配置变更
      */
     public AiChatResponse generateConfigChange(String message, Map<String, Object> pageConfig) {
-        String prompt = String.format("""
-            当前页面配置: %s
-            
-            用户想要修改配置: %s
-            
-            请分析用户的意图，生成配置变更。
-            返回格式 (JSON)，不要其他内容:
-            {
-              "message": "解释你做了什么修改",
-              "configChange": {
-                "searchColumns": ["字段1", "字段2"],
-                "searchLayout": "inline|horizontal|grid",
-                "tableColumns": ["字段1", "字段2"],
-                "features": {
-                  "create": true|false,
-                  "update": true|false,
-                  "delete": true|false
-                }
-              }
-            }
-            """, pageConfig != null ? objectMapper.writeValueAsString(pageConfig) : "{}", message);
-        
         try {
+            String pageConfigJson = pageConfig != null ? objectMapper.writeValueAsString(pageConfig) : "{}";
+            String prompt = String.format("""
+                当前页面配置: %s
+                
+                用户想要修改配置: %s
+                
+                请分析用户的意图，生成配置变更。
+                返回格式 (JSON)，不要其他内容:
+                {
+                  "message": "解释你做了什么修改",
+                  "configChange": {
+                    "searchColumns": ["字段1", "字段2"],
+                    "searchLayout": "inline|horizontal|grid",
+                    "tableColumns": ["字段1", "字段2"],
+                    "features": {
+                      "create": true|false,
+                      "update": true|false,
+                      "delete": true|false
+                    }
+                  }
+                }
+                """, pageConfigJson, message);
+            
             String response = callNewApi(prompt);
             JsonNode root = objectMapper.readTree(response);
             String content = root.path("choices").get(0).path("message").path("content").asText();
@@ -270,5 +275,276 @@ public class AiChatService {
             errorResponse.setIntent("chat");
             return errorResponse;
         }
+    }
+    
+    // ============ 自然语言生成页面配置 ============
+    
+    /**
+     * 自然语言生成页面配置
+     */
+    public GeneratedConfigDTO generateConfigFromNaturalLanguage(String description, String datasourceKey) {
+        // 1. 解析字段列表
+        List<FieldInfo> fields = parseFieldList(description);
+        
+        // 2. 为每个字段推断类型
+        List<GeneratedConfigDTO.ColumnConfigDTO> columns = fields.stream()
+            .map(this::inferColumnConfig)
+            .collect(Collectors.toList());
+        
+        // 3. 生成搜索配置
+        List<GeneratedConfigDTO.SearchColumnConfig> searchColumns = columns.stream()
+            .filter(c -> isSearchableType(c.getType()))
+            .map(c -> GeneratedConfigDTO.SearchColumnConfig.builder()
+                .field(c.getField())
+                .title(c.getTitle())
+                .type(c.getType())
+                .operator("LIKE")
+                .build())
+            .collect(Collectors.toList());
+        
+        // 4. 构建完整配置
+        return GeneratedConfigDTO.builder()
+            .pageKey(generatePageKey(description))
+            .pageName(extractPageName(description))
+            .datasourceKey(datasourceKey)
+            .tableName(inferTableName(description))
+            .tableColumns(columns)
+            .searchColumns(searchColumns)
+            .features(GeneratedConfigDTO.FeatureConfig.builder()
+                .create(true)
+                .update(true)
+                .delete(true)
+                .export(true)
+                .build())
+            .build();
+    }
+    
+    /**
+     * 字段信息内部类
+     */
+    private static class FieldInfo {
+        private String field;
+        private String title;
+        
+        public FieldInfo(String field, String title) {
+            this.field = field;
+            this.title = title;
+        }
+        
+        public String getField() { return field; }
+        public String getTitle() { return title; }
+        
+        public static FieldInfoBuilder builder() {
+            return new FieldInfoBuilder();
+        }
+        
+        private static class FieldInfoBuilder {
+            private String field;
+            private String title;
+            
+            public FieldInfoBuilder field(String field) { this.field = field; return this; }
+            public FieldInfoBuilder title(String title) { this.title = title; return this; }
+            
+            public FieldInfo build() {
+                return new FieldInfo(field, title);
+            }
+        }
+    }
+    
+    /**
+     * 解析字段列表
+     */
+    private List<FieldInfo> parseFieldList(String description) {
+        List<FieldInfo> fields = new ArrayList<>();
+        
+        // 预定义字段映射（关键词匹配）
+        String[] keywords = {"订单号", "客户名称", "订单金额", "订单状态", "下单时间", "创建时间", "更新时间", 
+                             "商品名称", "商品价格", "数量", "备注", "手机号", "邮箱", "地址", "用户名称"};
+        String[] fieldNames = {"order_no", "customer_name", "order_amount", "order_status", "order_time", 
+                               "create_time", "update_time", "product_name", "product_price", "quantity", 
+                               "remark", "phone", "email", "address", "user_name"};
+        
+        for (int i = 0; i < keywords.length; i++) {
+            if (description.contains(keywords[i])) {
+                fields.add(FieldInfo.builder()
+                    .field(fieldNames[i])
+                    .title(keywords[i])
+                    .build());
+            }
+        }
+        
+        // 如果预定义字段没有匹配，尝试使用 AI 解析
+        if (fields.isEmpty()) {
+            fields = parseFieldsWithAI(description);
+        }
+        
+        return fields;
+    }
+    
+    /**
+     * 使用 AI 解析字段列表
+     */
+    private List<FieldInfo> parseFieldsWithAI(String description) {
+        String prompt = String.format("""
+            用户需求: %s
+            
+            请从用户需求中提取所有字段信息。
+            返回格式 (JSON 数组)，不要其他内容:
+            [
+              {"field": "字段英文名(下划线分隔)", "title": "字段中文名"}
+            ]
+            """, description);
+        
+        try {
+            String response = callNewApi(prompt);
+            JsonNode root = objectMapper.readTree(response);
+            String content = root.path("choices").get(0).path("message").path("content").asText();
+            String jsonStr = extractJson(content);
+            
+            // 解析 JSON 数组
+            JsonNode arrayNode = objectMapper.readTree(jsonStr);
+            List<FieldInfo> fields = new ArrayList<>();
+            for (JsonNode node : arrayNode) {
+                fields.add(FieldInfo.builder()
+                    .field(node.path("field").asText())
+                    .title(node.path("title").asText())
+                    .build());
+            }
+            return fields;
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+    }
+    
+    /**
+     * 推断列配置
+     */
+    private GeneratedConfigDTO.ColumnConfigDTO inferColumnConfig(FieldInfo field) {
+        String title = field.getTitle();
+        String fieldName = field.getField().toLowerCase();
+        
+        GeneratedConfigDTO.ColumnConfigDTO.ColumnConfigDTOBuilder builder = GeneratedConfigDTO.ColumnConfigDTO.builder()
+            .field(field.getField())
+            .title(title)
+            .sortable(true)
+            .resizable(true);
+        
+        // 根据字段名/标题推断类型
+        if (containsAny(fieldName, "amount", "price", "money", "金额", "价格", "总价", "total")) {
+            builder.type("number").width(120).align("right");
+        } else if (containsAny(fieldName, "status", "状态")) {
+            builder.type("enum")
+                .width(100)
+                .enums(Arrays.asList(
+                    GeneratedConfigDTO.EnumOption.builder().label("待支付").value(0).color("orange").build(),
+                    GeneratedConfigDTO.EnumOption.builder().label("已支付").value(1).color("green").build(),
+                    GeneratedConfigDTO.EnumOption.builder().label("已取消").value(-1).color("red").build(),
+                    GeneratedConfigDTO.EnumOption.builder().label("已完成").value(2).color("blue").build()
+                ));
+        } else if (containsAny(fieldName, "time", "date", "时间", "日期")) {
+            builder.type("date").width(160);
+        } else if (containsAny(fieldName, "name", "名称", "姓名")) {
+            builder.type("text").width(150);
+        } else if (containsAny(fieldName, "id", "no", "编号", "号", "code")) {
+            builder.type("text").width(120);
+        } else if (containsAny(fieldName, "phone", "手机", "tel")) {
+            builder.type("text").width(130);
+        } else if (containsAny(fieldName, "email", "邮箱")) {
+            builder.type("text").width(180);
+        } else if (containsAny(fieldName, "address", "地址")) {
+            builder.type("text").width(200);
+        } else if (containsAny(fieldName, "remark", "备注", "description", "描述")) {
+            builder.type("text").width(200);
+        } else {
+            builder.type("text").width(100);
+        }
+        
+        // 必填推断
+        if (containsAny(title, "*", "必填", "必填项", "不能为空")) {
+            builder.required(true);
+        }
+        
+        // 长度推断
+        if (containsAny(fieldName, "name", "名称", "title", "标题")) {
+            builder.maxLength(100);
+        } else if (containsAny(fieldName, "no", "编号", "code", "编码")) {
+            builder.maxLength(50);
+        } else if (containsAny(fieldName, "phone", "手机")) {
+            builder.maxLength(20);
+        } else if (containsAny(fieldName, "email")) {
+            builder.maxLength(100);
+        }
+        
+        return builder.build();
+    }
+    
+    /**
+     * 判断是否为可搜索类型
+     */
+    private boolean isSearchableType(String type) {
+        return Arrays.asList("text", "number", "enum", "date").contains(type);
+    }
+    
+    /**
+     * 生成页面 Key
+     */
+    private String generatePageKey(String description) {
+        // 提取关键词作为 pageKey
+        String pageName = extractPageName(description);
+        // 转换为拼音或英文
+        return pageName.replaceAll("[^\\u4e00-\\u9fa5]", "")
+                .replace("管理", "")
+                .replace("页面", "")
+                .replace("列表", "");
+    }
+    
+    /**
+     * 提取页面名称
+     */
+    private String extractPageName(String description) {
+        // 尝试匹配 "XX管理"、"XX列表"、"XX页面" 等模式
+        Pattern pattern = Pattern.compile("[\\u4e00-\\u9fa5]+(?:管理|列表|页面|维护)");
+        Matcher matcher = pattern.matcher(description);
+        if (matcher.find()) {
+            return matcher.group();
+        }
+        
+        // 默认返回第一个连续中文字符串
+        pattern = Pattern.compile("[\\u4e00-\\u9fa5]+");
+        matcher = pattern.matcher(description);
+        if (matcher.find()) {
+            return matcher.group() + "管理";
+        }
+        
+        return "新建页面";
+    }
+    
+    /**
+     * 推断表名
+     */
+    private String inferTableName(String description) {
+        // 提取可能的表名
+        String pageName = extractPageName(description).replace("管理", "").replace("页面", "").replace("列表", "");
+        // 转换为下划线分隔
+        String tableName = pageName.replaceAll("([A-Z])([\\u4e00-\\u9fa5])", "$1_$2")
+                .replaceAll("([\\u4e00-\\u9fa5])([A-Z])", "$1_$2")
+                .replaceAll("([\\u4e00-\\u9fa5])", "")
+                .replaceAll("_", "_")
+                .toLowerCase();
+        
+        // 移除多余的下划线
+        tableName = tableName.replaceAll("^_|_$", "").replaceAll("__+", "_");
+        
+        return tableName.isEmpty() ? "new_table" : tableName;
+    }
+    
+    /**
+     * 字符串包含任意关键词
+     */
+    private boolean containsAny(String str, String... keywords) {
+        for (String keyword : keywords) {
+            if (str.contains(keyword)) return true;
+        }
+        return false;
     }
 }

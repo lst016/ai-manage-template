@@ -1,18 +1,23 @@
 # V3.0 XChat 全局组件集成 - 项目进度
 
-**更新时间：** 2026-04-05 12:50
+**更新时间：** 2026-04-05 12:55
 **状态:** 🚧 进行中
 
 ---
 
-## 📋 任务概述
+## 📋 当前任务
 
-**任务编号：** M3.1
-**任务名称：** XChat 组件集成 Layout，全局可用
-**项目路径：** `~/Desktop/agent/projects/ai-manage-template/frontend/src/`
+**任务编号：** M3.2
+**任务名称：** AI 配置生成 - 自然语言生成页面配置
+**项目路径：** `~/Desktop/agent/projects/ai-manage-template/`
 
 ### 背景
-V2.0 已完成配置系统。现在需要把 XChat 作为全局组件集成到 Layout，支持配置模式和使用模式。
+M3.1 已完成 XChat 基础组件。M3.2 需要实现：用户用自然语言描述需求，AI 生成完整的页面配置。
+
+### 核心逻辑
+用户说：「创建一个订单管理页面，包含订单号、客户名称、订单金额、订单状态、下单时间」
+
+AI 解析字段 → 自动推断类型/校验规则 → 生成完整 PageConfig
 
 ---
 
@@ -96,27 +101,113 @@ components/xchat/
 
 ---
 
-## 📁 文件变更清单
+## ✅ M3.2 完成内容
+
+### 1. AI 自然语言生成页面配置
+
+**后端新增文件：**
+- `dto/GenerateConfigRequest.java` - 生成配置请求 DTO
+- `dto/GeneratedConfigDTO.java` - 生成配置响应 DTO（含嵌套类 ColumnConfigDTO, SearchColumnConfig, FeatureConfig, EnumOption）
+
+**后端修改文件：**
+- `service/AiChatService.java` - 新增方法：
+  - `generateConfigFromNaturalLanguage()` - 主方法
+  - `parseFieldList()` - 解析字段列表（关键词匹配 + AI 备用）
+  - `parseFieldsWithAI()` - AI 解析字段
+  - `inferColumnConfig()` - 推断列配置
+  - `generatePageKey()` - 生成页面 Key
+  - `extractPageName()` - 提取页面名称
+  - `inferTableName()` - 推断表名
+  - `isSearchableType()` - 判断是否可搜索
+  - `containsAny()` - 字符串包含判断
+- `controller/AiChatController.java` - 新增 `/api/ai/generate` 接口
+
+**前端修改文件：**
+- `api/aiChat.ts` - 新增 `generateConfig()` API 方法
+- `components/xchat/XChatPanel.tsx` - 新增：
+  - `detectPageCreation()` - 检测页面创建意图
+  - `handleGenerateConfig()` - 配置生成处理（含预览 Modal）
+  - 集成到 `handleSend()` 自动触发
+
+### 2. API 接口
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/ai/generate` | 自然语言生成页面配置 |
+
+**请求示例：**
+```json
+{
+  "description": "创建一个订单管理页面，包含订单号、客户名称、订单金额、订单状态、下单时间",
+  "datasourceKey": "mysql_default"
+}
+```
+
+**响应示例：**
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "pageKey": "创建一个订单",
+    "pageName": "创建一个订单管理页面",
+    "datasourceKey": "mysql_default",
+    "tableName": "order",
+    "tableColumns": [
+      {"field": "order_no", "title": "订单号", "type": "text", "width": 120, "sortable": true},
+      {"field": "customer_name", "title": "客户名称", "type": "text", "width": 150, "sortable": true},
+      {"field": "order_amount", "title": "订单金额", "type": "number", "width": 120, "align": "right"},
+      {"field": "order_status", "title": "订单状态", "type": "enum", "enums": [...], "width": 100},
+      {"field": "order_time", "title": "下单时间", "type": "date", "width": 160}
+    ],
+    "searchColumns": [...],
+    "features": {"create": true, "update": true, "delete": true, "export": true}
+  }
+}
+```
+
+### 3. 字段类型推断规则
+
+| 关键词 | 类型 | 宽度 | 其他 |
+|--------|------|------|------|
+| amount, price, money, 金额, 价格 | number | 120 | right 对齐 |
+| status, 状态 | enum | 100 | 待支付/已支付/已取消/已完成 |
+| time, date, 时间, 日期 | date | 160 | - |
+| name, 名称, 姓名 | text | 150 | maxLength: 100 |
+| id, no, 编号, code | text | 120 | maxLength: 50 |
+| phone, 手机 | text | 130 | maxLength: 20 |
+| email | text | 180 | maxLength: 100 |
+| address, 地址 | text | 200 | - |
+| remark, 备注, description | text | 200 | - |
+
+---
+
+## 📁 文件变更清单 (M3.2)
 
 ### 新增文件
 
-**前端：**
+**前端 (M3.1 + M3.2)：**
 - `frontend/src/components/xchat/index.tsx`
 - `frontend/src/components/xchat/XChatContainer.tsx`
 - `frontend/src/components/xchat/XChatPanel.tsx`
 - `frontend/src/components/xchat/ConfigPanel.tsx`
 - `frontend/src/components/xchat/ModeSwitch.tsx`
 - `frontend/src/components/xchat/hooks/useXChat.ts`
+- `frontend/src/api/aiChat.ts` - 新增 generateConfig API
 
-**后端：**
+**后端 (M3.1 + M3.2)：**
 - `backend/src/main/java/com/aimanage/dto/AiChatRequest.java`
 - `backend/src/main/java/com/aimanage/dto/AiChatResponse.java`
+- `backend/src/main/java/com/aimanage/dto/GenerateConfigRequest.java` - M3.2 新增
+- `backend/src/main/java/com/aimanage/dto/GeneratedConfigDTO.java` - M3.2 新增
 - `backend/src/main/java/com/aimanage/controller/AiChatController.java`
 
 ### 修改文件
 
 - `frontend/src/layouts/AppLayout.tsx` - 集成 XChatContainer
-- `backend/src/main/java/com/aimanage/service/AiChatService.java` - 新增通用对话方法
+- `frontend/src/api/aiChat.ts` - 新增 generateConfig 方法
+- `frontend/src/components/xchat/XChatPanel.tsx` - 新增配置生成处理
+- `backend/src/main/java/com/aimanage/service/AiChatService.java` - 新增自然语言生成配置方法
 
 ### 文档：
 
