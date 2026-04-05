@@ -3,6 +3,7 @@ import { Input, Button, List, Spin, App, Modal, Table, Tag, Space } from 'antd'
 import { SendOutlined, UserOutlined, RobotOutlined } from '@ant-design/icons'
 import { naturalQuery, generateConfig, modifyConfig, GeneratedConfigResponse } from '@/api/aiChat'
 import TemplateSelector from './TemplateSelector'
+import ConfigFeedback from './ConfigFeedback'
 
 export interface Message {
   id: string
@@ -42,6 +43,11 @@ export default function XChatPanel({
   const [currentTemplate, setCurrentTemplate] = useState('general')
   const listRef = useRef<HTMLDivElement>(null)
   const { message } = App.useApp()
+
+  // 反馈相关状态
+  const [feedbackVisible, setFeedbackVisible] = useState(false)
+  const [aiGeneratedConfig, setAiGeneratedConfig] = useState<any>(null)
+  const [userFinalConfig, setUserFinalConfig] = useState<any>(null)
 
   // 自动滚动到底部
   useEffect(() => {
@@ -84,13 +90,13 @@ export default function XChatPanel({
   }
 
   // 处理配置修改
-  const handleModifyConfig = async (message: string) => {
+  const handleModifyConfig = async (userMessage: string) => {
     if (!pageConfig?.pageKey) return
 
     try {
       const res = await modifyConfig({
         pageKey: pageConfig.pageKey,
-        message,
+        message: userMessage,
       })
 
       const result = res.data
@@ -112,7 +118,14 @@ export default function XChatPanel({
 
         // 触发配置热更新
         if (result.newConfig && onConfigChange) {
-          onConfigChange({
+          // 保存 AI 生成的原始配置快照
+          setAiGeneratedConfig({
+            tableColumns: pageConfig.tableColumns,
+            searchColumns: pageConfig.searchColumns,
+            features: pageConfig.features,
+          })
+          
+          const finalConfig = {
             tableColumns: result.newConfig.tableColumns?.map((c: any) => ({
               field: c.field,
               title: c.title,
@@ -120,7 +133,14 @@ export default function XChatPanel({
             })),
             searchColumns: result.newConfig.searchColumns,
             features: result.newConfig.features,
-          } as PageConfig)
+          }
+          setUserFinalConfig(finalConfig)
+          onConfigChange(finalConfig as PageConfig)
+          
+          // 弹出反馈问卷
+          setTimeout(() => {
+            setFeedbackVisible(true)
+          }, 500)
         }
       }
     } catch (error: any) {
@@ -137,6 +157,18 @@ export default function XChatPanel({
       })
       
       const config = res.data
+      
+      // 保存 AI 生成的原始配置快照
+      const aiConfigSnapshot = {
+        tableName: config.tableName,
+        tableColumns: config.tableColumns.map((c: any) => ({
+          field: c.field,
+          title: c.title,
+          dataType: c.type,
+        })),
+        searchColumns: config.searchColumns,
+        features: config.features,
+      }
       
       // 显示预览 Modal
       Modal.confirm({
@@ -177,7 +209,7 @@ export default function XChatPanel({
             <div style={{ marginBottom: 16 }}>
               <h4>搜索列 ({config.searchColumns?.length || 0} 列)</h4>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {config.searchColumns?.map((col) => (
+                {config.searchColumns?.map((col: any) => (
                   <Tag key={col.field} color="green">{col.title} ({col.type})</Tag>
                 ))}
               </div>
@@ -195,20 +227,31 @@ export default function XChatPanel({
           </div>
         ),
         onOk: () => {
+          // 保存 AI 生成的原始配置快照
+          setAiGeneratedConfig(aiConfigSnapshot)
+          
           // 保存配置
           if (onConfigChange) {
-            onConfigChange({
+            const finalConfig = {
               tableName: config.tableName,
-              tableColumns: config.tableColumns.map(c => ({
+              pageKey: config.pageKey,
+              tableColumns: config.tableColumns.map((c: any) => ({
                 field: c.field,
                 title: c.title,
                 dataType: c.type,
               })),
-              searchColumns: config.searchColumns.map(c => c.field),
+              searchColumns: config.searchColumns.map((c: any) => c.field),
               features: config.features,
-            } as PageConfig)
+            } as PageConfig
+            setUserFinalConfig(finalConfig)
+            onConfigChange(finalConfig)
           }
           message.success('配置已应用')
+          
+          // 弹出反馈问卷
+          setTimeout(() => {
+            setFeedbackVisible(true)
+          }, 500)
         },
         onCancel: () => {
           message.info('已取消')
@@ -217,6 +260,18 @@ export default function XChatPanel({
     } catch (error: any) {
       message.error(error.message || '生成配置失败')
     }
+  }
+
+  // 处理反馈提交
+  const handleFeedbackSubmit = (feedbackId: number) => {
+    console.log('反馈已提交，ID:', feedbackId)
+  }
+
+  // 处理反馈关闭
+  const handleFeedbackClose = () => {
+    setFeedbackVisible(false)
+    setAiGeneratedConfig(null)
+    setUserFinalConfig(null)
   }
 
   const handleSend = async () => {
@@ -426,6 +481,16 @@ export default function XChatPanel({
           发送
         </Button>
       </div>
+
+      {/* AI 配置反馈弹窗 */}
+      <ConfigFeedback
+        visible={feedbackVisible}
+        onClose={handleFeedbackClose}
+        aiConfig={aiGeneratedConfig}
+        finalConfig={userFinalConfig}
+        pageKey={pageConfig?.pageKey || ''}
+        onFeedbackSubmit={handleFeedbackSubmit}
+      />
     </div>
   )
 }

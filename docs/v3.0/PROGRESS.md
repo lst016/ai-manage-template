@@ -1,23 +1,28 @@
 # V3.0 XChat 全局组件集成 - 项目进度
 
-**更新时间：** 2026-04-05 13:10
+**更新时间：** 2026-04-05 14:30
 **状态:** 🚧 进行中
 
 ---
 
 ## 📋 当前任务
 
-**任务编号：** M3.5
-**任务名称：** 手动配置面板 - 可视化配置 + AI 配置双入口
+**任务编号：** M3.7
+**任务名称：** AI 配置质量评估 + 用户反馈优化流程
 
 ### 背景
-用户选中表格行或单元格后，AI 自动生成数据摘要、解释、异常提示。
+收集用户对 AI 生成配置的反馈，用于优化提示词质量和模型效果。
 
-### 核心场景
-1. **选中行摘要** - 选中一行，AI 总结关键信息
-2. **批量行摘要** - 选中多行，AI 对比分析
-3. **单元格解读** - 悬停或点击单元格，显示含义解释
-4. **异常检测** - AI 发现数据异常并提示
+### 核心功能
+1. **反馈提交** - 用户对 AI 生成配置的评价（接受/修改/拒绝）
+2. **评分系统** - 1-5 星评分
+3. **变更追踪** - 记录 AI 配置与用户最终配置的差异
+4. **统计分析** - 模板维度的接受率、平均评分统计
+
+### 触发时机
+- AI 生成配置并用户确认应用后
+- AI 修改配置并用户确认后
+
 **项目路径：** `~/Desktop/agent/projects/ai-manage-template/`
 
 ### 背景
@@ -673,6 +678,164 @@ components/xchat/
 - [ ] Git commit
 
 ---
+
+---
+
+## ✅ M3.7 完成内容
+
+### 1. 后端反馈数据模型
+
+**新增实体：**
+- `entity/ConfigFeedback.java` - 反馈实体
+  - id, pageKey, userId, feedbackType, rating
+  - aiConfigSnapshot, finalConfigSnapshot, modifications
+  - feedbackTime, templateId, comment
+
+**新增 Repository：**
+- `repository/ConfigFeedbackRepository.java`
+  - findByTemplateId(), findByPageKey(), findByUserId()
+  - statsByTemplate() - 统计模板接受率、平均评分
+  - countByPageKeyGroupByFeedbackType() - 按类型统计
+
+**新增 Controller：**
+- `controller/ConfigFeedbackController.java`
+  - POST `/api/ai/feedback` - 提交反馈
+  - GET `/api/ai/feedback/page/{pageKey}` - 获取页面反馈历史
+  - GET `/api/ai/feedback/stats/templates` - 获取模板统计
+  - GET `/api/ai/feedback/list` - 获取所有反馈（分页）
+  - GET `/api/ai/feedback/{id}` - 获取单个反馈详情
+
+### 2. 前端反馈组件
+
+**新增组件：**
+- `components/xchat/ConfigFeedback.tsx`
+  - 三按钮选择（直接使用/修改后使用/不满意）
+  - 星级评分（1-5 星）
+  - 备注输入框
+  - 自动计算配置差异（新增/删除/修改的列）
+  - 提交到 `/api/ai/feedback`
+
+### 3. XChatPanel 集成
+
+**修改文件：** `frontend/src/components/xchat/XChatPanel.tsx`
+
+**新增功能：**
+- 反馈相关状态（feedbackVisible, aiGeneratedConfig, userFinalConfig）
+- `handleGenerateConfig` 中应用配置后弹出反馈
+- `handleModifyConfig` 中修改配置后弹出反馈
+- `handleFeedbackSubmit` / `handleFeedbackClose` 处理回调
+- ConfigFeedback 组件渲染
+
+### 4. SQL Schema
+
+**新增文件：** `backend/sql/v3.0-m3.7-feedback.sql`
+
+```sql
+CREATE TABLE config_feedback (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    page_key VARCHAR(100),
+    user_id VARCHAR(100),
+    feedback_type VARCHAR(20),  -- accept/modify/reject
+    rating INT,                  -- 1-5
+    ai_config_snapshot TEXT,
+    final_config_snapshot TEXT,
+    modifications TEXT,
+    feedback_time DATETIME,
+    template_id VARCHAR(50),
+    comment TEXT
+);
+```
+
+### 5. 反馈触发流程
+
+```
+用户输入 → AI 生成配置 → 预览 Modal → 用户确认 → 配置应用 → 反馈弹窗
+                                      ↓
+                               用户选择：直接使用 / 修改后使用 / 不满意
+                                      ↓
+                               提交反馈 → 存储到数据库
+```
+
+### 6. API 接口
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/ai/feedback` | 提交反馈 |
+| GET | `/api/ai/feedback/page/{pageKey}` | 获取页面反馈历史 |
+| GET | `/api/ai/feedback/stats/templates` | 获取模板统计 |
+| GET | `/api/ai/feedback/list` | 获取反馈列表 |
+| GET | `/api/ai/feedback/{id}` | 获取单个反馈 |
+
+**提交请求示例：**
+```json
+{
+  "pageKey": "order_management",
+  "feedbackType": "modify",
+  "rating": 4,
+  "aiConfigSnapshot": "{...}",
+  "finalConfigSnapshot": "{...}",
+  "modifications": "{\"added\":[\"remark\"],\"removed\":[],\"modified\":[]}",
+  "comment": "需要添加备注字段"
+}
+```
+
+**模板统计响应示例：**
+```json
+{
+  "code": 0,
+  "data": [
+    {
+      "templateId": "ecommerce",
+      "acceptCount": 45,
+      "totalCount": 60,
+      "avgRating": 4.2,
+      "acceptRate": 0.75
+    }
+  ]
+}
+```
+
+### 7. 反馈类型说明
+
+| 类型 | 值 | 说明 |
+|------|------|------|
+| 直接使用 | accept | AI 配置完全符合需求 |
+| 修改后使用 | modify | AI 配置需要小幅修改 |
+| 不满意 | reject | AI 配置完全不符合需求 |
+
+### 8. 配置差异计算
+
+**diffConfigs 函数逻辑：**
+1. 对比 tableColumns 字段名集合
+2. 标记新增字段（final 有，ai 没有）
+3. 标记删除字段（ai 有，final 没有）
+4. 标记修改字段（字段名相同但 title 或 dataType 不同）
+
+---
+
+## 📁 文件变更清单 (M3.7)
+
+### 新增文件
+
+**后端实体：**
+- `backend/src/main/java/com/aimanage/entity/ConfigFeedback.java`
+
+**后端 Repository：**
+- `backend/src/main/java/com/aimanage/repository/ConfigFeedbackRepository.java`
+
+**后端 Controller：**
+- `backend/src/main/java/com/aimanage/controller/ConfigFeedbackController.java`
+
+**前端组件：**
+- `frontend/src/components/xchat/ConfigFeedback.tsx`
+
+**SQL Schema：**
+- `backend/sql/v3.0-m3.7-feedback.sql`
+
+### 修改文件
+
+- `frontend/src/components/xchat/XChatPanel.tsx` - 集成反馈功能
+- `docs/v3.0/PROGRESS.md` - 更新进度
 
 ---
 
