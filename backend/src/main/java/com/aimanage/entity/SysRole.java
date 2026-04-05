@@ -1,12 +1,10 @@
 package com.aimanage.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "sys_role")
-@Data
 public class SysRole {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,4 +54,37 @@ public class SysRole {
     
     @Column(name = "deleted")
     private Integer deleted;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getRoleCode() { return roleCode; }
+    public void setRoleCode(String roleCode) { this.roleCode = roleCode; }
+    public String getRoleName() { return roleName; }
+    public void setRoleName(String roleName) { this.roleName = roleName; }
+    public Long getTenantId() { return tenantId; }
+    public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
+    public Integer getRoleType() { return roleType; }
+    public void setRoleType(Integer roleType) { this.roleType = roleType; }
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
+    public Integer getRoleSort() { return roleSort; }
+    public void setRoleSort(Integer roleSort) { this.roleSort = roleSort; }
+    public Integer getDataScope() { return dataScope; }
+    public void setDataScope(Integer dataScope) { this.dataScope = dataScope; }
+    public Long getDeptId() { return deptId; }
+    public void setDeptId(Long deptId) { this.deptId = deptId; }
+    public String getMenuIds() { return menuIds; }
+    public void setMenuIds(String menuIds) { this.menuIds = menuIds; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public LocalDateTime getCreateTime() { return createTime; }
+    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
+    public LocalDateTime getUpdateTime() { return updateTime; }
+    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
+    public Long getCreateBy() { return createBy; }
+    public void setCreateBy(Long createBy) { this.createBy = createBy; }
+    public Long getUpdateBy() { return updateBy; }
+    public void setUpdateBy(Long updateBy) { this.updateBy = updateBy; }
+    public Integer getDeleted() { return deleted; }
+    public void setDeleted(Integer deleted) { this.deleted = deleted; }
 }
