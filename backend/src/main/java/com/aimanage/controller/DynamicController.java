@@ -103,7 +103,7 @@ public class DynamicController {
      * 获取表关联关系
      */
     @GetMapping("/dynamic/relations/{tableName}")
-    public Result<TableRelationDTO> getTableRelations(@PathVariable String tableName) {
+    public Result<ForeignKeyInfoDTO> getTableRelations(@PathVariable String tableName) {
         return Result.success(dynamicTableService.getTableRelations(tableName));
     }
 

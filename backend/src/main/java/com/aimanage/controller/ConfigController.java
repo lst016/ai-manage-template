@@ -7,6 +7,7 @@ import com.aimanage.dto.TableDTO;
 import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.DataSourceConfig;
 import com.aimanage.entity.PageConfig;
+import com.aimanage.entity.TableRelation;
 import com.aimanage.service.ConfigService;
 import com.aimanage.service.DataSourceService;
 import org.springframework.beans.BeanUtils;
@@ -231,8 +232,9 @@ public class ConfigController {
             @PathVariable Long dsId,
             @PathVariable String tableName) {
         try {
-            List<TableRelationDTO> relations = configService.getTableRelations(dsId, tableName);
-            return Result.success(relations);
+            List<TableRelation> relations = configService.getTableRelations(dsId, tableName);
+            List<TableRelationDTO> dtos = relations.stream().map(TableRelationDTO::fromEntity).collect(Collectors.toList());
+            return Result.success(dtos);
         } catch (Exception e) {
             return Result.error("获取表关联关系失败: " + e.getMessage());
         }
@@ -244,8 +246,9 @@ public class ConfigController {
     @GetMapping("/relations/{dsId}")
     public Result<List<TableRelationDTO>> getAllTableRelations(@PathVariable Long dsId) {
         try {
-            List<TableRelationDTO> relations = configService.getAllTableRelations(dsId);
-            return Result.success(relations);
+            List<TableRelation> relations = configService.getAllTableRelations(dsId);
+            List<TableRelationDTO> dtos = relations.stream().map(TableRelationDTO::fromEntity).collect(Collectors.toList());
+            return Result.success(dtos);
         } catch (Exception e) {
             return Result.error("获取表关联关系失败: " + e.getMessage());
         }
@@ -257,7 +260,8 @@ public class ConfigController {
     @PostMapping("/relation")
     public Result<Long> createRelation(@RequestBody TableRelationDTO dto) {
         try {
-            Long id = configService.createRelation(dto);
+            TableRelation entity = dto.toEntity();
+            Long id = configService.createRelation(entity);
             return Result.success(id);
         } catch (Exception e) {
             return Result.error("创建表关联失败: " + e.getMessage());
@@ -270,7 +274,8 @@ public class ConfigController {
     @PutMapping("/relation/{id}")
     public Result updateRelation(@PathVariable Long id, @RequestBody TableRelationDTO dto) {
         try {
-            configService.updateRelation(id, dto);
+            TableRelation entity = dto.toEntity();
+            configService.updateRelation(id, entity);
             return Result.success(true);
         } catch (Exception e) {
             return Result.error("更新表关联失败: " + e.getMessage());
@@ -297,11 +302,11 @@ public class ConfigController {
     public Result<Map<String, Object>> getTablesWithRelations(@PathVariable Long dsId) {
         try {
             List<TableDTO> tables = dataSourceService.getTables(dsId);
-            List<TableRelationDTO> relations = configService.getAllTableRelations(dsId);
+            List<TableRelation> relations = configService.getAllTableRelations(dsId);
             
             Map<String, Object> result = new HashMap<>();
             result.put("tables", tables);
-            result.put("relations", relations);
+            result.put("relations", relations.stream().map(TableRelationDTO::fromEntity).collect(Collectors.toList()));
             return Result.success(result);
         } catch (Exception e) {
             return Result.error("获取表列表失败: " + e.getMessage());
@@ -323,5 +328,12 @@ public class ConfigController {
         // 不返回密码
         dto.setConnectionInfo(config.getConnectionInfo());
         return dto;
+    }
+    
+    /**
+     * 将 DTO 转换为实体 (用于动态表关联查询)
+     */
+    private TableRelation toRelationEntity(TableRelationDTO dto) {
+        return dto.toEntity();
     }
 }

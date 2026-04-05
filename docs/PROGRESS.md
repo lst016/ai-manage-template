@@ -1,6 +1,6 @@
 # AI Manage Template - 项目进度
 
-**更新时间：** 2026-04-05 10:45
+**更新时间：** 2026-04-05 11:10
 **状态：** 🚧 进行中
 
 ---
@@ -10,7 +10,7 @@
 **项目名称：** AI Manage Template
 **项目描述：** AI 驱动的动态表格生成 + 数据分析平台
 **前端：** React 19 + Ant Design 5 + Vite
-**后端：** Spring Boot 3.x + MySQL + Oracle + Spring AI (Qwen)
+**后端：** Spring Boot 3.x + MySQL + PostgreSQL + SQL Server + Spring AI (Qwen)
 
 ---
 
@@ -56,7 +56,27 @@
 - [x] 动态配置渲染
 - [ ] 用户详情页（复杂模式示例）
 
-### Phase 4: 迭代开发 ⏳
+### Phase 4: 多数据源支持 🚧
+- [x] **M2.1 多数据源切换逻辑** ✅ (2026-04-05)
+  - [x] pom.xml 添加 PostgreSQL + SQLServer 驱动
+  - [x] DataSourceService 支持多数据库类型
+  - [x] getTables/getColumns 方法支持 PostgreSQL/SQLServer
+  - [x] ColumnDTO 添加 columnDefault 字段
+  - [x] 前端 Step1DataSource 增强（SQL Server + 图标 + 测试连接）
+  - [x] 创建 SQL 迁移文件 v2.0-m2.1.sql
+
+- [x] **M2.2 多表选择 + 表关联配置** ✅ (2026-04-05)
+  - [x] TableRelation 实体类创建 (table_relation 表)
+  - [x] TableRelationDTO 更新
+  - [x] ConfigController 表关联 API (CRUD + withRelations)
+  - [x] ConfigService 表关联方法
+  - [x] wizardStore 多表选择支持
+  - [x] Step2TableSelect Checkbox 多选
+  - [x] RelationConfigModal 组件
+  - [x] config.ts API 新增表关联接口
+  - [x] SQL 迁移文件 v2.0-m2.2.sql
+
+### Phase 5: 迭代开发 ⏳
 - [ ] 更多模块开发
 - [ ] QA 测试
 - [ ] 部署上线
@@ -76,34 +96,33 @@ backend/
 │   ├── service/
 │   │   ├── UserService.java
 │   │   ├── DynamicTableService.java   # 动态表格核心
+│   │   ├── DataSourceService.java     # 多数据源服务
 │   │   └── AiChatService.java         # AI 聊天核心
 │   ├── dto/
 │   │   ├── TableConfigDTO.java        # 表格配置
+│   │   ├── ColumnDTO.java             # 列信息（含 columnDefault）
 │   │   ├── DynamicQueryRequest.java   # 查询请求
 │   │   ├── DynamicQueryResponse.java  # 查询响应
 │   │   └── NaturalQueryResponse.java  # 自然语言响应
 │   └── entity/
 │       ├── User.java
-│       └── UserProfile.java
-├── sql/init.sql                      # 测试数据
+│       └── DataSourceConfig.java      # 数据源配置（含 dsType）
+├── sql/
+│   ├── init.sql                      # 初始数据
+│   └── v2.0-m2.1.sql                 # 多数据源迁移
 ├── docker-compose.yml               # Docker 环境
-└── pom.xml
+└── pom.xml                          # 含 PostgreSQL/SQLServer 驱动
 ```
 
 ### 前端
 ```
 frontend/src/
 ├── api/
-│   └── aiChat.ts                    # AI API 封装
-├── components/template/
-│   ├── aiChat/                      # 旧版 AI 组件
-│   │   └── AiChatPanel.tsx
-│   └── xChat/                       # @ant-design/x 组件
-│       ├── XChatPanel.tsx           # 基础版
-│       ├── StreamChatPanel.tsx      # 流式响应版
-│       └── index.ts
+│   └── config.ts                     # 数据源 API 封装
+├── pages/wizard/steps/
+│   └── Step1DataSource.tsx           # 数据源选择（增强版）
 └── pages/aiDynamic/
-    └── DynamicTablePage.tsx        # 动态表格页面
+    └── DynamicTablePage.tsx         # 动态表格页面
 ```
 
 ---
@@ -117,6 +136,7 @@ frontend/src/
 | POST | /api/dynamic/query | 动态查询数据 |
 | POST | /api/ai/natural-query | 自然语言转查询 |
 | POST | /api/ai/analyze | AI 分析数据 |
+| POST | /api/config/datasource/test | 测试数据源连接 |
 
 ---
 
@@ -127,12 +147,80 @@ frontend/src/
 | M1 | 项目框架搭建完成 | ✅ 完成 |
 | M2 | 用户管理 CRUD 完成 | 🔄 进行中 |
 | M3 | AI 聊天 + 动态表格 | 🔄 进行中 |
-| M4 | 用户详情页（复杂模式） | ⏳ 待开始 |
-| M5 | 部署上线 | ⏳ 待开始 |
+| M4 | **M2.1 多数据源切换** | ✅ 完成 |
+| M4 | **M2.2 多表选择 + 表关联** | ✅ 完成 |
+| M5 | 用户详情页（复杂模式） | ⏳ 待开始 |
+| M6 | 部署上线 | ⏳ 待开始 |
 
 ---
 
-**下次更新：** Docker 启动验证后
+## ✅ M2.1 多数据源切换 (2026-04-05)
+
+### 完成内容
+- [x] pom.xml 添加 PostgreSQL + SQLServer 驱动
+- [x] DataSourceService 多数据库支持
+  - MySQL: `jdbc:mysql://host:3306/db`
+  - PostgreSQL: `jdbc:postgresql://host:5432/db`
+  - SQLServer: `jdbc:sqlserver://host:1433;databaseName=db`
+- [x] getTables/getColumns SQL 语句适配各数据库
+- [x] ColumnDTO 添加 columnDefault 字段
+- [x] 前端 Step1DataSource 增强
+  - SQL Server 选项 (📊)
+  - 数据库类型图标 (🐬 MySQL, 🐘 PostgreSQL, 📊 SQLServer)
+  - 独立测试连接按钮
+  - 测试结果 Alert 提示
+- [x] SQL 迁移文件 v2.0-m2.1.sql
+
+### 多数据源支持情况
+
+| 数据库 | 驱动 | 默认端口 | URL 格式 | 状态 |
+|--------|------|----------|----------|------|
+| MySQL | com.mysql.cj.jdbc.Driver | 3306 | jdbc:mysql://host:port/db | ✅ |
+| PostgreSQL | org.postgresql.Driver | 5432 | jdbc:postgresql://host:port/db | ✅ |
+| SQL Server | com.microsoft.sqlserver.jdbc.SQLServerDriver | 1433 | jdbc:sqlserver://host:port;databaseName=db | ✅ |
+| Oracle | oracle.jdbc.OracleDriver | 1521 | jdbc:oracle:thin:@host:port:db | ✅ |
+
+### 后续任务
+- [ ] 测试 PostgreSQL 数据源连接
+- [ ] 测试 SQL Server 数据源连接
+
+---
+
+## ✅ M2.2 多表选择 + 表关联配置 (2026-04-05)
+
+### 完成内容
+- [x] TableRelation 实体类创建
+  - datasourceId, tableName, relationType, foreignTable, foreignKey, primaryKey, relationName
+- [x] TableRelationDTO 更新 (符合规范的结构)
+- [x] ConfigController 表关联 API:
+  - GET /relations/{dsId}/{tableName} - 获取表关联关系
+  - GET /relations/{dsId} - 获取数据源下所有关联
+  - POST /relation - 创建表关联
+  - PUT /relation/{id} - 更新表关联
+  - DELETE /relation/{id} - 删除表关联
+  - GET /tables/{dsId}/withRelations - 获取表列表+关联
+- [x] ConfigService 表关联方法 (CRUD)
+- [x] wizardStore 多表选择支持 (selectedTables[], tableRelations[])
+- [x] Step2TableSelect Checkbox 多选模式
+- [x] RelationConfigModal 组件 (关联类型/外键/主键配置)
+- [x] config.ts API 新增表关联接口
+- [x] SQL 迁移文件 v2.0-m2.2.sql
+
+### API 列表
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| GET | /api/config/relations/{dsId}/{tableName} | 获取表关联关系 |
+| GET | /api/config/relations/{dsId} | 获取数据源下所有关联 |
+| POST | /api/config/relation | 创建表关联 |
+| PUT | /api/config/relation/{id} | 更新表关联 |
+| DELETE | /api/config/relation/{id} | 删除表关联 |
+| GET | /api/config/tables/{dsId}/withRelations | 获取表列表+关联 |
+
+### 后续任务
+- [ ] 测试多表选择功能
+- [ ] 测试表关联创建/查看
+- [ ] 前端 Step3ColumnConfig 支持多表列配置
 
 ---
 

@@ -5,7 +5,7 @@ import com.aimanage.dto.NaturalQueryResponse;
 import com.aimanage.dto.TableConfigDTO;
 import com.aimanage.dto.DynamicQueryRequest;
 import com.aimanage.dto.DynamicQueryResponse;
-import com.aimanage.dto.TableRelationDTO;
+import com.aimanage.dto.ForeignKeyInfoDTO;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -264,8 +264,8 @@ public class DynamicTableService {
     /**
      * 获取表的外键关联关系
      */
-    public TableRelationDTO getTableRelations(String tableName) {
-        TableRelationDTO dto = new TableRelationDTO();
+    public ForeignKeyInfoDTO getTableRelations(String tableName) {
+        ForeignKeyInfoDTO dto = new ForeignKeyInfoDTO();
         dto.setTableName(tableName);
         
         // 从 INFORMATION_SCHEMA 读取外键关系
@@ -280,12 +280,12 @@ public class DynamicTableService {
                 AND kcu.REFERENCED_TABLE_NAME IS NOT NULL
             """;
         
-        List<TableRelationDTO.Relation> relations = new ArrayList<>();
+        List<ForeignKeyInfoDTO.ForeignKeyRelation> relations = new ArrayList<>();
         
         try {
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, tableName);
             for (Map<String, Object> row : rows) {
-                TableRelationDTO.Relation rel = new TableRelationDTO.Relation();
+                ForeignKeyInfoDTO.ForeignKeyRelation rel = new ForeignKeyInfoDTO.ForeignKeyRelation();
                 rel.setForeignKey((String) row.get("foreign_key"));
                 rel.setTargetTable((String) row.get("target_table"));
                 rel.setTargetKey((String) row.get("target_key"));

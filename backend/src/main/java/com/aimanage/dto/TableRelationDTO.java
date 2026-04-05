@@ -2,15 +2,19 @@ package com.aimanage.dto;
 
 import com.aimanage.entity.TableRelation;
 
+/**
+ * 表关联配置 DTO
+ * 用于 ConfigController 的表关联 CRUD API
+ */
 public class TableRelationDTO {
     private Long id;
     private Long datasourceId;
     private String tableName;
-    private String relationType;
-    private String foreignTable;
-    private String foreignKey;
-    private String primaryKey;
-    private String relationName;
+    private String relationType;      // many2one / one2many / many2many
+    private String foreignTable;       // 关联的表
+    private String foreignKey;         // 外键字段
+    private String primaryKey;         // 主键字段
+    private String relationName;        // 关系名称，如 "订单-用户"
     
     // Getters and Setters
     public Long getId() { return id; }
@@ -53,6 +57,7 @@ public class TableRelationDTO {
     
     // Create from entity
     public static TableRelationDTO fromEntity(TableRelation entity) {
+        if (entity == null) return null;
         TableRelationDTO dto = new TableRelationDTO();
         dto.setId(entity.getId());
         dto.setDatasourceId(entity.getDatasourceId());
