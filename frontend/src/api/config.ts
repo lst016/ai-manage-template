@@ -182,6 +182,11 @@ export async function getPage(
   return request<PageConfigDTO>(`${API_BASE}/page/${pageKey}`)
 }
 
+// 获取所有页面配置（列表）
+export async function getPages(): Promise<ApiResult<any[]>> {
+  return request<any[]>(`${API_BASE}/pages`)
+}
+
 // ============ 配置版本历史 + 导入导出 API ============
 
 // 配置历史项

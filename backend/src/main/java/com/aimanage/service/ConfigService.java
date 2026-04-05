@@ -7,9 +7,10 @@ import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.PageConfig;
 import com.aimanage.entity.DataSourceConfig;
 import com.aimanage.entity.TableRelation;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,8 @@ public class ConfigService {
     
     @PersistenceContext
     private EntityManager entityManager;
+    
+    private final ObjectMapper objectMapper = new ObjectMapper();
     
     // ==================== 数据源操作 ====================
     
@@ -281,14 +284,16 @@ public class ConfigService {
         String snapshot = config.getConfigSnapshot();
         if (snapshot != null && !snapshot.isEmpty()) {
             try {
-                JSONArray snapshots = JSON.parseArray(snapshot);
+                JsonNode snapshots = objectMapper.readTree(snapshot);
                 for (int i = snapshots.size() - 1; i >= 0; i--) {
-                    JSONObject snap = snapshots.getJSONObject(i);
+                    JsonNode snap = snapshots.get(i);
                     PageConfigHistoryDTO item = new PageConfigHistoryDTO();
-                    item.setVersion(snap.getInteger("version"));
-                    item.setConfig(snap.getString("config"));
-                    item.setUpdateTime(snap.getString("updateTime"));
-                    item.setUpdateBy(snap.getString("updateBy"));
+                    item.setVersion(snap.get("version").asInt());
+                    item.setConfig(snap.get("config").asText());
+                    item.setUpdateTime(snap.get("updateTime").asText());
+                    if (snap.has("updateBy")) {
+                        item.setUpdateBy(snap.get("updateBy").asText());
+                    }
                     history.add(item);
                 }
             } catch (Exception e) {
@@ -326,11 +331,11 @@ public class ConfigService {
         String snapshot = config.getConfigSnapshot();
         if (snapshot != null && !snapshot.isEmpty()) {
             try {
-                JSONArray snapshots = JSON.parseArray(snapshot);
+                JsonNode snapshots = objectMapper.readTree(snapshot);
                 for (int i = 0; i < snapshots.size(); i++) {
-                    JSONObject snap = snapshots.getJSONObject(i);
-                    if (snap.getInteger("version").equals(version)) {
-                        targetConfig = snap.getString("config");
+                    JsonNode snap = snapshots.get(i);
+                    if (snap.get("version").asInt() == version) {
+                        targetConfig = snap.get("config").asText();
                         break;
                     }
                 }
@@ -344,17 +349,20 @@ public class ConfigService {
         }
         
         // 保存当前配置到快照（如果还没有）
-        JSONArray snapshots = new JSONArray();
+        ArrayNode snapshots = objectMapper.createArrayNode();
         if (snapshot != null && !snapshot.isEmpty()) {
             try {
-                snapshots = JSON.parseArray(snapshot);
+                                JsonNode existingSnapshots = objectMapper.readTree(snapshot);
+                if (existingSnapshots.isArray()) {
+                    snapshots = (ArrayNode) existingSnapshots;
+                }
             } catch (Exception e) {
-                snapshots = new JSONArray();
+                snapshots = objectMapper.createArrayNode();
             }
         }
         
         // 添加当前版本到快照
-        JSONObject currentSnap = new JSONObject();
+        ObjectNode currentSnap = objectMapper.createObjectNode();
         currentSnap.put("version", config.getConfigVersion());
         currentSnap.put("config", config.getConfig());
         currentSnap.put("updateTime", config.getUpdateTime() != null ? config.getUpdateTime().toString() : LocalDateTime.now().toString());
@@ -364,7 +372,7 @@ public class ConfigService {
         // 更新配置
         config.setConfig(targetConfig);
         config.setConfigVersion(version + 1);
-        config.setConfigSnapshot(snapshots.toJSONString());
+        config.setConfigSnapshot(snapshots.toString());
         config.setUpdateTime(LocalDateTime.now());
         
         entityManager.merge(config);
@@ -399,7 +407,11 @@ public class ConfigService {
         export.setPageKey(config.getPageKey());
         export.setPageName(config.getPageName());
         export.setDatasourceKey(datasourceKey);
-        export.setConfig(JSON.parseObject(config.getConfig()));
+        try {
+            export.setConfig(objectMapper.readTree(config.getConfig()));
+        } catch (Exception e) {
+            export.setConfig(config.getConfig());
+        }
         export.setExportTime(LocalDateTime.now().toString());
         
         return export;
@@ -429,7 +441,11 @@ public class ConfigService {
         config.setPageKey(newPageKey);
         config.setPageName(importData.getPageName());
         config.setDatasourceId(datasourceId);
-        config.setConfig(JSON.toJSONString(importData.getConfig()));
+        try {
+            config.setConfig(objectMapper.writeValueAsString(importData.getConfig()));
+        } catch (Exception e) {
+            config.setConfig(importData.getConfig() != null ? importData.getConfig().toString() : "{}");
+        }
         config.setConfigVersion(1);
         config.setVersion(1);
         config.setConfigSnapshot(null);
