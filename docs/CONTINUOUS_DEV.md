@@ -11,6 +11,60 @@
 V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅
 ```
 
+## 🚀 服务启动前置工作（验证必读）
+
+**⚠️ 验证前必须先启动服务，否则一切检查都是空谈！**
+
+### 端口配置
+
+| 服务 | 端口 | 说明 |
+|------|------|------|
+| MySQL | 3307 | Docker 映射，需要 docker ps 确认 |
+| 后端 | 8081 | Spring Boot，需要编译后启动 |
+| 前端 | 5173 | Vite dev server |
+| AI API | 5337 | New-API (MiniMax/Qwen) |
+
+### 启动步骤
+
+```bash
+# 1. 确认 MySQL 运行中
+docker ps | grep mysql
+# 预期: aimanage-mysql Up
+
+# 2. 编译后端（如果 target/ 为空）
+cd ~/Desktop/agent/projects/ai-manage-template/backend
+mvn package -DskipTests
+
+# 3. 启动后端 (8081端口)
+cd ~/Desktop/agent/projects/ai-manage-template/backend
+java -jar target/*.jar &
+
+# 4. 启动前端（新窗口）
+cd ~/Desktop/agent/projects/ai-manage-template
+npm run dev
+```
+
+### 启动后验证
+
+```bash
+# 验证后端
+curl http://localhost:8081/api/menu
+# 预期: 返回 JSON
+
+# 验证前端
+curl http://localhost:5173
+# 预期: 返回 HTML
+```
+
+### ❌ 常见问题
+
+| 问题 | 原因 | 解决 |
+|------|------|------|
+| 8081 端口没人用 | 后端没启动 | 先编译，再启动 jar |
+| 5173 端口没人用 | 前端没运行 | npm run dev |
+| 数据库连不上 | MySQL 没启动 | docker start aimanage-mysql |
+| API 返回 500 | 后端报错 | 看 backend 日志 |
+
 ## 执行策略
 1. 每个版本完整执行: brainstorming → writing-plans → subagent → **验证通过** → 汇报
 2. 版本结束后进入下一个版本
@@ -22,9 +76,11 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅
 
 ### 验证检查清单（每个版本必须全部通过）
 
+**⚠️ 先执行「服务启动前置工作」，服务跑起来再验证！**
+
 | # | 检查项 | 验证方式 | 通过标准 |
 |---|--------|----------|----------|
-| 1 | 后端运行 | `curl localhost:8080/api/menu` | 返回 JSON，无 500 |
+| 1 | 后端运行 | `curl localhost:8081/api/menu` | 返回 JSON，无 500 |
 | 2 | 数据库运行 | `docker ps` | MySQL 容器 Running |
 | 3 | 前端页面 | 浏览器 F12 | Network 无红色报错 |
 | 4 | 核心 API | curl 逐个测试 | 每个 API 返回预期数据 |
