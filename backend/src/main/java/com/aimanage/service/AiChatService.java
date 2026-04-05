@@ -1,5 +1,6 @@
 package com.aimanage.service;
 
+import com.aimanage.dto.AiChatResponse;
 import com.aimanage.dto.DynamicQueryRequest;
 import com.aimanage.dto.NaturalQueryResponse;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -9,7 +10,6 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
 import org.springframework.web.client.RestClientException;
 import java.util.*;
-import java.util.regex.*;
 
 @Service
 public class AiChatService {
@@ -151,6 +151,124 @@ public class AiChatService {
             return content;
         } catch (Exception e) {
             throw new RuntimeException("解析 AI 响应失败: " + e.getMessage(), e);
+        }
+    }
+    
+    // ============ 通用对话接口方法 ============
+    
+    /**
+     * 解析用户意图
+     * @return 'config_modify' | 'chat'
+     */
+    public String parseIntent(String message) {
+        String prompt = String.format("""
+            用户消息: %s
+            
+            判断用户意图：
+            - 如果用户想要修改页面配置（搜索栏、表格列、功能开关等），返回 'config_modify'
+            - 如果用户只是在问问题或普通对话，返回 'chat'
+            
+            只返回一个词：config_modify 或 chat
+            """, message);
+        
+        try {
+            String response = callNewApi(prompt);
+            JsonNode root = objectMapper.readTree(response);
+            String content = root.path("choices").get(0).path("message").path("content").asText().trim().toLowerCase();
+            
+            if (content.contains("config_modify")) {
+                return "config_modify";
+            }
+            return "chat";
+        } catch (Exception e) {
+            return "chat"; // 默认按普通对话处理
+        }
+    }
+    
+    /**
+     * 通用对话
+     */
+    public String chat(String message, String context) {
+        String prompt;
+        if ("configuration".equals(context)) {
+            prompt = String.format("""
+                你是一个智能助手，帮助用户管理页面配置。
+                当前用户正在配置一个数据表格页面，可以配置搜索栏、表格列、功能开关等。
+                
+                用户消息: %s
+                
+                请用友好的方式回答用户的问题。如果用户询问如何配置，可以给出建议。
+                """, message);
+        } else {
+            prompt = String.format("""
+                你是一个友好的 AI 助手。
+                
+                用户消息: %s
+                
+                请回答用户的问题。
+                """, message);
+        }
+        
+        try {
+            String response = callNewApi(prompt);
+            JsonNode root = objectMapper.readTree(response);
+            return root.path("choices").get(0).path("message").path("content").asText();
+        } catch (Exception e) {
+            return "抱歉，我现在无法回答这个问题。";
+        }
+    }
+    
+    /**
+     * 生成配置变更
+     */
+    public AiChatResponse generateConfigChange(String message, Map<String, Object> pageConfig) {
+        String prompt = String.format("""
+            当前页面配置: %s
+            
+            用户想要修改配置: %s
+            
+            请分析用户的意图，生成配置变更。
+            返回格式 (JSON)，不要其他内容:
+            {
+              "message": "解释你做了什么修改",
+              "configChange": {
+                "searchColumns": ["字段1", "字段2"],
+                "searchLayout": "inline|horizontal|grid",
+                "tableColumns": ["字段1", "字段2"],
+                "features": {
+                  "create": true|false,
+                  "update": true|false,
+                  "delete": true|false
+                }
+              }
+            }
+            """, pageConfig != null ? objectMapper.writeValueAsString(pageConfig) : "{}", message);
+        
+        try {
+            String response = callNewApi(prompt);
+            JsonNode root = objectMapper.readTree(response);
+            String content = root.path("choices").get(0).path("message").path("content").asText();
+            
+            // 提取 JSON
+            String jsonStr = extractJson(content);
+            JsonNode data = objectMapper.readTree(jsonStr);
+            
+            AiChatResponse aiResponse = new AiChatResponse();
+            aiResponse.setMessage(data.path("message").asText("已修改配置"));
+            aiResponse.setIntent("config_modify");
+            
+            if (data.has("configChange")) {
+                JsonNode configChangeNode = data.path("configChange");
+                Map<String, Object> configChange = objectMapper.convertValue(configChangeNode, Map.class);
+                aiResponse.setConfigChange(configChange);
+            }
+            
+            return aiResponse;
+        } catch (Exception e) {
+            AiChatResponse errorResponse = new AiChatResponse();
+            errorResponse.setMessage("抱歉，无法处理配置修改请求。" + e.getMessage());
+            errorResponse.setIntent("chat");
+            return errorResponse;
         }
     }
 }
