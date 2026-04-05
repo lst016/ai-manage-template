@@ -1,8 +1,10 @@
 package com.aimanage.service;
 
 import com.aimanage.dto.PageConfigDTO;
+import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.PageConfig;
 import com.aimanage.entity.DataSourceConfig;
+import com.aimanage.entity.TableRelation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -174,6 +176,74 @@ public class ConfigService {
         
         if (!results.isEmpty()) {
             entityManager.remove(results.get(0));
+        }
+    }
+    
+    // ==================== 表关联操作 ====================
+    
+    /**
+     * 获取指定表的关联关系
+     */
+    @SuppressWarnings("unchecked")
+    public List<TableRelationDTO> getTableRelations(Long datasourceId, String tableName) {
+        List<TableRelation> relations = entityManager
+            .createQuery("SELECT t FROM TableRelation t WHERE t.datasourceId = :datasourceId AND t.tableName = :tableName")
+            .setParameter("datasourceId", datasourceId)
+            .setParameter("tableName", tableName)
+            .getResultList();
+        return relations.stream().map(TableRelationDTO::fromEntity).collect(Collectors.toList());
+    }
+    
+    /**
+     * 获取数据源下所有表的关联关系
+     */
+    @SuppressWarnings("unchecked")
+    public List<TableRelationDTO> getAllTableRelations(Long datasourceId) {
+        List<TableRelation> relations = entityManager
+            .createQuery("SELECT t FROM TableRelation t WHERE t.datasourceId = :datasourceId")
+            .setParameter("datasourceId", datasourceId)
+            .getResultList();
+        return relations.stream().map(TableRelationDTO::fromEntity).collect(Collectors.toList());
+    }
+    
+    /**
+     * 创建表关联
+     */
+    @Transactional
+    public Long createRelation(TableRelationDTO dto) {
+        TableRelation entity = dto.toEntity();
+        entityManager.persist(entity);
+        return entity.getId();
+    }
+    
+    /**
+     * 更新表关联
+     */
+    @Transactional
+    public void updateRelation(Long id, TableRelationDTO dto) {
+        TableRelation existing = entityManager.find(TableRelation.class, id);
+        if (existing == null) {
+            throw new RuntimeException("表关联不存在: " + id);
+        }
+        
+        if (dto.getTableName() != null) existing.setTableName(dto.getTableName());
+        if (dto.getRelationType() != null) existing.setRelationType(dto.getRelationType());
+        if (dto.getForeignTable() != null) existing.setForeignTable(dto.getForeignTable());
+        if (dto.getForeignKey() != null) existing.setForeignKey(dto.getForeignKey());
+        if (dto.getPrimaryKey() != null) existing.setPrimaryKey(dto.getPrimaryKey());
+        if (dto.getRelationName() != null) existing.setRelationName(dto.getRelationName());
+        
+        entityManager.merge(existing);
+    }
+    
+    /**
+     * 删除表关联
+     */
+    @Transactional
+    public void deleteRelation(Long id) {
+        TableRelation relation = entityManager.find(TableRelation.class, id);
+        if (relation != null) {
+            entityManager.remove(relation);
         }
     }
 }

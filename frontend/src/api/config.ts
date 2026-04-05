@@ -73,6 +73,24 @@ export interface PageConfigDTO {
   }
 }
 
+// 表关联 DTO
+export interface TableRelationDTO {
+  id?: number
+  datasourceId?: number
+  tableName: string
+  relationType: string
+  foreignTable: string
+  foreignKey: string
+  primaryKey: string
+  relationName: string
+}
+
+// 表列表+关联信息响应
+export interface TablesWithRelationsResponse {
+  tables: TableDTO[]
+  relations: TableRelationDTO[]
+}
+
 // 通用 fetch 封装
 async function request<T>(
   url: string,
@@ -154,4 +172,58 @@ export async function getPage(
   pageKey: string
 ): Promise<ApiResult<PageConfigDTO>> {
   return request<PageConfigDTO>(`${API_BASE}/page/${pageKey}`)
+}
+
+// ============ 表关联 API ============
+
+// 获取指定表的关联关系
+export async function getTableRelations(
+  dsId: number,
+  tableName: string
+): Promise<ApiResult<TableRelationDTO[]>> {
+  return request<TableRelationDTO[]>(`${API_BASE}/relations/${dsId}/${tableName}`)
+}
+
+// 获取数据源下所有表的关联关系
+export async function getAllTableRelations(
+  dsId: number
+): Promise<ApiResult<TableRelationDTO[]>> {
+  return request<TableRelationDTO[]>(`${API_BASE}/relations/${dsId}`)
+}
+
+// 创建表关联
+export async function createRelation(
+  dto: TableRelationDTO
+): Promise<ApiResult<number>> {
+  return request<number>(`${API_BASE}/relation`, {
+    method: 'POST',
+    body: JSON.stringify(dto)
+  })
+}
+
+// 更新表关联
+export async function updateRelation(
+  id: number,
+  dto: TableRelationDTO
+): Promise<ApiResult<boolean>> {
+  return request<boolean>(`${API_BASE}/relation/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(dto)
+  })
+}
+
+// 删除表关联
+export async function deleteRelation(
+  id: number
+): Promise<ApiResult<boolean>> {
+  return request<boolean>(`${API_BASE}/relation/${id}`, {
+    method: 'DELETE'
+  })
+}
+
+// 获取表列表（包含关联信息）
+export async function getTablesWithRelations(
+  dsId: number
+): Promise<ApiResult<TablesWithRelationsResponse>> {
+  return request<TablesWithRelationsResponse>(`${API_BASE}/tables/${dsId}/withRelations`)
 }

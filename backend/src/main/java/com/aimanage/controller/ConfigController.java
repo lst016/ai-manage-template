@@ -4,6 +4,7 @@ import com.aimanage.dto.ColumnDTO;
 import com.aimanage.dto.DataSourceDTO;
 import com.aimanage.dto.PageConfigDTO;
 import com.aimanage.dto.TableDTO;
+import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.DataSourceConfig;
 import com.aimanage.entity.PageConfig;
 import com.aimanage.service.ConfigService;
@@ -11,7 +12,9 @@ import com.aimanage.service.DataSourceService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -215,6 +218,93 @@ public class ConfigController {
             return Result.success(null);
         } catch (Exception e) {
             return Result.error("删除页面配置失败: " + e.getMessage());
+        }
+    }
+    
+    // ==================== 表关联操作 ====================
+    
+    /**
+     * 获取指定表的关联关系
+     */
+    @GetMapping("/relations/{dsId}/{tableName}")
+    public Result<List<TableRelationDTO>> getTableRelations(
+            @PathVariable Long dsId,
+            @PathVariable String tableName) {
+        try {
+            List<TableRelationDTO> relations = configService.getTableRelations(dsId, tableName);
+            return Result.success(relations);
+        } catch (Exception e) {
+            return Result.error("获取表关联关系失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 获取数据源下的所有表关联关系
+     */
+    @GetMapping("/relations/{dsId}")
+    public Result<List<TableRelationDTO>> getAllTableRelations(@PathVariable Long dsId) {
+        try {
+            List<TableRelationDTO> relations = configService.getAllTableRelations(dsId);
+            return Result.success(relations);
+        } catch (Exception e) {
+            return Result.error("获取表关联关系失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 创建表关联
+     */
+    @PostMapping("/relation")
+    public Result<Long> createRelation(@RequestBody TableRelationDTO dto) {
+        try {
+            Long id = configService.createRelation(dto);
+            return Result.success(id);
+        } catch (Exception e) {
+            return Result.error("创建表关联失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 更新表关联
+     */
+    @PutMapping("/relation/{id}")
+    public Result updateRelation(@PathVariable Long id, @RequestBody TableRelationDTO dto) {
+        try {
+            configService.updateRelation(id, dto);
+            return Result.success(true);
+        } catch (Exception e) {
+            return Result.error("更新表关联失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 删除表关联
+     */
+    @DeleteMapping("/relation/{id}")
+    public Result deleteRelation(@PathVariable Long id) {
+        try {
+            configService.deleteRelation(id);
+            return Result.success(true);
+        } catch (Exception e) {
+            return Result.error("删除表关联失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 获取数据源下的表列表（包含关联信息）
+     */
+    @GetMapping("/tables/{dsId}/withRelations")
+    public Result<Map<String, Object>> getTablesWithRelations(@PathVariable Long dsId) {
+        try {
+            List<TableDTO> tables = dataSourceService.getTables(dsId);
+            List<TableRelationDTO> relations = configService.getAllTableRelations(dsId);
+            
+            Map<String, Object> result = new HashMap<>();
+            result.put("tables", tables);
+            result.put("relations", relations);
+            return Result.success(result);
+        } catch (Exception e) {
+            return Result.error("获取表列表失败: " + e.getMessage());
         }
     }
     
