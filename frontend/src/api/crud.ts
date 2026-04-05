@@ -93,8 +93,33 @@ export async function deleteData(params: {
 export async function batchDeleteData(params: {
   table: string
   ids: number[]
+}): Promise<ApiResult<number>> {
+  return request<number>(`${API_BASE}/batch-delete`, {
+    method: 'POST',
+    body: JSON.stringify(params)
+  })
+}
+
+// 软删除
+export async function softDeleteData(params: {
+  table: string
+  id: number
+  softDeleteField?: string
+}): Promise<ApiResult<number>> {
+  return request<number>(`${API_BASE}/soft-delete`, {
+    method: 'POST',
+    body: JSON.stringify(params)
+  })
+}
+
+// 乐观锁更新
+export async function updateWithVersion(params: {
+  table: string
+  id: number
+  data: Record<string, any>
+  version: number
 }): Promise<ApiResult<boolean>> {
-  return request<boolean>(`${API_BASE}/batch-delete`, {
+  return request<boolean>(`${API_BASE}/update-with-version`, {
     method: 'POST',
     body: JSON.stringify(params)
   })

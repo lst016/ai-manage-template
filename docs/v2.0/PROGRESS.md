@@ -1,7 +1,81 @@
-# V2.0 M2.6 进度
+# V2.0 进度
 
-**更新时间：** 2026-04-05 11:35
-**状态：** ✅ 完成
+**更新时间：** 2026-04-05 11:40
+**状态：** 进行中
+
+---
+
+## M2.7 - 批量操作 + 软删除 + 乐观锁
+
+### 完成内容
+
+#### 1. 后端改动 ✅
+
+**1.1 新增 DTO**
+- `BatchDeleteRequest.java` - 批量删除请求
+- `SoftDeleteRequest.java` - 软删除请求
+- `VersionedUpdateRequest.java` - 乐观锁更新请求
+
+**1.2 新增异常类**
+- `OptimisticLockException.java` - 乐观锁冲突异常
+- `GlobalExceptionHandler.java` - 全局异常处理器（返回 409 状态码）
+
+**1.3 修改 CrudController.java**
+- `POST /batch-delete` - 批量删除
+- `POST /soft-delete` - 软删除
+- `POST /update-with-version` - 乐观锁更新
+
+**1.4 修改 CrudService.java**
+- `batchDelete()` - 批量删除实现
+- `softDelete()` - 软删除实现
+- `updateWithVersion()` - 乐观锁更新实现
+
+**1.5 修改 Result.java**
+- 新增 `error(int code, String message)` 方法
+
+#### 2. 前端改动 ✅
+
+**2.1 扩展 API (`crud.ts`)**
+- `softDeleteData()` - 软删除
+- `updateWithVersion()` - 乐观锁更新
+- `batchDeleteData()` 返回类型改为 `number`
+
+**2.2 增强 CrudTable 组件**
+- `enableBatchOperation` - 启用批量操作
+- `enableSoftDelete` - 启用软删除
+- `softDeleteField` - 软删除字段名
+- `enableOptimisticLock` - 启用乐观锁
+- `onEdit` / `onDelete` - 编辑/删除回调
+- `onBatchDelete` - 批量删除回调
+- 批量删除确认弹窗
+- 单条删除确认弹窗
+- 乐观锁冲突错误处理（409）
+
+#### 3. 使用示例
+
+```typescript
+<CrudTable
+  requestPath="/dynamic/query"
+  enableBatchOperation={true}
+  enableSoftDelete={true}
+  softDeleteField="deleted"
+  enableOptimisticLock={true}
+  onEdit={(record) => console.log('Edit:', record)}
+  onDelete={(record) => console.log('Delete:', record)}
+  onBatchDelete={(ids) => console.log('Batch delete:', ids)}
+/>
+```
+
+### 遗留问题
+
+- 无
+
+### 测试清单
+
+- [ ] 测试批量删除
+- [ ] 测试软删除
+- [ ] 测试乐观锁冲突
+- [ ] Git commit
 
 ---
 

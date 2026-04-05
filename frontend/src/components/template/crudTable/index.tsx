@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Table, Form, Input, Button, Space, DatePicker, Select, Card } from 'antd'
+import { Table, Form, Input, Button, Space, DatePicker, Select, Card, Modal, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
+import type { TableRowSelection } from 'antd/es/table/interface'
 import type { FormInstance } from 'antd/es/form'
 import type { TableColumn, BaseFormItemConfig } from '@/types'
+import { batchDeleteData } from '@/api/crud'
 import dayjs from 'dayjs'
 import axios from 'axios'
 import './index.scss'
@@ -31,6 +33,20 @@ interface CrudTableProps {
     total?: number
     onChange?: (current: number, pageSize: number) => void
   }
+  /** 是否启用批量操作 */
+  enableBatchOperation?: boolean
+  /** 批量删除后的回调 */
+  onBatchDelete?: (ids: number[]) => void
+  /** 是否启用软删除 */
+  enableSoftDelete?: boolean
+  /** 软删除字段名 */
+  softDeleteField?: string
+  /** 是否启用乐观锁 */
+  enableOptimisticLock?: boolean
+  /** 编辑回调 */
+  onEdit?: (record: DataItem) => void
+  /** 删除回调 */
+  onDelete?: (record: DataItem) => void
 }
 
 interface DataItem {
@@ -45,7 +61,14 @@ export default function CrudTable({
   processSearchData,
   initialValues = {},
   extraParams = {},
-  pagination = { current: 1, pageSize: 10 }
+  pagination = { current: 1, pageSize: 10 },
+  enableBatchOperation = false,
+  onBatchDelete,
+  enableSoftDelete = false,
+  softDeleteField = 'deleted',
+  enableOptimisticLock = false,
+  onEdit,
+  onDelete
 }: CrudTableProps) {
   const [form] = Form.useForm()
   const [data, setData] = useState<DataItem[]>([])
@@ -53,7 +76,11 @@ export default function CrudTable({
   const [current, setCurrent] = useState(pagination === false ? 0 : (pagination.current || 1))
   const [pageSize, setPageSize] = useState(pagination === false ? 0 : (pagination.pageSize || 10))
   const [total, setTotal] = useState(0)
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
   const tableRef = useRef<{ search: () => void }>(null)
+
+  // 获取表名
+  const tableName = requestPath.includes('/') ? requestPath.split('/').pop() || '' : requestPath
 
   // 暴露 search 方法
   useEffect(() => {
@@ -178,13 +205,128 @@ export default function CrudTable({
   }
 
   // 构建表格列
-  const columns: ColumnsType<DataItem> = tableColumns.map(col => ({
-    key: col.dataIndex,
-    title: col.title,
-    dataIndex: col.dataIndex,
-    width: col.width,
-    render: col.render || undefined,
-  }))
+  const columns: ColumnsType<DataItem> = [
+    ...tableColumns.map(col => ({
+      key: col.dataIndex,
+      title: col.title,
+      dataIndex: col.dataIndex,
+      width: col.width,
+      render: col.render || undefined,
+    })),
+    ...(onEdit || onDelete ? [{
+      key: 'actions',
+      title: '操作',
+      width: 150,
+      fixed: 'right' as const,
+      render: (_: any, record: DataItem) => (
+        <Space size="small">
+          {onEdit && (
+            <Button size="small" onClick={() => onEdit(record)}>
+              编辑
+            </Button>
+          )}
+          {onDelete && (
+            <Button
+              size="small"
+              danger
+              onClick={() => handleSingleDelete(record)}
+            >
+              删除
+            </Button>
+          )}
+        </Space>
+      ),
+    }] : [])
+  ]
+
+  // 行选择配置
+  const rowSelection: TableRowSelection<DataItem> | undefined = enableBatchOperation ? {
+    selectedRowKeys,
+    onChange: (keys) => setSelectedRowKeys(keys),
+  } : undefined
+
+  // 批量删除
+  const handleBatchDelete = async () => {
+    if (selectedRowKeys.length === 0) {
+      message.warning('请先选择要删除的数据')
+      return
+    }
+
+    Modal.confirm({
+      title: '确认删除',
+      content: `确定要删除选中的 ${selectedRowKeys.length} 条数据吗？`,
+      okText: '确认删除',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          const ids = selectedRowKeys.map(key => Number(key))
+          const result = enableSoftDelete
+            ? await axios.post('/api/crud/soft-delete', {
+                table: tableName,
+                id: ids[0],
+                softDeleteField
+              })
+            : await batchDeleteData({
+                table: tableName,
+                ids
+              })
+          
+          if (result.data.code === 0) {
+            message.success(`成功删除 ${selectedRowKeys.length} 条数据`)
+            setSelectedRowKeys([])
+            onBatchDelete?.(ids)
+            handleSearch()
+          } else {
+            message.error(result.data.message || '删除失败')
+          }
+        } catch (error: any) {
+          if (error?.response?.status === 409) {
+            message.error('数据已被修改，请刷新后重试')
+          } else {
+            message.error('删除失败')
+          }
+        }
+      }
+    })
+  }
+
+  // 单条删除
+  const handleSingleDelete = async (record: DataItem) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: '确定要删除这条数据吗？',
+      okText: '确认删除',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          const result = enableSoftDelete
+            ? await axios.post('/api/crud/soft-delete', {
+                table: tableName,
+                id: record.id,
+                softDeleteField
+              })
+            : await axios.post('/api/crud/delete', {
+                tableName,
+                conditions: [{ field: 'id', operator: 'eq', value: record.id }]
+              })
+          
+          if (result.data.code === 0) {
+            message.success('删除成功')
+            onDelete?.(record)
+            handleSearch()
+          } else {
+            message.error(result.data.message || '删除失败')
+          }
+        } catch (error: any) {
+          if (error?.response?.status === 409) {
+            message.error('数据已被修改，请刷新后重试')
+          } else {
+            message.error('删除失败')
+          }
+        }
+      }
+    })
+  }
 
   // 生成搜索表单
   const formItems = searchColumns.map(config => ({
@@ -229,6 +371,22 @@ export default function CrudTable({
         </Card>
       )}
 
+      {/* 批量操作栏 */}
+      {enableBatchOperation && (
+        <Card size="small" className="batch-operation-card">
+          <Space>
+            <Button
+              type="primary"
+              danger
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchDelete}
+            >
+              批量删除 {selectedRowKeys.length > 0 && `(${selectedRowKeys.length})`}
+            </Button>
+          </Space>
+        </Card>
+      )}
+
       {/* 表格区域 */}
       <Table
         columns={columns}
@@ -236,6 +394,7 @@ export default function CrudTable({
         loading={loading}
         rowKey="id"
         scroll={{ x: 'max-content' }}
+        rowSelection={rowSelection}
         pagination={
           pagination === false
             ? false
