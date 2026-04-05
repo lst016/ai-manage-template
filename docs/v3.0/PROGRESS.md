@@ -443,13 +443,129 @@ components/xchat/
 
 ---
 
+## ✅ M3.6 完成内容
+
+### 1. AI 提示词模板库
+
+**新增后端文件：**
+- `config/AiPromptTemplate.java` - 模板配置类（含 Example 内部类）
+- `repository/AiPromptTemplateRepository.java` - 模板仓库（内存实现）
+
+**5 个内置模板：**
+| ID | 名称 | 分类 | 描述 |
+|----|------|------|------|
+| general | 通用 CRUD | 通用 | 适用于一般的数据管理页面 |
+| ecommerce | 电商管理 | 电商 | 适用于商品、订单、库存等电商场景 |
+| crm | 客户管理 | CRM | 适用于客户、线索、商机等 CRM 场景 |
+| user_management | 用户管理 | 用户管理 | 适用于用户账号、会员管理等场景 |
+| order_management | 订单管理 | 订单管理 | 适用于订单处理、售后等场景 |
+
+**模板结构：**
+- `systemPrompt` - 系统提示词（领域知识、字段映射、枚举推荐）
+- `userTemplates` - 用户提示词模板（generate/modify/explain）
+- `examples` - 示例（input/expectedOutput）
+
+**后端修改：**
+- `AiChatController.java` - 新增模板 API
+  - `GET /api/ai/templates` - 获取所有模板
+  - `GET /api/ai/templates/{id}` - 获取单个模板
+
+**前端新增：**
+- `components/xchat/TemplateSelector.tsx` - 模板选择组件
+  - 基于 Ant Design Select
+  - 分类标签彩色显示（通用=default, 电商=blue, CRM=purple, 用户管理=green, 订单管理=orange）
+  - 自动调用 `/api/ai/templates` 获取模板列表
+
+**前端修改：**
+- `types/index.ts` - 新增 `AiPromptTemplate` 类型
+- `components/xchat/XChatPanel.tsx`
+  - 集成 TemplateSelector
+  - 新增 `currentTemplate` state
+  - 模板选择器显示在输入框上方
+
+### 2. API 接口
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| GET | `/api/ai/templates` | 获取所有提示词模板 |
+| GET | `/api/ai/templates/{id}` | 获取指定模板 |
+
+**响应示例：**
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "id": "general",
+      "name": "通用 CRUD",
+      "category": "通用",
+      "description": "适用于一般的数据管理页面",
+      "systemPrompt": "你是一个智能数据管理助手...",
+      "userTemplates": {
+        "generate": "创建一个{pageName}页面，包含：{fields}",
+        "modify": "把{what}改成{how}",
+        "explain": "解释这行数据的含义"
+      }
+    }
+  ]
+}
+```
+
+### 3. 行业模板特性
+
+**电商模板：**
+- 字段映射：name→商品名称, price→价格, stock→库存, order_amount→订单金额
+- 枚举推荐：订单状态(待支付/已支付/已发货/已完成/已取消), 商品状态(上架/下架)
+- 状态值：0=待支付, 1=已支付, 2=已发货, 3=已完成, -1=已取消
+
+**用户管理模板：**
+- 字段映射：username→用户名, phone→手机号, email→邮箱, status→用户状态
+- 会员等级：1=普通, 2=铜牌, 3=银牌, 4=金牌, 5=钻石
+- 安全建议：手机号脱敏显示, 敏感操作记录日志
+
+**订单管理模板：**
+- 状态流转图：待支付→已支付→已发货→已完成 / 已取消 / 已退款
+- 推荐字段配置：订单号(180px), 下单用户(120px), 订单金额(右对齐), 状态(enum)
+- 异常检测：订单金额<0, 状态=已取消但支付时间不为空
+
+**CRM 模板：**
+- 客户类型：1=潜在, 2=意向, 3=成交, 4=失效
+- 商机阶段：初步接触→需求确认→方案报价→合同签订→已成交
+- 推荐配置：客户状态彩色 tag, 商机金额右对齐+货币格式
+
+---
+
+## 📁 文件变更清单 (M3.6)
+
+### 新增文件
+
+**后端：**
+- `backend/src/main/java/com/aimanage/config/AiPromptTemplate.java`
+- `backend/src/main/java/com/aimanage/repository/AiPromptTemplateRepository.java`
+
+**前端：**
+- `frontend/src/components/xchat/TemplateSelector.tsx`
+
+### 修改文件
+
+**后端：**
+- `backend/src/main/java/com/aimanage/controller/AiChatController.java` - 新增模板 API
+
+**前端：**
+- `frontend/src/components/xchat/XChatPanel.tsx` - 集成模板选择器
+- `frontend/src/types/index.ts` - 新增 AiPromptTemplate 类型
+
+---
+
 ## 🔜 后续任务
 
-- [ ] 测试行摘要 API
-- [ ] 测试批量对比 API
-- [ ] 测试 Tooltip 显示
-- [ ] 测试 CrudTable 集成
+- [ ] 测试模板列表 API
+- [ ] 测试模板切换
+- [ ] 测试不同模板下的 AI 生成质量
 - [ ] Git commit
+
+---
 
 ---
 
