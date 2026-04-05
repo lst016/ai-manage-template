@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Input, Button, List, Spin, App, Modal, Table, Tag } from 'antd'
 import { SendOutlined, UserOutlined, RobotOutlined } from '@ant-design/icons'
-import { naturalQuery, generateConfig, GeneratedConfigResponse } from '@/api/aiChat'
+import { naturalQuery, generateConfig, modifyConfig, GeneratedConfigResponse } from '@/api/aiChat'
 
 export interface Message {
   id: string
@@ -12,6 +12,7 @@ export interface Message {
 
 export interface PageConfig {
   tableName?: string
+  pageKey?: string
   tableColumns?: Array<{ field: string; title: string; dataType: string }>
   searchColumns?: string[]
   searchLayout?: 'inline' | 'horizontal' | 'grid'
@@ -60,6 +61,69 @@ export default function XChatPanel({
       /列表.*页面/,
     ]
     return patterns.some(pattern => pattern.test(text))
+  }
+
+  // 检测是否需要修改配置
+  const detectConfigModification = (text: string): boolean => {
+    const patterns = [
+      /改成/,
+      /修改.*列/,
+      /添加.*列/,
+      /新增.*列/,
+      /删除.*列/,
+      /禁用.*功能/,
+      /启用.*功能/,
+      /列宽/,
+      /宽度/,
+      /.*下拉.*选择/,
+      /.*下拉.*框/,
+    ]
+    return patterns.some(pattern => pattern.test(text)) && !!pageConfig?.pageKey
+  }
+
+  // 处理配置修改
+  const handleModifyConfig = async (message: string) => {
+    if (!pageConfig?.pageKey) return
+
+    try {
+      const res = await modifyConfig({
+        pageKey: pageConfig.pageKey,
+        message,
+      })
+
+      const result = res.data
+
+      if (result?.modifications?.length > 0) {
+        // 显示修改摘要
+        const summary = result.modifications.map((m: any) => {
+          switch (m.type) {
+            case 'column_type': return `列类型 → ${m.newValue}`
+            case 'add_column': return `添加列: ${m.title}`
+            case 'remove_column': return `删除列: ${m.field}`
+            case 'column_width': return `列宽 → ${m.width}`
+            case 'feature': return `${m.feature} → ${m.enabled ? '启用' : '禁用'}`
+            default: return m.type
+          }
+        }).join('\n')
+
+        message.success(`配置已更新:\n${summary}`)
+
+        // 触发配置热更新
+        if (result.newConfig && onConfigChange) {
+          onConfigChange({
+            tableColumns: result.newConfig.tableColumns?.map((c: any) => ({
+              field: c.field,
+              title: c.title,
+              dataType: c.type,
+            })),
+            searchColumns: result.newConfig.searchColumns,
+            features: result.newConfig.features,
+          } as PageConfig)
+        }
+      }
+    } catch (error: any) {
+      message.error(error.message || '配置修改失败')
+    }
   }
 
   // 生成配置处理
@@ -178,6 +242,22 @@ export default function XChatPanel({
       } catch (error: any) {
         loadingMessage()
         message.error(error.message || '生成配置失败')
+        setLoading(false)
+        return
+      }
+    }
+
+    // 检测是否需要修改配置
+    if (detectConfigModification(input.trim())) {
+      const loadingMessage = message.loading('正在修改配置...', 0)
+      try {
+        await handleModifyConfig(input.trim())
+        loadingMessage()
+        setLoading(false)
+        return
+      } catch (error: any) {
+        loadingMessage()
+        message.error(error.message || '配置修改失败')
         setLoading(false)
         return
       }

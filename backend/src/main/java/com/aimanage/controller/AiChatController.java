@@ -2,9 +2,14 @@ package com.aimanage.controller;
 
 import com.aimanage.dto.AiChatRequest;
 import com.aimanage.dto.AiChatResponse;
+import com.aimanage.dto.ConfigModifyResponse;
 import com.aimanage.dto.GeneratedConfigDTO;
 import com.aimanage.dto.GenerateConfigRequest;
+import com.aimanage.dto.ModifyConfigRequest;
 import com.aimanage.service.AiChatService;
+import java.util.Map;
+import com.aimanage.service.ConfigService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,9 +18,12 @@ import org.springframework.web.bind.annotation.*;
 public class AiChatController {
 
     private final AiChatService aiChatService;
+    private final ConfigService configService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public AiChatController(AiChatService aiChatService) {
+    public AiChatController(AiChatService aiChatService, ConfigService configService) {
         this.aiChatService = aiChatService;
+        this.configService = configService;
     }
 
     /**
@@ -55,5 +63,52 @@ public class AiChatController {
             request.getDatasourceKey()
         );
         return Result.success(config);
+    }
+    
+    /**
+     * 配置修改接口（热更新）
+     * 解析自然语言修改意图，应用到现有配置，保存并返回新配置
+     */
+    @PostMapping("/modify")
+    public Result<ConfigModifyResponse> modifyConfig(@RequestBody ModifyConfigRequest request) {
+        try {
+            // 1. 获取当前配置
+            var pageOpt = configService.getPageByKey(request.getPageKey());
+            if (pageOpt.isEmpty()) {
+                return Result.error(404, "页面配置不存在: " + request.getPageKey());
+            }
+            
+            var pageDTO = pageOpt.get();
+            Map<String, Object> currentConfig;
+            if (pageDTO.getConfig() != null && !pageDTO.getConfig().isEmpty()) {
+                currentConfig = objectMapper.readValue(pageDTO.getConfig(), Map.class);
+            } else {
+                currentConfig = new java.util.LinkedHashMap<>();
+            }
+            
+            // 2. 解析修改意图
+            var modifications = aiChatService.parseModifications(request.getMessage(), currentConfig);
+            
+            if (modifications.isEmpty()) {
+                return Result.error(1, "未能识别到有效的配置修改指令，请换种方式描述");
+            }
+            
+            // 3. 应用修改
+            Map<String, Object> newConfig = aiChatService.applyModifications(currentConfig, modifications);
+            
+            // 4. 保存配置
+            pageDTO.setConfig(objectMapper.writeValueAsString(newConfig));
+            configService.updatePage(request.getPageKey(), pageDTO);
+            
+            // 5. 返回结果
+            return Result.success(ConfigModifyResponse.builder()
+                .message("已修改配置")
+                .modifications(modifications)
+                .newConfig(newConfig)
+                .build());
+                
+        } catch (Exception e) {
+            return Result.error(500, "配置修改失败: " + e.getMessage());
+        }
     }
 }

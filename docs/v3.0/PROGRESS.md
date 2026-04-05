@@ -1,14 +1,23 @@
 # V3.0 XChat 全局组件集成 - 项目进度
 
-**更新时间：** 2026-04-05 12:55
+**更新时间：** 2026-04-05 13:05
 **状态:** 🚧 进行中
 
 ---
 
 ## 📋 当前任务
 
-**任务编号：** M3.2
-**任务名称：** AI 配置生成 - 自然语言生成页面配置
+**任务编号：** M3.4
+**任务名称：** AI 数据解读 - 选中行/单元格摘要
+
+### 背景
+用户选中表格行或单元格后，AI 自动生成数据摘要、解释、异常提示。
+
+### 核心场景
+1. **选中行摘要** - 选中一行，AI 总结关键信息
+2. **批量行摘要** - 选中多行，AI 对比分析
+3. **单元格解读** - 悬停或点击单元格，显示含义解释
+4. **异常检测** - AI 发现数据异常并提示
 **项目路径：** `~/Desktop/agent/projects/ai-manage-template/`
 
 ### 背景
@@ -215,15 +224,150 @@ components/xchat/
 
 ---
 
+## ✅ M3.4 完成内容
+
+### 1. AI 数据解读后端实现
+
+**新增 DTO 文件：**
+- `dto/ColumnConfig.java` - 列配置（field, title, type, important, keyField, enums）
+- `dto/EnumConfig.java` - 枚举配置
+- `dto/RowInsightRequest.java` - 行摘要请求
+- `dto/RowInsight.java` - 行摘要响应（含 HighlightItem, AlertItem 内部类）
+- `dto/BatchInsightRequest.java` - 批量对比请求
+- `dto/BatchInsight.java` - 批量对比响应（含 StatResult 内部类）
+
+**新增 Controller：**
+- `controller/DataInsightController.java`
+  - POST `/api/ai/insight/row` - 选中行数据摘要
+  - POST `/api/ai/insight/batch` - 批量行对比分析
+
+**新增 Service 方法（AiChatService）：**
+- `generateRowInsight()` - 生成选中行数据摘要
+- `generateBatchInsight()` - 生成批量行对比分析
+- `inferTableContext()` - 推断表上下文
+- `findKeyFields()` - 查找关键字段
+- `detectAnomalies()` - 检测数据异常（状态异常、金额负数、空值）
+- `generateExplanations()` - 生成字段解释（枚举标签、状态翻译）
+- `translateStatus()` - 状态值翻译
+
+### 2. AI 数据解读前端实现
+
+**新增组件：**
+- `components/template/dataInsight/RowInsightTooltip.tsx` - 悬停显示 AI 解读 Tooltip
+- `components/template/dataInsight/BatchInsightModal.tsx` - 批量对比 Modal
+- `components/template/dataInsight/index.ts` - 导出入口
+
+**更新组件：**
+- `components/crud/CrudTable.tsx`
+  - 新增 `enableInsight` prop 启用 AI 解读
+  - 新增 `onSelectionChange` prop 行选中回调
+  - 选中行时显示「AI 解读」按钮
+  - 选中多行时显示「对比 N 条记录」按钮
+  - 集成 RowInsightTooltip 和 BatchInsightModal
+
+### 3. API 接口
+
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/ai/insight/row` | 选中行数据摘要 |
+| POST | `/api/ai/insight/batch` | 批量行对比分析 |
+
+**Row Insight 响应示例：**
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "summary": "这是一条订单管理记录。关键信息：订单号:ORD20240101；客户名称:张三；",
+    "highlights": [
+      {"field": "order_amount", "value": "15000.00", "importance": "high"}
+    ],
+    "alerts": [
+      {"field": "status", "value": "-1", "alertType": "warning", "message": "该记录已标记为删除"}
+    ],
+    "explanations": {
+      "order_status": "已取消",
+      "pay_status": "待支付"
+    }
+  }
+}
+```
+
+**Batch Insight 响应示例：**
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "count": 5,
+    "stats": {
+      "order_amount": {
+        "sum": 75000.00,
+        "avg": 15000.00,
+        "max": 25000.00,
+        "min": 8000.00,
+        "count": 5
+      }
+    },
+    "comparison": "共 5 条记录。数值字段统计：order_amount-总和=75000.00,均值=15000.00;"
+  }
+}
+```
+
+### 4. 异常检测规则
+
+| 字段 | 条件 | 告警类型 | 消息 |
+|------|------|----------|------|
+| status | deleted 或 -1 | warning | 该记录已标记为删除 |
+| amount | < 0 | anomaly | 金额为负数，存在数据异常 |
+| * | null 或空字符串 | info | XX 字段为空 |
+
+### 5. 状态翻译规则
+
+| 原始值 | 翻译结果 |
+|--------|----------|
+| 0 | 待处理 |
+| 1 | 处理中 |
+| 2 | 已完成 |
+| -1 | 已取消 |
+
+---
+
+## 📁 文件变更清单 (M3.4)
+
+### 新增文件
+
+**后端 DTO：**
+- `backend/src/main/java/com/aimanage/dto/ColumnConfig.java`
+- `backend/src/main/java/com/aimanage/dto/EnumConfig.java`
+- `backend/src/main/java/com/aimanage/dto/RowInsightRequest.java`
+- `backend/src/main/java/com/aimanage/dto/RowInsight.java`
+- `backend/src/main/java/com/aimanage/dto/BatchInsightRequest.java`
+- `backend/src/main/java/com/aimanage/dto/BatchInsight.java`
+
+**后端 Controller：**
+- `backend/src/main/java/com/aimanage/controller/DataInsightController.java`
+
+**前端组件：**
+- `frontend/src/components/template/dataInsight/RowInsightTooltip.tsx`
+- `frontend/src/components/template/dataInsight/BatchInsightModal.tsx`
+- `frontend/src/components/template/dataInsight/index.ts`
+
+### 修改文件
+
+- `backend/src/main/java/com/aimanage/service/AiChatService.java` - 新增数据解读方法
+- `backend/src/main/java/com/aimanage/controller/AiChatController.java` - 添加 Map import
+- `frontend/src/components/crud/CrudTable.tsx` - 集成 AI 数据解读
+
+---
+
 ## 🔜 后续任务
 
-- [ ] 测试 XChat 浮动按钮显示
-- [ ] 测试模式切换
-- [ ] 测试抽屉打开/关闭
-- [ ] 测试 AI 对话功能
-- [ ] 测试配置修改功能
+- [ ] 测试行摘要 API
+- [ ] 测试批量对比 API
+- [ ] 测试 Tooltip 显示
+- [ ] 测试 CrudTable 集成
 - [ ] Git commit
-- [ ] 端到端集成测试
 
 ---
 

@@ -119,3 +119,30 @@ export const analyzeData = (data: {
 // 获取推荐问题
 export const getSuggestions = (tableName: string) => 
     request.get(`/dynamic/suggestions/${tableName}`)
+
+/**
+ * 配置修改 API
+ */
+export interface ConfigModification {
+  type: 'column_type' | 'add_column' | 'remove_column' | 'column_width' | 'feature'
+  field?: string
+  title?: string
+  newValue?: any
+  width?: number
+  feature?: string
+  enabled?: boolean
+}
+
+export interface ModifyConfigRequest {
+  pageKey: string
+  message: string
+}
+
+export interface ModifyConfigResponse {
+  message: string
+  modifications: ConfigModification[]
+  newConfig: Record<string, any>
+}
+
+export const modifyConfig = (data: ModifyConfigRequest) =>
+  request.post<ModifyConfigResponse>('/ai/modify', data)
