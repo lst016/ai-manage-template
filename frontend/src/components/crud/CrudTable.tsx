@@ -1,44 +1,55 @@
 import React from 'react'
-import { Table, Space, Button, Tag } from 'antd'
+import { Table, Button, Space } from 'antd'
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons'
-import type { TableProps } from 'antd'
 
-interface CrudTableProps<T> {
-  dataSource: T[]
-  columns: TableProps<T>['columns']
-  loading?: boolean
-  onEdit?: (record: T) => void
-  onDelete?: (record: T) => void
-  rowKey?: string | ((record: T) => string)
-  actions?: Array<{
-    key: string
-    label: string
-    icon?: React.ReactNode
-    danger?: boolean
-    onClick: (record: T) => void
-  }>
+interface TableColumn {
+  field: string
+  title: string
+  width?: number
+  sortable?: boolean
 }
 
-function CrudTable<T extends { [key: string]: any }>({
-  dataSource,
+interface CrudTableProps {
+  columns: TableColumn[]
+  dataSource: any[]
+  loading?: boolean
+  pagination: {
+    current: number
+    pageSize: number
+    total: number
+    onChange: (page: number, pageSize: number) => void
+  }
+  onEdit?: (record: any) => void
+  onDelete?: (record: any) => void
+  rowKey?: string
+}
+
+function CrudTable({
   columns,
+  dataSource,
   loading = false,
+  pagination,
   onEdit,
   onDelete,
-  rowKey = 'id',
-  actions
-}: CrudTableProps<T>) {
-  const actionColumns: TableProps<T>['columns'] = [
-    ...columns,
+  rowKey = 'id'
+}: CrudTableProps) {
+  const tableColumns = [
+    ...columns.map(col => ({
+      title: col.title,
+      dataIndex: col.field,
+      key: col.field,
+      width: col.width,
+      sorter: col.sortable ? true : false
+    })),
     {
       title: '操作',
-      key: 'action',
-      width: actions?.length ? actions.length * 80 + 100 : 150,
-      render: (_: any, record: T) => (
+      key: 'actions',
+      width: 150,
+      fixed: 'right' as const,
+      render: (_: any, record: any) => (
         <Space size="small">
           {onEdit && (
             <Button
-              type="link"
               size="small"
               icon={<EditOutlined />}
               onClick={() => onEdit(record)}
@@ -48,7 +59,6 @@ function CrudTable<T extends { [key: string]: any }>({
           )}
           {onDelete && (
             <Button
-              type="link"
               size="small"
               danger
               icon={<DeleteOutlined />}
@@ -57,32 +67,26 @@ function CrudTable<T extends { [key: string]: any }>({
               删除
             </Button>
           )}
-          {actions?.map(action => (
-            <Button
-              key={action.key}
-              type="link"
-              size="small"
-              danger={action.danger}
-              onClick={() => action.onClick(record)}
-            >
-              {action.label}
-            </Button>
-          ))}
         </Space>
       )
     }
   ]
 
   return (
-    <Table<T>
+    <Table
+      columns={tableColumns}
       dataSource={dataSource}
-      columns={actionColumns}
-      rowKey={rowKey}
       loading={loading}
+      rowKey={rowKey}
+      scroll={{ x: 'max-content' }}
       pagination={{
+        current: pagination.current,
+        pageSize: pagination.pageSize,
+        total: pagination.total,
         showSizeChanger: true,
         showQuickJumper: true,
-        showTotal: (total) => `共 ${total} 条`
+        showTotal: (total) => `共 ${total} 条`,
+        onChange: pagination.onChange
       }}
     />
   )

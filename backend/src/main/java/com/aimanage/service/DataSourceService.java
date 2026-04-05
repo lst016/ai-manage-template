@@ -7,6 +7,7 @@ import com.aimanage.entity.DataSourceConfig;
 import org.springframework.stereotype.Service;
 
 import javax.sql.DataSource;
+import org.springframework.boot.jdbc.DataSourceBuilder;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DataSourceService {
     
     // 缓存动态数据源
+    // 缓存动态数据源 (注意: Spring Boot 内置 HikariCP)
     private final Map<Long, DataSource> dataSourceCache = new ConcurrentHashMap<>();
     
     private final ConfigService configService;
@@ -63,7 +65,9 @@ public class DataSourceService {
             
             while (rs.next()) {
                 String tableName = rs.getString(1);
-                String tableComment = rs.getString(rs.getColumnCount() > 2 ? rs.getColumnCount() : 2);
+                ResultSetMetaData metaData = rs.getMetaData();
+                int columnCount = metaData.getColumnCount();
+                String tableComment = columnCount > 2 ? rs.getString(columnCount) : rs.getString(2);
                 tables.add(new TableDTO(tableName, tableComment));
             }
         } catch (SQLException e) {
@@ -124,18 +128,14 @@ public class DataSourceService {
         String url = buildJdbcUrl(config.getDsType(), config.getHost(), 
                                    config.getPort(), config.getDatabaseName());
         
-        // 使用 HikariCP 创建连接池
-        com.zaxxer.hikari.HikariConfig hikariConfig = new com.zaxxer.hikari.HikariConfig();
-        hikariConfig.setJdbcUrl(url);
-        hikariConfig.setUsername(config.getUsername());
-        hikariConfig.setPassword(config.getPassword());
-        hikariConfig.setDriverClassName(getDriverClassName(config.getDsType()));
-        hikariConfig.setMaximumPoolSize(5);
-        hikariConfig.setMinimumIdle(1);
-        hikariConfig.setConnectionTimeout(30000);
-        hikariConfig.setIdleTimeout(600000);
-        
-        return new com.zaxxer.hikari.HikariDataSource(hikariConfig);
+        // 使用 Spring Boot 的 DataSourceBuilder 创建连接池
+        return DataSourceBuilder.create()
+            .url(url)
+            .username(config.getUsername())
+            .password(config.getPassword())
+            .driverClassName(getDriverClassName(config.getDsType()))
+            .type(org.apache.commons.dbcp2.BasicDataSource.class)
+            .build();
     }
     
     /**
@@ -208,8 +208,10 @@ public class DataSourceService {
      */
     public void clearCache(Long dsId) {
         DataSource ds = dataSourceCache.remove(dsId);
-        if (ds != null && ds instanceof com.zaxxer.hikari.HikariDataSource) {
-            ((com.zaxxer.hikari.HikariDataSource) ds).close();
+        if (ds != null && ds instanceof AutoCloseable) {
+            try {
+                ((AutoCloseable) ds).close();
+            } catch (Exception ignored) {}
         }
     }
 }

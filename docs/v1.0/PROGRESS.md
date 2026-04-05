@@ -96,6 +96,24 @@
   - [x] 成功后跳转到完成页面
 - [x] Git commit
 
+### M1.4 前端 CRUD 组件
+- [x] SearchBar 组件
+  - [x] 支持类型：input/select/date/dateRange/number/password
+  - [x] 查询/重置按钮
+  - [x] layout 参数（inline/horizontal/grid）
+- [x] CrudTable 组件
+  - [x] 动态列渲染
+  - [x] 分页信息
+  - [x] 操作列（编辑/删除）
+  - [x] 支持排序
+- [x] DialogForm 弹窗表单
+  - [x] 动态字段渲染
+  - [x] required/rules 校验
+  - [x] initialValues 支持
+- [x] API 调用模块 `frontend/src/api/crud.ts`
+  - [x] queryData, createData, updateData, deleteData, batchDeleteData
+- [x] Git commit
+
 ### M1.5 通用 CRUD API
 - [x] 创建 CRUD 目录结构 (controller/service/dto/util)
 - [x] DTO 类实现
@@ -146,6 +164,7 @@
 | **后端目录结构** | **1** | **1** | **100%** |
 | **配置 API** | **12** | **12** | **100%** |
 | **Wizard 界面 + API 集成** | **5** | **5** | **100%** |
+| **前端 CRUD 组件** | **4** | **4** | **100%** |
 | **通用 CRUD API** | **8** | **8** | **100%** |
 | 动态页面渲染 | 0 | 5 | 0% |
 | 菜单管理 | 0 | 3 | 0% |
