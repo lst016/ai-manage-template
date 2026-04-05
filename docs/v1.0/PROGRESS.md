@@ -1,7 +1,7 @@
 # AI Manage Template - v1.0 开发进度
 
 ## 📅 更新时间
-- **最后更新**: 2026-04-05 10:30
+- **最后更新**: 2026-04-05 10:40
 
 ---
 
@@ -57,7 +57,44 @@
 - [x] 执行 SQL 脚本并验证
 - [x] API 测试验证通过
 
----
+### M1.3 Wizard 四步骤界面 + API 集成
+- [x] 创建 API 模块 `frontend/src/api/config.ts`
+  - [x] DataSourceDTO, TableDTO, ColumnDTO, PageConfigDTO 接口
+  - [x] getDataSources, createDataSource, testDataSourceConnection
+  - [x] getTables, getColumns
+  - [x] createPage, getPage
+- [x] 更新 wizardStore.ts
+  - [x] 添加 datasourceName, pageName, searchLayout 字段
+  - [x] 扩展 ColumnConfig 接口（field, title, type, visible, position, options）
+  - [x] 添加 setDatasourceId 重载版本（支持 name）
+  - [x] 添加 setPageName, setSearchLayout 方法
+- [x] Step1DataSource 集成
+  - [x] 调用 GET /api/config/datasources 获取数据源列表
+  - [x] 显示数据源下拉选择（dsName + dsType Tag）
+  - [x] "新建数据源"按钮 → 打开表单弹窗
+  - [x] 调用 POST /api/config/datasource 创建数据源
+  - [x] 调用 POST /api/config/datasource/test 测试连接
+- [x] Step2TableSelect 集成
+  - [x] 调用 GET /api/config/tables/{dsId} 获取表列表
+  - [x] 显示表列表（tableName, tableComment, engine, dataLength）
+  - [x] 单选表名（radio）
+- [x] Step3ColumnConfig 集成
+  - [x] 调用 GET /api/config/columns/{dsId}/{tableName} 获取列信息
+  - [x] 根据数据类型推断默认组件类型（varchar→input, int→number, datetime→date）
+  - [x] 三列勾选：搜索栏 / 表格列 / 表单字段
+  - [x] 表单字段可选择组件类型（input/number/date/dateRange/select/textarea）
+  - [x] 主键列默认禁用表单字段
+  - [x] 保存到 wizardStore（searchColumns/tableColumns/formColumns）
+- [x] Step4FeatureConfig 集成
+  - [x] 页面名称输入
+  - [x] 功能开关：创建 / 更新 / 删除
+  - [x] 搜索栏布局：inline / horizontal / grid
+  - [x] 配置预览（基本信息、功能、列统计）
+- [x] WizardPage 集成
+  - [x] 步骤验证（每步必须完成才能下一步）
+  - [x] 点击"完成"调用 POST /api/config/page 保存配置
+  - [x] 成功后跳转到完成页面
+- [x] Git commit
 
 ### M1.5 通用 CRUD API
 - [x] 创建 CRUD 目录结构 (controller/service/dto/util)
@@ -87,21 +124,17 @@
 
 ## 📋 待办任务
 
-### M1.2 向导步骤组件开发
-- [ ] Step1DataSource - 数据源选择组件
-- [ ] Step2TableSelect - 表选择组件
-- [ ] Step3ColumnConfig - 列配置组件
-- [ ] Step4FeatureConfig - 功能配置组件
+### M1.4 动态页面渲染
+- [ ] 根据 PageConfigDTO 动态渲染 CRUD 页面
+- [ ] SearchBar 动态渲染
+- [ ] CrudTable 动态列渲染
+- [ ] DialogForm 动态表单渲染
+- [ ] 动态页面路由
 
-### M1.3 API 层开发
+### M1.6 菜单管理
 - [ ] `/api/menu` 菜单接口
-- [ ] `/api/datasource` 数据源接口
-- [ ] `/api/tables` 表列表接口
-- [ ] `/api/columns` 列信息接口
-
-### M1.4 状态管理完善
-- [ ] WizardStore 与 API 集成
-- [ ] 持久化状态管理
+- [ ] 前端菜单渲染
+- [ ] 动态菜单配置
 
 ---
 
@@ -112,9 +145,10 @@
 | 前端目录结构 | 1 | 1 | 100% |
 | **后端目录结构** | **1** | **1** | **100%** |
 | **配置 API** | **12** | **12** | **100%** |
+| **Wizard 界面 + API 集成** | **5** | **5** | **100%** |
 | **通用 CRUD API** | **8** | **8** | **100%** |
-| 向导步骤组件 | 0 | 4 | 0% |
-| 状态管理 | 0 | 2 | 0% |
+| 动态页面渲染 | 0 | 5 | 0% |
+| 菜单管理 | 0 | 3 | 0% |
 
 ---
 
@@ -128,3 +162,6 @@
 6. 动态数据源使用 DBCP2 连接池
 7. 默认数据源连接 aimanage 自身 MySQL (localhost:3307)
 8. API 运行端口: 8081
+9. M1.3 完成：Wizard 四步骤完整集成后端 API
+10. 前端 API 调用使用 fetch + async/await
+11. ColumnConfig.position 数组表示列归属（search/table/form）
