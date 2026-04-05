@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { Card, Table, Checkbox, Select, Form, Tag, Space, Button, Input, message, Divider, Typography } from 'antd'
+import { useEffect, useState } from 'react'
+import { Card, Table, Checkbox, Select, Tag, Space, message, Typography } from 'antd'
 import { useWizardStore, ColumnConfig } from '../../../store/wizardStore'
 import { getColumns, ColumnDTO } from '../../../api/config'
 
@@ -36,7 +36,7 @@ interface ColumnInfo extends ColumnDTO {
 }
 
 function Step3ColumnConfig() {
-  const { datasourceId, selectedTable, searchColumns, tableColumns, formColumns, setSearchColumns, setTableColumns, setFormColumns } = useWizardStore()
+  const { datasourceId, selectedTable, setSearchColumns, setTableColumns, setFormColumns } = useWizardStore()
   const [columns, setColumns] = useState<ColumnInfo[]>([])
   const [loading, setLoading] = useState(false)
 

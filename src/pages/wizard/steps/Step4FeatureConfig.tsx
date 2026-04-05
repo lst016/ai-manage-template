@@ -1,19 +1,13 @@
-import React from 'react'
 import { Card, Form, Switch, Space, Typography, Select, Divider, Table, Tag, Input } from 'antd'
 import { useWizardStore } from '../../../store/wizardStore'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 const { Option } = Select
 
-interface Step4FeatureConfigProps {
-  onFinish?: () => void
-}
-
-function Step4FeatureConfig({ onFinish }: Step4FeatureConfigProps) {
+function Step4FeatureConfig() {
   const { 
     pageName, 
     setPageName,
-    datasourceId, 
     datasourceName,
     selectedTable, 
     searchColumns, 

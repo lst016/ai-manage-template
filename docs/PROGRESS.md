@@ -1,6 +1,6 @@
 # AI Manage Template - 项目进度
 
-**更新时间：** 2026-04-04 20:05
+**更新时间：** 2026-04-05 10:45
 **状态：** 🚧 进行中
 
 ---
@@ -133,3 +133,24 @@ frontend/src/
 ---
 
 **下次更新：** Docker 启动验证后
+
+---
+
+## ✅ M1.6 端到端验证 (2026-04-05)
+
+### 完成内容
+- [x] 后端 CRUD API 验证 (query/create/update/delete)
+- [x] 日期范围查询验证 (dateRange 操作符)
+- [x] 页面配置 API 验证
+- [x] Wizard 文件集成 (从 frontend/src → src/)
+- [x] 创建验证文档 docs/v1.0/VERIFICATION.md
+
+### 发现的问题
+1. **后端 jar 不同步** - 已重新编译打包
+2. **Wizard HMR 500 错误** - 需要进一步调查
+
+### 验证结论
+- 后端 API: 100% 通过
+- Wizard 后端: 100% 通过
+- Wizard 前端: 70% (文件已集成，HMR 有问题)
+- V1.0 完成度: 90%

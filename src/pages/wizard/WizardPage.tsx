@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Steps, Button, Card, Result, message, Spin } from 'antd'
 import { useWizardStore } from '../../store/wizardStore'
 import Step1DataSource from './steps/Step1DataSource'
@@ -13,7 +13,6 @@ function WizardPage() {
     setStep, 
     reset,
     datasourceId,
-    datasourceName,
     selectedTable,
     searchColumns,
     tableColumns,

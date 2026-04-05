@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Card, Table, message } from 'antd'
 import { useWizardStore } from '../../../store/wizardStore'
 import { getTables, TableDTO } from '../../../api/config'

@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react'
-import { Select, Card, Form, Typography, Button, Modal, Input, message, Space, Tag } from 'antd'
+import { useEffect, useState } from 'react'
+import { Select, Card, Form, Button, Modal, Input, message, Space, Tag } from 'antd'
 import { useWizardStore } from '../../../store/wizardStore'
 import { getDataSources, createDataSource, testDataSourceConnection, DataSourceDTO } from '../../../api/config'
 
 const { Option } = Select
-const { Title } = Typography
 
 function Step1DataSource() {
   const { datasourceId, datasourceName, setDatasourceId } = useWizardStore()
