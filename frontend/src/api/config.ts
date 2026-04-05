@@ -138,6 +138,15 @@ export async function getDataSource(
   return request<DataSourceDTO>(`${API_BASE}/datasource/${id}`)
 }
 
+// 删除数据源
+export async function deleteDataSource(
+  id: number
+): Promise<ApiResult<boolean>> {
+  return request<boolean>(`${API_BASE}/datasource/${id}`, {
+    method: 'DELETE'
+  })
+}
+
 // 测试数据源连接
 export async function testDataSourceConnection(
   dto: DataSourceDTO

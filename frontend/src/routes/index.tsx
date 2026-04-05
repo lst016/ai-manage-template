@@ -3,6 +3,9 @@ import AppLayout from '../layouts/AppLayout'
 import BlankLayout from '../layouts/BlankLayout'
 import HomePage from '../pages/home/HomePage'
 import WizardPage from '../pages/wizard/WizardPage'
+import ConfigManagement from '../pages/config/ConfigManagement'
+import DataSourcePage from '../pages/config/DataSourcePage'
+import RelationConfigPage from '../pages/config/RelationConfigPage'
 
 // 路由配置
 const routes = [
@@ -25,6 +28,21 @@ const routes = [
   {
     path: '/aiDynamic',
     component: () => <div>AI Dynamic Page</div>,
+    layout: AppLayout
+  },
+  {
+    path: '/config',
+    component: ConfigManagement,
+    layout: AppLayout
+  },
+  {
+    path: '/config/datasource',
+    component: DataSourcePage,
+    layout: AppLayout
+  },
+  {
+    path: '/config/relation',
+    component: RelationConfigPage,
     layout: AppLayout
   }
 ]
