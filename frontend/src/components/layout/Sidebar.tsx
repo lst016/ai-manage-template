@@ -4,7 +4,11 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import {
   HomeOutlined,
   AppstoreOutlined,
-  SettingOutlined
+  SettingOutlined,
+  DatabaseOutlined,
+  ApiOutlined,
+  LinkOutlined,
+  FileTextOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -21,9 +25,26 @@ const menuItems = [
     label: '创建表管理'
   },
   {
-    key: '/settings',
+    key: 'config',
     icon: <SettingOutlined />,
-    label: '设置'
+    label: '配置管理',
+    children: [
+      {
+        key: '/config/datasource',
+        icon: <DatabaseOutlined />,
+        label: '数据源'
+      },
+      {
+        key: '/config/relation',
+        icon: <LinkOutlined />,
+        label: '表关联'
+      },
+      {
+        key: '/config',
+        icon: <FileTextOutlined />,
+        label: '页面配置'
+      }
+    ]
   }
 ]
 
