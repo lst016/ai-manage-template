@@ -11,6 +11,21 @@
 V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅
 ```
 
+## ✅ V3.8 进行中 (2026-04-05 15:03)
+
+### 数据源管理 + 表关联配置
+- [x] `/config/datasource` 路由 -> DataSourcePage（数据源 CRUD + 连接测试）
+- [x] `/config/relation` 路由 -> RelationConfigPage（表关联配置）
+- [x] `/config` 路由保留 ConfigManagement（原有页面配置管理）
+- [x] 新增 `deleteDataSource` API 函数
+
+### 路由清单
+| 路径 | 页面 | 说明 |
+|------|------|------|
+| `/config` | ConfigManagement | 页面配置管理 |
+| `/config/datasource` | DataSourcePage | 数据源管理 |
+| `/config/relation` | RelationConfigPage | 表关联配置 |
+
 ## 🚀 服务状态
 
 | 服务 | 端口 | 状态 |
