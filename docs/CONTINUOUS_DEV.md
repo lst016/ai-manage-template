@@ -140,6 +140,13 @@ npx playwright install chromium
 - ❌ 跳过 UI 测试直接交付
 - ❌ 没验证就提交 git
 
+## Git 清理记录
+
+### 2026-04-05 11:46 - M2.8 SQL 提交 + target 清理
+- ✅ 提交 `backend/sql/v2.0-m2.8.sql` (配置快照和版本字段)
+- ✅ 从 git 移除 `backend/target/` (之前误提交，已清理)
+- ✅ commit: `7e217d8`
+
 ## 版本完成汇总
 
 ### V1.1 完成内容 (2026-04-05)
