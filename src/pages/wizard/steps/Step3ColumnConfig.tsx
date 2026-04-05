@@ -36,24 +36,24 @@ interface ColumnInfo extends ColumnDTO {
 }
 
 function Step3ColumnConfig() {
-  const { datasourceId, selectedTable, setSearchColumns, setTableColumns, setFormColumns } = useWizardStore()
+  const { datasourceId, selectedTables, setSearchColumns, setTableColumns, setFormColumns } = useWizardStore()
   const [columns, setColumns] = useState<ColumnInfo[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (datasourceId && selectedTable) {
+    if (datasourceId && selectedTables.length > 0) {
       loadColumns()
     } else {
       setColumns([])
     }
-  }, [datasourceId, selectedTable])
+  }, [datasourceId, selectedTables])
 
   const loadColumns = async () => {
-    if (!datasourceId || !selectedTable) return
+    if (!datasourceId || selectedTables.length === 0) return
     
     setLoading(true)
     try {
-      const res = await getColumns(datasourceId, selectedTable)
+      const res = await getColumns(datasourceId, selectedTables[0])
       if (res.code === 0 && res.data) {
         // 转换为本地状态
         const columnInfos: ColumnInfo[] = res.data.map(col => {
@@ -257,7 +257,7 @@ function Step3ColumnConfig() {
   return (
     <div>
       <Card 
-        title={`列配置 - 表: ${selectedTable}`}
+        title={`列配置 - 表: ${selectedTables[0]}`}
         extra={
           <Space>
             <Text>搜索栏: <Tag color="blue">{searchCount}</Tag></Text>

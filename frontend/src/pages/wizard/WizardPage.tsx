@@ -13,7 +13,7 @@ function WizardPage() {
     setStep, 
     reset,
     datasourceId,
-    selectedTable,
+    selectedTables,
     searchColumns,
     tableColumns,
     formColumns,
@@ -30,7 +30,7 @@ function WizardPage() {
       case 1:
         return datasourceId !== null
       case 2:
-        return selectedTable !== null
+        return selectedTables.length > 0
       case 3:
         return tableColumns.length > 0 // 至少有一列显示在表格中
       case 4:
@@ -42,7 +42,7 @@ function WizardPage() {
 
   // 保存页面配置
   const savePageConfig = async () => {
-    if (!datasourceId || !selectedTable) {
+    if (!datasourceId || selectedTables.length === 0) {
       message.error('请先完成前面的步骤')
       return
     }
@@ -63,7 +63,7 @@ function WizardPage() {
         pageName,
         datasourceId,
         config: {
-          tableName: selectedTable,
+          tableName: selectedTables[0],
           searchColumns,
           tableColumns,
           formColumns,

@@ -9,7 +9,7 @@ function Step4FeatureConfig() {
     pageName, 
     setPageName,
     datasourceName,
-    selectedTable, 
+    selectedTables, 
     searchColumns, 
     tableColumns, 
     formColumns, 
@@ -101,7 +101,7 @@ function Step4FeatureConfig() {
             <ul style={{ margin: '8px 0' }}>
               <li>页面名称：{pageName || '-'}</li>
               <li>数据源：{datasourceName || '-'}</li>
-              <li>数据表：{selectedTable || '-'}</li>
+              <li>数据表：{selectedTables[0] || '-'}</li>
             </ul>
           </div>
           
