@@ -1,9 +1,7 @@
 package com.aimanage.dto;
 
-import lombok.Data;
 import java.util.Map;
 
-@Data
 public class TablePermissionDTO {
     private String tableName;
     private String permission;  // read, write, admin, none

@@ -112,13 +112,45 @@ public class ConfigFeedbackController {
         }
     }
     
-    @Data
-    @Builder
     public static class TemplateStats {
         private String templateId;
         private Long acceptCount;
         private Long totalCount;
         private Double avgRating;
         private Double acceptRate;
+
+        public String getTemplateId() { return templateId; }
+        public void setTemplateId(String templateId) { this.templateId = templateId; }
+        public Long getAcceptCount() { return acceptCount; }
+        public void setAcceptCount(Long acceptCount) { this.acceptCount = acceptCount; }
+        public Long getTotalCount() { return totalCount; }
+        public void setTotalCount(Long totalCount) { this.totalCount = totalCount; }
+        public Double getAvgRating() { return avgRating; }
+        public void setAvgRating(Double avgRating) { this.avgRating = avgRating; }
+        public Double getAcceptRate() { return acceptRate; }
+        public void setAcceptRate(Double acceptRate) { this.acceptRate = acceptRate; }
+
+        public static Builder builder() { return new Builder(); }
+        public static class Builder {
+            private String templateId;
+            private Long acceptCount;
+            private Long totalCount;
+            private Double avgRating;
+            private Double acceptRate;
+            public Builder templateId(String v) { this.templateId = v; return this; }
+            public Builder acceptCount(Long v) { this.acceptCount = v; return this; }
+            public Builder totalCount(Long v) { this.totalCount = v; return this; }
+            public Builder avgRating(Double v) { this.avgRating = v; return this; }
+            public Builder acceptRate(Double v) { this.acceptRate = v; return this; }
+            public TemplateStats build() {
+                TemplateStats s = new TemplateStats();
+                s.templateId = this.templateId;
+                s.acceptCount = this.acceptCount;
+                s.totalCount = this.totalCount;
+                s.avgRating = this.avgRating;
+                s.acceptRate = this.acceptRate;
+                return s;
+            }
+        }
     }
 }

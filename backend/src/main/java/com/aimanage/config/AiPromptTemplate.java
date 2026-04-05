@@ -1,28 +1,39 @@
 package com.aimanage.config;
 
-import lombok.Data;
 import java.util.List;
 import java.util.Map;
 
-@Data
 public class AiPromptTemplate {
-    private String id;              // 模板 ID
-    private String name;            // 模板名称
-    private String category;        // 分类：通用/电商/CRM/用户管理/订单管理
-    private String description;     // 描述
-    
-    // 系统提示词
+    private String id;
+    private String name;
+    private String category;
+    private String description;
     private String systemPrompt;
-    
-    // 用户提示词模板
     private Map<String, String> userTemplates;
-    
-    // 示例
     private List<Example> examples;
     
-    @Data
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getSystemPrompt() { return systemPrompt; }
+    public void setSystemPrompt(String systemPrompt) { this.systemPrompt = systemPrompt; }
+    public Map<String, String> getUserTemplates() { return userTemplates; }
+    public void setUserTemplates(Map<String, String> userTemplates) { this.userTemplates = userTemplates; }
+    public List<Example> getExamples() { return examples; }
+    public void setExamples(List<Example> examples) { this.examples = examples; }
+    
     public static class Example {
         private String input;
         private String expectedOutput;
+        
+        public String getInput() { return input; }
+        public void setInput(String input) { this.input = input; }
+        public String getExpectedOutput() { return expectedOutput; }
+        public void setExpectedOutput(String expectedOutput) { this.expectedOutput = expectedOutput; }
     }
 }

@@ -1,12 +1,10 @@
 package com.aimanage.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "sys_permission")
-@Data
 public class SysPermission {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -62,4 +60,41 @@ public class SysPermission {
     
     @Column(name = "deleted")
     private Integer deleted;
+    
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getPermissionCode() { return permissionCode; }
+    public void setPermissionCode(String permissionCode) { this.permissionCode = permissionCode; }
+    public String getPermissionName() { return permissionName; }
+    public void setPermissionName(String permissionName) { this.permissionName = permissionName; }
+    public Long getParentId() { return parentId; }
+    public void setParentId(Long parentId) { this.parentId = parentId; }
+    public Integer getPermissionType() { return permissionType; }
+    public void setPermissionType(Integer permissionType) { this.permissionType = permissionType; }
+    public String getPath() { return path; }
+    public void setPath(String path) { this.path = path; }
+    public String getComponent() { return component; }
+    public void setComponent(String component) { this.component = component; }
+    public String getIcon() { return icon; }
+    public void setIcon(String icon) { this.icon = icon; }
+    public Integer getMenuSort() { return menuSort; }
+    public void setMenuSort(Integer menuSort) { this.menuSort = menuSort; }
+    public Integer getIsVisible() { return isVisible; }
+    public void setIsVisible(Integer isVisible) { this.isVisible = isVisible; }
+    public Integer getIsCache() { return isCache; }
+    public void setIsCache(Integer isCache) { this.isCache = isCache; }
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
+    public String getRemark() { return remark; }
+    public void setRemark(String remark) { this.remark = remark; }
+    public LocalDateTime getCreateTime() { return createTime; }
+    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
+    public LocalDateTime getUpdateTime() { return updateTime; }
+    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
+    public Long getCreateBy() { return createBy; }
+    public void setCreateBy(Long createBy) { this.createBy = createBy; }
+    public Long getUpdateBy() { return updateBy; }
+    public void setUpdateBy(Long updateBy) { this.updateBy = updateBy; }
+    public Integer getDeleted() { return deleted; }
+    public void setDeleted(Integer deleted) { this.deleted = deleted; }
 }
