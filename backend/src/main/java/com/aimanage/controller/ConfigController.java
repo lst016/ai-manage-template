@@ -5,12 +5,16 @@ import com.aimanage.dto.DataSourceDTO;
 import com.aimanage.dto.PageConfigDTO;
 import com.aimanage.dto.PageConfigHistoryDTO;
 import com.aimanage.dto.PageConfigExportDTO;
+import com.aimanage.dto.ConfigExportDTO;
+import com.aimanage.dto.ConfigRecommendDTO;
 import com.aimanage.dto.TableDTO;
 import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.DataSourceConfig;
 import com.aimanage.entity.PageConfig;
+import com.aimanage.entity.PageConfigVersion;
 import com.aimanage.entity.TableRelation;
 import com.aimanage.service.ConfigService;
+import com.aimanage.service.ConfigRecommendService;
 import com.aimanage.service.DataSourceService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
@@ -27,10 +31,12 @@ public class ConfigController {
     
     private final ConfigService configService;
     private final DataSourceService dataSourceService;
+    private final ConfigRecommendService recommendService;
     
-    public ConfigController(ConfigService configService, DataSourceService dataSourceService) {
+    public ConfigController(ConfigService configService, DataSourceService dataSourceService, ConfigRecommendService recommendService) {
         this.configService = configService;
         this.dataSourceService = dataSourceService;
+        this.recommendService = recommendService;
     }
     
     // ==================== 数据源 CRUD ====================
@@ -275,6 +281,61 @@ public class ConfigController {
             return Result.success(id);
         } catch (Exception e) {
             return Result.error("导入配置失败: " + e.getMessage());
+        }
+    }
+    
+    // ==================== V3.8 新增：page_config_version 表 API ====================
+    
+    /**
+     * 获取版本历史列表（基于 page_config_version 表）
+     */
+    @GetMapping("/versions/{pageKey}")
+    public Result<List<PageConfigVersion>> getVersionHistory(@PathVariable String pageKey) {
+        try {
+            List<PageConfigVersion> versions = configService.getVersionHistory(pageKey);
+            return Result.success(versions);
+        } catch (Exception e) {
+            return Result.error("获取版本历史失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 获取指定版本详情
+     */
+    @GetMapping("/versions/{pageKey}/{version}")
+    public Result<PageConfigVersion> getVersionDetail(@PathVariable String pageKey, @PathVariable Integer version) {
+        try {
+            return configService.getVersionDetail(pageKey, version)
+                .map(v -> Result.success(v))
+                .orElse(Result.error("版本不存在"));
+        } catch (Exception e) {
+            return Result.error("获取版本详情失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 回滚到指定版本（基于 page_config_version 表）
+     */
+    @PostMapping("/versions/{pageKey}/{version}/rollback")
+    public Result<Boolean> rollbackToVersion(@PathVariable String pageKey, @PathVariable Integer version) {
+        try {
+            configService.rollbackToVersion(pageKey, version, "system");
+            return Result.success(true);
+        } catch (Exception e) {
+            return Result.error("回滚失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * AI 配置推荐
+     */
+    @GetMapping("/recommend/{pageKey}")
+    public Result<ConfigRecommendDTO> getRecommend(@PathVariable String pageKey) {
+        try {
+            ConfigRecommendDTO recommend = recommendService.getRecommend(pageKey);
+            return Result.success(recommend);
+        } catch (Exception e) {
+            return Result.error("获取推荐失败: " + e.getMessage());
         }
     }
     

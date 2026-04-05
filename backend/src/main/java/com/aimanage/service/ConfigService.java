@@ -3,10 +3,13 @@ package com.aimanage.service;
 import com.aimanage.dto.PageConfigDTO;
 import com.aimanage.dto.PageConfigHistoryDTO;
 import com.aimanage.dto.PageConfigExportDTO;
+import com.aimanage.dto.ConfigExportDTO;
 import com.aimanage.dto.TableRelationDTO;
 import com.aimanage.entity.PageConfig;
 import com.aimanage.entity.DataSourceConfig;
 import com.aimanage.entity.TableRelation;
+import com.aimanage.entity.PageConfigVersion;
+import com.aimanage.repository.PageConfigVersionRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -29,7 +32,13 @@ public class ConfigService {
     @PersistenceContext
     private EntityManager entityManager;
     
+    private final PageConfigVersionRepository versionRepository;
+    
     private final ObjectMapper objectMapper = new ObjectMapper();
+    
+    public ConfigService(PageConfigVersionRepository versionRepository) {
+        this.versionRepository = versionRepository;
+    }
     
     // ==================== 数据源操作 ====================
     
@@ -142,6 +151,10 @@ public class ConfigService {
         BeanUtils.copyProperties(dto, config);
         config.setVersion(1);
         entityManager.persist(config);
+        
+        // 创建版本快照
+        createVersionSnapshot(config.getPageKey(), 1, config.getConfig(), "create", null);
+        
         return config;
     }
     
@@ -167,7 +180,11 @@ public class ConfigService {
         if (dto.getConfig() != null) existing.setConfig(dto.getConfig());
         
         // 版本号递增
-        existing.setVersion(existing.getVersion() == null ? 1 : existing.getVersion() + 1);
+        Integer newVersion = existing.getVersion() == null ? 1 : existing.getVersion() + 1;
+        existing.setVersion(newVersion);
+        
+        // 创建版本快照
+        createVersionSnapshot(existing.getPageKey(), newVersion, existing.getConfig(), "update", null);
         
         entityManager.merge(existing);
         return existing;
@@ -451,7 +468,75 @@ public class ConfigService {
         config.setConfigSnapshot(null);
         
         entityManager.persist(config);
+        
+        // 创建版本快照
+        createVersionSnapshot(newPageKey, 1, config.getConfig(), "import", null);
+        
         return config.getId();
+    }
+    
+    // ==================== 版本历史表操作（page_config_version）====================
+    
+    /**
+     * 创建版本快照
+     */
+    @Transactional
+    public void createVersionSnapshot(String pageKey, Integer version, String configSnapshot, String changeType, String createdBy) {
+        PageConfigVersion pv = new PageConfigVersion();
+        pv.setPageKey(pageKey);
+        pv.setVersion(version);
+        pv.setConfigSnapshot(configSnapshot);
+        pv.setChangeType(changeType);
+        pv.setCreatedBy(createdBy);
+        pv.setCreatedAt(LocalDateTime.now());
+        versionRepository.save(pv);
+    }
+    
+    /**
+     * 获取版本历史列表（基于 page_config_version 表）
+     */
+    public List<PageConfigVersion> getVersionHistory(String pageKey) {
+        return versionRepository.findByPageKeyOrderByVersionDesc(pageKey);
+    }
+    
+    /**
+     * 获取指定版本详情
+     */
+    public Optional<PageConfigVersion> getVersionDetail(String pageKey, Integer version) {
+        return versionRepository.findByPageKeyAndVersion(pageKey, version);
+    }
+    
+    /**
+     * 回滚到指定版本（基于 page_config_version 表）
+     */
+    @Transactional
+    public void rollbackToVersion(String pageKey, Integer version, String createdBy) {
+        Optional<PageConfigVersion> targetOpt = versionRepository.findByPageKeyAndVersion(pageKey, version);
+        if (targetOpt.isEmpty()) {
+            throw new RuntimeException("版本 " + version + " 不存在");
+        }
+        
+        PageConfigVersion target = targetOpt.get();
+        
+        // 更新 page_config 表
+        @SuppressWarnings("unchecked")
+        List<PageConfig> results = entityManager
+            .createQuery("SELECT p FROM PageConfig p WHERE p.pageKey = :pageKey")
+            .setParameter("pageKey", pageKey)
+            .getResultList();
+        
+        if (results.isEmpty()) {
+            throw new RuntimeException("配置不存在: " + pageKey);
+        }
+        
+        PageConfig config = results.get(0);
+        Integer currentVersion = config.getVersion() == null ? 1 : config.getVersion() + 1;
+        config.setVersion(currentVersion);
+        config.setConfig(target.getConfigSnapshot());
+        entityManager.merge(config);
+        
+        // 创建回滚版本记录
+        createVersionSnapshot(pageKey, currentVersion, target.getConfigSnapshot(), "rollback", createdBy);
     }
     
 }

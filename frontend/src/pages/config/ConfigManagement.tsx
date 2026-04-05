@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { Table, Button, Space, Modal, message, Dropdown, Menu, Card, Timeline, Tag, Empty } from 'antd'
-import { DownloadOutlined, UploadOutlined, HistoryOutlined, RollbackOutlined, InfoCircleOutlined } from '@ant-design/icons'
-import { getPages, getPageHistory, rollbackPage, getPageExport, importPage } from '@/api/config'
+import { Table, Button, Space, Modal, message, Dropdown, Menu, Card, Timeline, Tag, Empty, Tabs, Drawer } from 'antd'
+import { DownloadOutlined, UploadOutlined, HistoryOutlined, RollbackOutlined, InfoCircleOutlined, ExperimentOutlined } from '@ant-design/icons'
+import { getPages, getPageHistory, rollbackPage, getPageExport, importPage, getConfigRecommend } from '@/api/config'
 import type { PageConfig } from '@/api/config'
+import VersionHistory from './VersionHistory'
 
 // 扩展 PageConfig 以包含 configVersion
 interface PageConfigEx extends PageConfig {
@@ -93,6 +94,9 @@ const HistoryList: React.FC<{ pageKey: string }> = ({ pageKey }) => {
 const ConfigManagement: React.FC = () => {
   const [configs, setConfigs] = useState<PageConfigEx[]>([])
   const [loading, setLoading] = useState(false)
+  const [drawerVisible, setDrawerVisible] = useState(false)
+  const [selectedPageKey, setSelectedPageKey] = useState<string>('')
+  const [activeTab, setActiveTab] = useState<string>('history')
 
   useEffect(() => {
     loadConfigs()
@@ -167,13 +171,11 @@ const ConfigManagement: React.FC = () => {
     input.click()
   }
 
-  // 查看历史
+  // 查看历史（打开抽屉）
   const handleShowHistory = (pageKey: string) => {
-    Modal.info({
-      title: '配置历史',
-      width: 600,
-      content: <HistoryList pageKey={pageKey} />
-    })
+    setSelectedPageKey(pageKey)
+    setActiveTab('history')
+    setDrawerVisible(true)
   }
 
   // 回滚（快速版本选择）
@@ -279,6 +281,99 @@ const ConfigManagement: React.FC = () => {
           loading={loading}
           pagination={{ pageSize: 10 }}
         />
+      </Card>
+
+      {/* 版本历史抽屉（包含 AI 推荐 Tab） */}
+      <Drawer
+        title={`配置详情 - ${selectedPageKey}`}
+        placement="right"
+        width={700}
+        open={drawerVisible}
+        onClose={() => setDrawerVisible(false)}
+      >
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              key: 'history',
+              label: <span><HistoryOutlined />版本历史</span>,
+              children: selectedPageKey ? <VersionHistory pageKey={selectedPageKey} /> : null
+            },
+            {
+              key: 'recommend',
+              label: <span><ExperimentOutlined />AI 推荐</span>,
+              children: selectedPageKey ? <AIRecommendPanel pageKey={selectedPageKey} /> : null
+            }
+          ]}
+        />
+      </Drawer>
+    </div>
+  )
+}
+
+// AI 推荐面板组件
+const AIRecommendPanel: React.FC<{ pageKey: string }> = ({ pageKey }) => {
+  const [recommend, setRecommend] = useState<any>(null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    loadRecommend()
+  }, [pageKey])
+
+  const loadRecommend = async () => {
+    try {
+      setLoading(true)
+      const res = await getConfigRecommend(pageKey)
+      if (res.code === 200 && res.data) {
+        setRecommend(res.data)
+      }
+    } catch (err) {
+      // ignore
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (loading) {
+    return <div style={{ padding: 20, textAlign: 'center' }}>加载中...</div>
+  }
+
+  if (!recommend || recommend.totalFeedback === 0) {
+    return <Empty description="暂无反馈数据，无法生成推荐" />
+  }
+
+  return (
+    <div>
+      <Card title="反馈统计" size="small" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', gap: 16 }}>
+          <div><Tag color="green">接受率</Tag> {recommend.acceptRate}%</div>
+          <div><Tag color="blue">修改率</Tag> {recommend.modifyRate}%</div>
+          <div><Tag color="red">拒绝率</Tag> {recommend.rejectRate}%</div>
+          <div><Tag>总反馈</Tag> {recommend.totalFeedback}</div>
+        </div>
+      </Card>
+
+      <Card title="高分配置推荐" size="small">
+        {recommend.topRatedConfigs && recommend.topRatedConfigs.length > 0 ? (
+          <div>
+            {recommend.topRatedConfigs.map((item: any, index: number) => (
+              <div key={index} style={{ marginBottom: 12, padding: 8, border: '1px solid #f0f0f0', borderRadius: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                  <Tag color="gold">评分 {item.rating}</Tag>
+                  <Tag>{item.feedbackType === 'accept' ? '直接接受' : item.feedbackType === 'modify' ? '修改后使用' : '其他'}</Tag>
+                </div>
+                <pre style={{ fontSize: 11, background: '#fafafa', padding: 8, borderRadius: 4, maxHeight: 150, overflow: 'auto' }}>
+                  {item.configSnapshot ? (() => {
+                    try { return JSON.stringify(JSON.parse(item.configSnapshot), null, 2) } catch { return item.configSnapshot }
+                  })() : '无配置快照'}
+                </pre>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Empty description="暂无高分配置" />
+        )}
       </Card>
     </div>
   )

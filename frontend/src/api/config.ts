@@ -232,6 +232,58 @@ export async function importPage(data: PageConfigExportDTO): Promise<ApiResult<n
   })
 }
 
+// ============ V3.8 新增：page_config_version 表 API ============
+
+// 版本历史记录（基于 page_config_version 表）
+export interface PageConfigVersion {
+  id: number
+  pageKey: string
+  version: number
+  configSnapshot: string
+  changeType: string
+  createdBy: string
+  createdAt: string
+}
+
+// 获取版本历史列表
+export async function getVersions(pageKey: string): Promise<ApiResult<PageConfigVersion[]>> {
+  return request<PageConfigVersion[]>(`${API_BASE}/versions/${pageKey}`)
+}
+
+// 获取指定版本详情
+export async function getVersionDetail(pageKey: string, version: number): Promise<ApiResult<PageConfigVersion>> {
+  return request<PageConfigVersion>(`${API_BASE}/versions/${pageKey}/${version}`)
+}
+
+// 回滚到指定版本（基于 page_config_version 表）
+export async function rollbackVersion(pageKey: string, version: number): Promise<ApiResult<boolean>> {
+  return request<boolean>(`${API_BASE}/versions/${pageKey}/${version}/rollback`, {
+    method: 'POST'
+  })
+}
+
+// AI 配置推荐 DTO
+export interface ConfigRecommendDTO {
+  pageKey: string
+  acceptRate: number
+  modifyRate: number
+  rejectRate: number
+  totalFeedback: number
+  topRatedConfigs: TopRatedConfig[]
+}
+
+export interface TopRatedConfig {
+  version: number
+  rating: number
+  configSnapshot: string
+  feedbackType: string
+}
+
+// 获取 AI 配置推荐
+export async function getConfigRecommend(pageKey: string): Promise<ApiResult<ConfigRecommendDTO>> {
+  return request<ConfigRecommendDTO>(`${API_BASE}/recommend/${pageKey}`)
+}
+
 // ============ 表关联 API ============
 
 // 获取指定表的关联关系
