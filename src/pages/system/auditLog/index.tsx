@@ -5,7 +5,7 @@ import { EyeOutlined, ExportOutlined } from '@ant-design/icons'
 import { definePageMeta } from '@/hooks'
 import type { AuditLog } from '@/types/models'
 
-definePageMeta({ path: 'system/listAuditLog', title: '审计日志', parent: 'system', isMenu: true })
+definePageMeta({ path: 'system/auditLog', title: '审计日志', parent: 'system', isMenu: true })
 
 // 模拟审计日志数据
 const mockAuditLogs: AuditLog[] = [
