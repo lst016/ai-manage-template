@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, Table, Checkbox, Select, Tag, Space, message, Typography, InputNumber, Button, Tooltip } from 'antd'
+import { Card, Table, Checkbox, Select, Tag, Space, message, Typography, InputNumber, Button, Tooltip, Input } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
@@ -265,9 +265,12 @@ function SortableColumnRow({ column, onUpdate, onDelete }: SortableRowProps) {
 }
 
 function Step3ColumnConfig() {
-  const { datasourceId, selectedTable, setSearchColumns, setTableColumns, setFormColumns } = useWizardStore()
+  const { datasourceId, selectedTables, setSearchColumns, setTableColumns, setFormColumns } = useWizardStore()
   const [columns, setColumns] = useState<ColumnInfo[]>([])
   const [loading, setLoading] = useState(false)
+  
+  // 获取当前选中的表（兼容单表模式）
+  const selectedTable = selectedTables.length > 0 ? selectedTables[0] : null
 
   useEffect(() => {
     if (datasourceId && selectedTable) {

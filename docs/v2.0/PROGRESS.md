@@ -12,7 +12,7 @@
 | M2.1 | 多数据源切换逻辑 | ⏳ |
 | M2.2 | 多表选择 + 表关联配置 | ⏳ |
 | **M2.3** | **SearchBar 多字段搜索** | **✅ 完成** |
-| M2.4 | 列配置完整化（拖拽排序、显隐） | ⏳ |
+| **M2.4** | **列配置完整化（拖拽排序、显隐）** | **✅ 完成** |
 | M2.5 | 表格高级功能（排序/筛选/导出） | ⏳ |
 | M2.6 | 表单完整校验 + 动态字段 | ⏳ |
 | M2.7 | 批量操作 + 软删除 + 乐观锁 | ⏳ |
@@ -83,9 +83,83 @@
 
 ---
 
+---
+
+## M2.4 完成详情
+
+### 1. ColumnConfig 类型扩展
+
+#### 1.1 wizardStore.ts 改动
+
+- ✅ 添加 `order` 字段 - 支持排序顺序
+- ✅ 添加 `width` 字段 - 支持列宽配置
+- ✅ 添加 `fixed` 字段 - 支持固定列（left/right/false）
+- ✅ 添加 `options` 字段增强 - 支持 color 属性
+- ✅ 添加高级选项：`sortable`、`filterable`、`ellipsis`
+- ✅ 新增类型：`image`、`enum`
+
+#### 1.2 api/config.ts 改动
+
+- ✅ 同步 ColumnConfig 类型定义
+
+### 2. Step3ColumnConfig 组件增强
+
+#### 2.1 拖拽排序
+
+- ✅ 集成 `@dnd-kit/sortable` 实现行拖拽排序
+- ✅ `SortableColumnRow` 组件封装拖拽逻辑
+- ✅ 拖拽手柄（⋮⋮）控制列顺序
+- ✅ 主键列（PRI）不可拖拽
+
+#### 2.2 枚举类型自动识别
+
+- ✅ `inferEnumOptions()` 函数 - 自动识别枚举选项：
+  - `status` 类字段 → `{ 正常: 1(green), 禁用: 0(red) }`
+  - `deleted` 类字段 → `{ 未删: 0(green), 已删: 1(red) }`
+  - `gender` 类字段 → `{ 男: 1, 女: 0 }`
+  - `type` 类字段 → `{ 启用: 1(green), 禁用: 0(red) }`
+
+#### 2.3 列类型自动识别
+
+- ✅ `inferColumnType()` 函数 - 自动推断表单组件类型：
+  - 图片字段（avatar/photo/image）→ `image`
+  - 枚举字段（status/deleted/gender/type）→ `enum`
+  - 文本类型 → `input`
+  - 日期时间 → `dateRange`
+  - 数字类型 → `number`
+
+#### 2.4 列显隐控制
+
+- ✅ 表格显示/隐藏复选框
+- ✅ 主键列默认不可取消
+
+#### 2.5 列宽配置
+
+- ✅ InputNumber 输入列宽（50-500px）
+- ✅ 支持 auto（留空）
+
+#### 2.6 固定列配置
+
+- ✅ Select 选择固定位置（不固定/左固定/右固定）
+
+#### 2.7 枚举选项展示
+
+- ✅ Tag 展示枚举选项及颜色
+
+### 3. 变更文件清单
+
+| 文件 | 变更类型 |
+|------|----------|
+| `frontend/src/store/wizardStore.ts` | 修改 |
+| `frontend/src/api/config.ts` | 修改 |
+| `frontend/src/pages/wizard/steps/Step3ColumnConfig.tsx` | 修改 |
+| `docs/v2.0/PROGRESS.md` | 修改 |
+
+---
+
 ## 下一步任务
 
-- M2.4 - 列配置完整化（拖拽排序、显隐）
+- M2.5 - 表格高级功能（排序/筛选/导出）
 - 或根据依赖关系继续其他里程碑
 
 ---
@@ -94,5 +168,5 @@
 
 ```
 commit xxxxx
-M2.3: SearchBar 多字段搜索 - 支持操作符扩展、日期范围、BETWEEN、IN、IS_NULL 等
+M2.4: 列配置完整化 - 拖拽排序、枚举识别、列宽/固定列配置
 ```
