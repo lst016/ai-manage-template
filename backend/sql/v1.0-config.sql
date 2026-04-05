@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS page_config (
   page_name VARCHAR(100) COMMENT '页面名称',
   datasource_id BIGINT COMMENT '数据源ID',
   config JSON COMMENT '完整配置JSON',
+  config_snapshot LONGTEXT COMMENT '配置快照（JSON，存储历史版本）',
+  config_version INT DEFAULT 1 COMMENT '配置版本号（独立计数）',
   version INT DEFAULT 1 COMMENT '版本号',
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
