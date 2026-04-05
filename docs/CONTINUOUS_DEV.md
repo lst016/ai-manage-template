@@ -1,14 +1,14 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V4.0 ✅ 完成 (2026-04-05 19:55)
+- **当前版本:** V5.0 🚧 开发中 (2026-04-05 20:28)
 - **下个版本:** 待规划
-- **上次执行:** 2026-04-05 19:55 (cron)
-- **检查结果:** V4.0 前后端完成，审计日志 SQL 已应用，后端重启验证通过
+- **上次执行:** 2026-04-05 20:28 (cron)
+- **检查结果:** V5.0 后端 Plugin + Template API 完成，前端页面完成
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 🚧
 ```
 
 ## 🚀 服务状态
@@ -81,12 +81,42 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3
 | 角色列表 | GET | /api/role/list | 角色管理 |
 | 审计日志 | POST | /api/audit/log/list | 审计日志 |
 
+## ✅ V5.0 插件市场 + 模板中心
+
+### 已完成: 后端
+- [x] PluginRegistry entity + repository
+- [x] PageTemplate entity + repository
+- [x] PluginService CRUD + 按类型查询
+- [x] TemplateService CRUD + JSON 导入导出
+- [x] PluginController REST API (/api/plugin/*)
+- [x] TemplateController REST API (/api/template/*)
+- [x] SQL: v5.0-plugin-template.sql (建表+种子数据)
+
+### 已完成: 前端
+- [x] PluginManagement 插件管理页面
+- [x] TemplateMarket 模板市场页面
+- [x] pluginStore 状态管理
+- [x] plugin.ts 类型定义
+
+### 后端 API (新增)
+
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 插件列表 | GET | /api/plugin/list | 插件管理 |
+| 插件注册 | POST | /api/plugin/register | 注册插件 |
+| 插件更新 | PUT | /api/plugin/{id} | 更新插件 |
+| 模板列表 | GET | /api/template/list | 模板市场 |
+| 模板创建 | POST | /api/template/create | 创建模板 |
+| 模板导入 | POST | /api/template/import | JSON导入 |
+| 模板导出 | GET | /api/template/export/{id} | JSON导出 |
+
 ## Git 提交记录
 
 | Commit | 描述 | 时间 |
 |--------|------|------|
-| V4.0 | 后端架构 + Docker + 部署文档 | 2026-04-05 17:40 |
-| V4.0 | 审计日志 SQL 应用 + 后端重启验证 | 2026-04-05 19:55 |
+| c2c859a | feat(V5.0): 插件市场 + 页面模板中心后端API | 2026-04-05 20:28 |
+| ea2efcf | docs: V4.0 完成标记 + 验证结果更新 | 2026-04-05 |
+| 88e9167 | refactor(V4.0): rename listAuditLog -> auditLog | 2026-04-05 |
 
 ## 🔴 待修复问题
 
