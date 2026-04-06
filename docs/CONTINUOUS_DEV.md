@@ -1,7 +1,7 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V8.0 🚧 开发中 (2026-04-06 10:24)
+- **当前版本:** V8.0 ✅ 完成 (T1+T2完成，T3阻塞需 antd v6) (2026-04-06 17:41)
 - **下个版本:** 待规划
 - **上次执行:** 2026-04-06 10:24 (cron)
 - **本次执行:** 2026-04-06 12:57 (cron) - V1.1 已完成，检查 V8.0 状态
@@ -10,7 +10,7 @@
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 🚧 (T1移动端 + T2 WebSocket + T3 AntDX)
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ (T1移动端 + T2 WebSocket完成，T3阻塞需 antd v6)
 ```
 
 ## 🚀 服务状态
@@ -229,7 +229,7 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3
 |------|------|------|
 | T1 移动端 | ✅ 完成 | 响应式 hook、MobileSearchDrawer、BaseTable 移动端隐藏 |
 | T2 WebSocket | ✅ 完成 | useCollaboration hook、CollabAvatars、ConfirmSlideover 组件 |
-| T3 AntDX | ❌ 阻塞 | Toast/Slideover 不存在于 antd@5.29.3/@ant-design/x@2.5.0 |
+| T3 AntDX | ⏸️ 阻塞 | Toast/Slideover 需要 antd@^6.1.1（项目当前 antd@5.29.3）|
 
 ### 已完成文件
 **后端:**
@@ -257,5 +257,11 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 - 需要 antd v6 才能原生支持（项目当前 antd v5.29.3）
 
 ### 待处理
-- [ ] T3 AntDX: 确认 Toast/Slideover 的正确迁移方案
-- [ ] 前端编译验证（后端 Maven 已通过）
+- [ ] T3 AntDX: 确认 Toast/Slideover 的正确迁移方案（需 antd v6）
+- [ ] 前端编译验证: ✅ 已通过 (2026-04-06 17:41)
+
+### T3 阻塞说明
+- **阻塞原因**: `@ant-design/x@2.5.0` 的 Toast/Slideover 需要 `antd@^6.1.1`
+- **当前版本**: `antd@5.29.3`
+- **影响**: T3 功能暂不可用，待 antd 升级后继续
+- **前端构建**: ✅ 已验证可正常构建（无 zrender 错误）
