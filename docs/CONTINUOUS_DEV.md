@@ -1,11 +1,11 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V11.0 ✅ 完成
-- **下个版本:** V12.0 🚧 待规划
-- **上次执行:** 2026-04-06 21:00 (V10.0 完成)
-- **本次执行:** 2026-04-07 00:13 (subagent) - V11.0 完成
-- **检查结果:** V8.0 ✅ / V9.0 ✅ 无未提交变更
+- **当前版本:** V12.0 🚧 进行中
+- **下个版本:** V13.0 🚧 待规划
+- **上次执行:** 2026-04-07 00:13 (subagent) - V11.0 完成
+- **本次执行:** 2026-04-07 02:23 (cron) - V12.0 Phase 1-3 完成
+- **检查结果:** V11.0 ✅ 无未提交变更
 - **代码扫描:** 12 个 TODO（均为后续增强点，非阻塞）
 
 ## 版本计划
@@ -398,3 +398,47 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 |--------|------|------|
 | 280ecc4 | feat(V11.0): i18n 基础设施 + 语言切换组件 | 2026-04-06 |
 | <new> | feat(V11.0): 主题切换系统 + 关键页面国际化 + 构建优化 | 2026-04-07 |
+
+---
+
+## 🚀 V12.0 RBAC 前端完善 (2026-04-07)
+
+### 功能范围
+- 租户管理前端（CRUD + 状态切换）
+- 角色管理前端（CRUD + 状态切换）
+- 权限管理前端（菜单树 + 角色权限分配）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | 租户管理页面 | ✅ 完成 |
+| Phase 2 | 角色管理页面 | ✅ 完成 |
+| Phase 3 | 权限管理页面 | ✅ 完成 |
+| Phase 4 | 验收测试 | 🚧 待进行 |
+
+### 已完成: Phase 1 - 租户管理
+- [x] `frontend/src/pages/system/tenant/index.tsx` - 租户管理页面
+- [x] `frontend/src/api/tenant.ts` - 租户 API
+
+### 已完成: Phase 2 - 角色管理
+- [x] `frontend/src/pages/system/role/RolePage.tsx` - 角色管理页面
+- [x] `frontend/src/pages/system/role/index.tsx` - 导出组件
+- [x] `frontend/src/api/role.ts` - 角色 API + PermissionDTO
+
+### 已完成: Phase 3 - 权限管理
+- [x] `frontend/src/pages/system/permission/index.tsx` - 权限管理页面（菜单树 + 角色权限分配）
+
+### 已完成: 全局更新
+- [x] `frontend/src/components/layout/Sidebar.tsx` - 添加系统管理菜单
+- [x] `frontend/src/routes/index.tsx` - 添加系统管理路由
+- [x] `frontend/src/api/request.ts` - 添加 Result 类型
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| e4744de | feat(V12.0): RBAC前端 - 租户管理/角色管理页面初版 | 2026-04-07 |
+| 5419644 | feat(V12.0): 权限管理页面 - 菜单树+角色权限分配 | 2026-04-07 |
+
+### 待处理
+- [ ] Phase 4: 验收测试（前后端联调验证）
+- [ ] 租户/角色/权限页面的国际化翻译
