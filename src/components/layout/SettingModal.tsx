@@ -1,11 +1,13 @@
-import { forwardRef, useImperativeHandle, useState, useCallback, useEffect } from 'react'
+import { forwardRef, useImperativeHandle, useState, useCallback, useEffect, useMemo } from 'react'
 import { Modal, Tabs, Form, Radio, Select, Button } from 'antd'
 import type { TabsProps } from 'antd'
 import type { Ref } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/useAppStore'
 import { useShallow } from 'zustand/shallow'
 import classNames from 'classnames'
 import styles from './SettingModal.module.scss'
+import { supportedLangs } from '@/i18n/langs'
 
 // --- 订阅中心（内联）：按 tab 注册/调用保存方法 ---
 // tab常量
@@ -49,6 +51,7 @@ export interface SettingModalRef {
 const TAB_KEY_COMMON: SettingTabKey = 'common'
 
 const CommonSetting = () => {
+    const { t } = useTranslation()
     const { lang, timeZone, setLang, setTimeZone, commonSetting, setCommonSetting } = useAppStore(
         useShallow((s) => ({
             lang: s.lang,
@@ -86,36 +89,36 @@ const CommonSetting = () => {
     return (
         <>
             <Form form={form} labelCol={{ span: 4 }} initialValues={defaultValues}>
-                <Form.Item label="表格间距" name="tableSpacing">
+                <Form.Item label={t('setting.tableSpacing')} name="tableSpacing">
                     <Radio.Group
                         value={commonSetting.tableSpacing}
                         options={[
-                            { value: 'small', label: '小' },
-                            { value: 'large', label: '大' },
+                            { value: 'small', label: t('setting.small') },
+                            { value: 'large', label: t('setting.large') },
                         ]}
                     />
                 </Form.Item>
-                <Form.Item label="字体大小" name="fontSize">
+                <Form.Item label={t('setting.fontSize')} name="fontSize">
                     <Radio.Group
                         value={commonSetting.fontSize}
                         options={[
-                            { value: 'small', label: '小' },
-                            { value: 'medium', label: '中' },
-                            { value: 'large', label: '大' },
+                            { value: 'small', label: t('setting.small') },
+                            { value: 'medium', label: t('setting.medium') },
+                            { value: 'large', label: t('setting.large') },
                         ]}
                     />
                 </Form.Item>
-                <Form.Item label="语言" name="lang">
+                <Form.Item label={t('setting.lang')} name="lang">
                     <Select
                         value={lang}
-                        options={[
-                            { value: 'zh', label: '中文' },
-                            { value: 'en', label: 'English' }
-                        ]}
+                        options={supportedLangs.map((l) => ({
+                            value: l,
+                            label: l === 'zh' ? '中文' : 'English',
+                        }))}
                         style={{ width: 200 }}
                     />
                 </Form.Item>
-                <Form.Item label="时区" name="timeZone">
+                <Form.Item label={t('setting.timeZone')} name="timeZone">
                     <Select
                         value={timeZone}
                         options={TIMEZONE_OFFSETS.map((offset) => ({
@@ -130,18 +133,18 @@ const CommonSetting = () => {
     )
 }
 
-const SETTING_ITEMS: TabsProps['items'] = [
-    {
-        label: '通用',
-        key: TAB_KEY_COMMON,
-        children: <CommonSetting />
-    }
-]
-
-
 function SettingModal(_: object, ref: Ref<SettingModalRef>) {
+    const { t } = useTranslation()
     const [open, setOpen] = useState(false)
     const [activeKey, setActiveKey] = useState<SettingTabKey>(TAB_KEY_COMMON)
+
+    const settingItems = useMemo((): TabsProps['items'] => [
+        {
+            label: t('setting.common'),
+            key: TAB_KEY_COMMON,
+            children: <CommonSetting />
+        }
+    ], [t])
 
     useImperativeHandle(ref, () => ({
         open: () => setOpen(true),
@@ -159,17 +162,17 @@ function SettingModal(_: object, ref: Ref<SettingModalRef>) {
         <Modal
          open={open}
          onCancel={() => setOpen(false)}
-         title="设置"
+         title={t('setting.title')}
          width={600}
          footer={[
-            <Button key="save" type="primary" onClick={handleSave}>保存</Button>
+            <Button key="save" type="primary" onClick={handleSave}>{t('common.save')}</Button>
          ]}
         >
             <Tabs
               tabPosition="left"
               activeKey={activeKey}
               onChange={(key) => key && setActiveKey(key as SettingTabKey)}
-              items={SETTING_ITEMS}
+              items={settingItems}
             />
         </Modal>
     )

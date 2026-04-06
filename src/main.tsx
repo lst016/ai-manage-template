@@ -40,7 +40,9 @@ if (import.meta.env.PROD) {
           return
         }
         if (v !== initialVersion) {
-          if(window.confirm('检测到版本更新，请刷新页面')) {
+          // Note: message is hardcoded here because i18n.init runs after this IIFE
+          // and i18next may not be ready. This is acceptable for a rare event.
+          if (window.confirm('检测到版本更新，请刷新页面')) {
             window.location.reload()
           }
         }

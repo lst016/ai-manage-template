@@ -9,7 +9,18 @@ export default {
     edit: '编辑',
     delete: '删除',
     save: '保存',
-    back: '返回'
+    back: '返回',
+    loading: '加载中...',
+    success: '操作成功',
+    error: '操作失败',
+    noData: '暂无数据',
+    exportSuccess: '导出成功，共 {{num}} 条数据',
+    noDataToExport: '没有数据可导出',
+    selected: '已选择 {{count}} 项',
+    cancelSelect: '取消选择',
+    exportExcel: '导出 Excel',
+    infinity: '无穷大',
+    negativeInfinity: '负无穷大',
   },
   menu: {
     dashboard: '首页',
@@ -18,6 +29,22 @@ export default {
   },
   layout: {
     title: 'Manage'
+  },
+  tabs: {
+    closeOthers: '关闭其他',
+    closeRight: '关闭右侧',
+    closeAll: '关闭所有',
+  },
+  setting: {
+    title: '设置',
+    common: '通用',
+    tableSpacing: '表格间距',
+    fontSize: '字体大小',
+    lang: '语言',
+    timeZone: '时区',
+    small: '小',
+    medium: '中',
+    large: '大',
   },
   table: {
     selectItems: '已选 {{num}} 条',
@@ -34,6 +61,29 @@ export default {
     reset: '重置',
     expand: '展开',
     collapse: '收起'
+  },
+  crudTable: {
+    exportSuccess: '导出成功，共 {{count}} 条数据',
+    noDataToExport: '没有数据可导出',
+    noData: '暂无数据',
+    selected: '已选择 {{count}} 项',
+    cancelSelect: '取消选择',
+    exportExcel: '导出 Excel',
+    enableFilter: '启用列筛选',
+    enableSelect: '启用行选择',
+    enableExport: '启用导出',
+    batchActions: '批量操作',
+    clearSelection: '清空选择',
+    filterPlaceholder: '搜索',
+    confirm: '确定',
+    reset: '重置',
+    operation: '操作',
+    add: '新增',
+  },
+  message: {
+    versionUpdate: '检测到版本更新，请刷新页面',
+    refreshPage: '刷新页面',
+    requestFailed: '请求失败',
   },
   versionCompare: {
     versionInfo: '版本信息',
