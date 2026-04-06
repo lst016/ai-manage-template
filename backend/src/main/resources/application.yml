@@ -14,6 +14,17 @@ spring:
       maximum-pool-size: 10
       minimum-idle: 5
 
+  # Redis 配置
+  redis:
+    host: ${SPRING_REDIS_HOST:localhost}
+    port: ${SPRING_REDIS_PORT:6379}
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+
 # AI 配置
 ai:
   api:
@@ -30,18 +41,6 @@ management:
   endpoint:
     health:
       show-details: always
-
-# Redis 配置
-spring:
-  redis:
-    host: ${SPRING_REDIS_HOST:localhost}
-    port: ${SPRING_REDIS_PORT:6379}
-    timeout: 5000ms
-    lettuce:
-      pool:
-        max-active: 8
-        max-idle: 8
-        min-idle: 0
 
 logging:
   level:
