@@ -8,6 +8,10 @@ import DataSourcePage from '../pages/config/DataSourcePage'
 import RelationConfigPage from '../pages/config/RelationConfigPage'
 import PluginManagement from '../pages/config/PluginManagement'
 import TemplateMarket from '../pages/config/TemplateMarket'
+import JobManagement from '../pages/ops/JobManagement'
+import ExportManagement from '../pages/ops/ExportManagement'
+import NotificationCenter from '../pages/ops/NotificationCenter'
+import HealthDashboard from '../pages/ops/HealthDashboard'
 
 // 路由配置
 const routes = [
@@ -55,6 +59,27 @@ const routes = [
   {
     path: '/config/template',
     component: TemplateMarket,
+    layout: AppLayout
+  },
+  // 运维中心路由
+  {
+    path: '/ops/job',
+    component: JobManagement,
+    layout: AppLayout
+  },
+  {
+    path: '/ops/export',
+    component: ExportManagement,
+    layout: AppLayout
+  },
+  {
+    path: '/ops/notification',
+    component: NotificationCenter,
+    layout: AppLayout
+  },
+  {
+    path: '/ops/health',
+    component: HealthDashboard,
     layout: AppLayout
   }
 ]

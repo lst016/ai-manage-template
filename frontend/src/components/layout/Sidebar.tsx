@@ -10,7 +10,12 @@ import {
   LinkOutlined,
   FileTextOutlined,
   AppstoreAddOutlined,
-  ShopOutlined
+  ShopOutlined,
+  ToolOutlined,
+  BellOutlined,
+  HealthOutlined,
+  ExportOutlined,
+  ScheduleOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -55,6 +60,33 @@ const menuItems = [
         key: '/config/template',
         icon: <ShopOutlined />,
         label: '模板市场'
+      }
+    ]
+  },
+  {
+    key: 'ops',
+    icon: <ToolOutlined />,
+    label: '运维中心',
+    children: [
+      {
+        key: '/ops/health',
+        icon: <HealthOutlined />,
+        label: '系统健康'
+      },
+      {
+        key: '/ops/job',
+        icon: <ScheduleOutlined />,
+        label: '定时任务'
+      },
+      {
+        key: '/ops/export',
+        icon: <ExportOutlined />,
+        label: '导出任务'
+      },
+      {
+        key: '/ops/notification',
+        icon: <BellOutlined />,
+        label: '通知中心'
       }
     ]
   }
