@@ -1,8 +1,8 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V9.0 ✅ 完成 (2026-04-06 19:50)
-- **下个版本:** V10.0 🚧 待规划
+- **当前版本:** V10.0 ✅ 完成 (2026-04-06 21:00)
+- **下个版本:** V11.0 🚧 待规划
 - **上次执行:** 2026-04-06 10:24 (cron)
 - **本次执行:** 2026-04-06 19:50 (cron) - V9.0 全部完成
 - **检查结果:** V8.0 ✅ / V9.0 ✅ 无未提交变更
@@ -10,7 +10,7 @@
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 🚧
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 🚧
 ```
 
 ## 🚀 服务状态
@@ -312,3 +312,34 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 |--------|------|------|
 | cd41444 | feat(V9.0): 批量操作前端 - BatchToolbar/AdvancedFilterBuilder | 2026-04-06 19:50 |
 | 8cd5e39 | feat(V9.0): 批量操作后端 - 批量删除/更新/PDF导出/字段校验 | 2026-04-06 19:50 |
+
+---
+
+## ✅ V10.0 部署优化 (2026-04-06 21:00)
+
+### 功能范围
+- Redis 缓存层
+- 性能监控 Dashboard
+- 配置热重载
+- Actuator 监控端点
+
+### 已完成: 后端 (4个文件)
+- [x] RedisConfig.java - Redis 配置
+- [x] CacheService.java - 缓存服务
+- [x] SystemController.java - 系统信息接口
+- [x] sql/v10.0-deployment-optimization.sql
+
+### 已完成: 前端 (4个文件)
+- [x] api/system.ts - 系统 API
+- [x] hooks/useConfigReload.ts - 热重载 Hook
+- [x] components/common/ConfigReloadButton.tsx - 热重载按钮
+- [x] pages/ops/PerformanceDashboard.tsx - 性能监控面板
+
+### 新增依赖
+- spring-boot-starter-data-redis
+- spring-boot-starter-actuator
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| 13b6a86 | feat(V10.0): 部署优化 - Redis缓存/性能监控/热重载 | 2026-04-06 21:00 |
