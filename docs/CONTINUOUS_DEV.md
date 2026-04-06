@@ -1,19 +1,15 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V12.0 ✅
-- **下个版本:** V13.0 🚧 开发中
-- **上次执行:** 2026-04-07 05:38 (cron) - V12.0 验收完成 + V1.1 确认完成 + V13.0 启动
-- **本次执行:** 2026-04-07 05:39 (cron)
-- **代码扫描:** 6 个后端 TODO（均为 RBAC 权限实现增强点）
-- **检查结果:** V12.0 ✅ 服务正常（前后端API验证通过）
-- **代码扫描:** 12 个 TODO（均为后续增强点，非阻塞）
-- **检查结果:** V11.0 ✅ 无未提交变更
-- **代码扫描:** 12 个 TODO（均为后续增强点，非阻塞）
+- **当前版本:** V13.0 ✅
+- **下个版本:** V14.0 🚧 规划中
+- **上次执行:** 2026-04-07 06:48 (cron) - V13.0 后端实现完成 + API 验收通过
+- **代码扫描:** PermissionService 无 TODO ✅
+- **检查结果:** V13.0 后端实现完成，PermissionService 全方法真实 DB 查询
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 🚧
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 🚧
 ```
 
 ## 🚀 服务状态
@@ -452,6 +448,63 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | 5419644 | feat(V12.0): 权限管理页面 - 菜单树+角色权限分配 | 2026-04-07 |
 | 18dfd56 | fix: application.yml duplicate spring key | 2026-04-07 |
 
+---
+
+## ✅ V13.0 RBAC 权限执行器 (2026-04-07 06:51)
+
+### 功能范围
+- PermissionService 真实 DB 查询实现（无 TODO）
+- 数据范围权限过滤（SELF/DEPT/DEPT_AND_CHILD/ALL）
+- 字段级脱敏（手机号/邮箱/身份证等）
+- 审计日志详情 API
+- PermissionInterceptor 权限拦截器
+- CurrentUser ThreadLocal 上下文
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | PermissionService 真实实现 | ✅ 完成 |
+| Phase 2 | 数据范围权限过滤 | ✅ 完成 |
+| Phase 3 | 字段级脱敏 + 审计日志详情 | ✅ 完成 |
+| Phase 4 | 验收测试 | ✅ 完成 |
+
+### 已完成: 后端 (9个新文件)
+- [x] `PermissionController.java` - 权限检查/字段权限/数据范围/当前用户 API
+- [x] `PermissionService.java` - 真实 DB 查询，无 TODO
+- [x] `DataMaskingService.java` - 敏感字段脱敏服务
+- [x] `CurrentUser.java` - ThreadLocal 当前用户上下文
+- [x] `DataScopeEnum.java` - 数据范围枚举
+- [x] `PermissionInterceptor.java` - 权限拦截器
+- [x] `RequiresPermission.java` - 权限注解
+- [x] `SysUser.java` - 用户实体
+- [x] `SysUserRepository.java` - 用户 Repository
+
+### 已修改
+- [x] `DynamicTableService.java` - 集成数据范围过滤 + 字段脱敏
+- [x] `AuditLogController.java` - 添加详情 GET API
+- [x] `AuditLogService.java` - 支持详情查询
+- [x] `WebMvcConfig.java` - 注册权限拦截器
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 权限检查 | GET /api/permission/check/{tableName} | ✅ {"permission":"ADMIN"} |
+| 字段权限 | GET /api/permission/fields/{tableName} | ✅ {"tablePermission":"ADMIN"} |
+| 数据范围 | GET /api/permission/dataScope | ✅ "ALL" |
+| 当前用户 | GET /api/permission/current | ✅ {userId:0} |
+| 审计详情 | GET /api/audit/log/1 | ✅ 返回完整记录 |
+| 健康检查 | GET /api/health | ✅ UP |
+| 租户列表 | GET /api/tenant/list | ✅ [] |
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅ (无错误)
+- [x] 前端 `pnpm run build` ✅ (12.91s)
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| 5ae02a2 | feat(V13.0): RBAC权限执行器 - PermissionService实现/数据范围过滤/字段脱敏/审计详情 | 2026-04-07 |
+
 ### 待处理
-- [ ] V13.0 规划与开发
+- [ ] V14.0 规划与开发
 - [ ] 租户/角色/权限页面的国际化翻译
