@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V6.0 ✅ 完成 (2026-04-06 08:15)
+- **当前版本:** V7.0 ✅ 完成 (2026-04-06 09:24)
 - **下个版本:** 待规划
-- **上次执行:** 2026-04-05 21:54 (cron)
-- **本次执行:** 2026-04-06 08:05 (cron)
-- **检查结果:** V6.0 ✅ 全部完成 (23 files, 1464+ lines)
+- **上次执行:** 2026-04-06 08:05 (cron)
+- **本次执行:** 2026-04-06 09:20 (cron)
+- **检查结果:** V7.0 ✅ 全部完成 (后端7文件 + 前端8文件)
 - **代码扫描:** 发现 12 个 TODO（均为后续增强点，非阻塞）
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 🚧
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 🚧
 ```
 
 ## 🚀 服务状态
@@ -21,6 +21,52 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3
 | 后端 | 8081 | ✅ Running |
 | 前端 | 5173 | ✅ Running |
 | AI API | 5337 | ✅ Running (New-API) |
+
+## 🚀 V7.0 数据图表 + Open API (2026-04-06)
+
+### 功能范围
+- ECharts 图表模块（柱状/折线/饼图/漏斗）
+- Open API 开放接口（外部系统 API 调用）
+- API Key 认证 + 请求频率限制
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | 后端 Open API | ✅ 完成 |
+| Phase 2 | 前端图表组件 | ✅ 完成 |
+| Phase 3 | 前后端集成 | ✅ 完成 |
+
+### 已完成: 后端 (7个文件)
+- [x] entity/ApiKey.java - API Key实体
+- [x] repository/ApiKeyRepository.java
+- [x] service/OpenApiService.java - 认证+限流+CRUD
+- [x] controller/OpenApiController.java - REST API
+- [x] controller/RequestContext.java - Header工具
+- [x] sql/v7.0-open-api.sql
+
+### 已完成: 前端 (8个文件)
+- [x] api/openApi.ts - API接口定义
+- [x] pages/aiDynamic/components/charts/BarChart.tsx - 柱状图
+- [x] pages/aiDynamic/components/charts/LineChart.tsx - 折线图
+- [x] pages/aiDynamic/components/charts/PieChart.tsx - 饼图
+- [x] pages/aiDynamic/components/charts/FunnelChart.tsx - 漏斗图
+- [x] pages/aiDynamic/components/ChartPanel.tsx - 图表面板容器
+- [x] pages/aiDynamic/DynamicTablePage.tsx - 动态表格页面
+- [x] pages/system/OpenApiPage.tsx - API Key管理页面
+
+### 后端 API (V7.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 分页查询 | GET | /api/open/{tableName} | Open API |
+| 单条查询 | GET | /api/open/{tableName}/{id} | Open API |
+| 创建 | POST | /api/open/{tableName} | Open API |
+| 更新 | PUT | /api/open/{tableName}/{id} | Open API |
+| 删除 | DELETE | /api/open/{tableName}/{id} | Open API |
+
+### 测试数据
+- Key: `test_key_001` / Secret: `test_secret_001`
+
+---
 
 ## ✅ V6.0 运维中心 (2026-04-06 08:15)
 
@@ -149,11 +195,10 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3
 
 | Commit | 描述 | 时间 |
 |--------|------|------|
+| b7d0a42 | feat(V7.0): 前端图表组件 + Open API管理页面 | 2026-04-06 09:24 |
+| 8175c53 | feat(V7.0): Open API 后端 - API Key认证+限流+CRUD | 2026-04-06 09:20 |
 | 2e7fd8e | feat(V6.0): 运维中心 - 定时任务/通知/导出/健康检查 | 2026-04-06 08:15 |
-| f4518c4 | docs: 更新 V5.0 完成状态 | 2026-04-06 |
-| c2c859a | feat(V5.0): 插件市场 + 页面模板中心后端API | 2026-04-05 20:28 |
-| ea2efcf | docs: V4.0 完成标记 + 验证结果更新 | 2026-04-05 |
-| 88e9167 | refactor(V4.0): rename listAuditLog -> auditLog | 2026-04-05 |
+| eb50b8c | docs: V6.0 完成标记 | 2026-04-06 |
 
 ## 🔴 待修复问题
 
