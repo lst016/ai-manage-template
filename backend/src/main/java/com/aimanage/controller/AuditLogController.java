@@ -41,8 +41,11 @@ public class AuditLogController {
     
     @GetMapping("/log/{id}")
     public Result<SysAuditLog> get(@PathVariable Long id) {
-        // TODO: 实现详情查询
-        return Result.error("Not implemented");
+        SysAuditLog log = auditLogService.getById(id);
+        if (log == null) {
+            return Result.error("记录不存在");
+        }
+        return Result.success(log);
     }
     
     @GetMapping("/stats")

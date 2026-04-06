@@ -91,4 +91,11 @@ public class AuditLogService {
     }
     
     public record AuditTypeStat(String operationType, long count) {}
+
+    /**
+     * 根据ID获取审计日志详情
+     */
+    public SysAuditLog getById(Long id) {
+        return auditLogRepository.findById(id).orElse(null);
+    }
 }

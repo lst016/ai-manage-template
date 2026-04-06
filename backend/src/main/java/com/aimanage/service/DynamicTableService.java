@@ -6,6 +6,8 @@ import com.aimanage.dto.TableConfigDTO;
 import com.aimanage.dto.DynamicQueryRequest;
 import com.aimanage.dto.DynamicQueryResponse;
 import com.aimanage.dto.ForeignKeyInfoDTO;
+import com.aimanage.security.CurrentUser;
+import com.aimanage.security.DataScopeEnum;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -17,11 +19,13 @@ public class DynamicTableService {
 
     private final JdbcTemplate jdbcTemplate;
     private final PermissionService permissionService;
+    private final DataMaskingService maskingService;
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DynamicTableService.class);
 
-    public DynamicTableService(JdbcTemplate jdbcTemplate, PermissionService permissionService) {
+    public DynamicTableService(JdbcTemplate jdbcTemplate, PermissionService permissionService, DataMaskingService maskingService) {
         this.jdbcTemplate = jdbcTemplate;
         this.permissionService = permissionService;
+        this.maskingService = maskingService;
     }
 
     /**
@@ -97,8 +101,11 @@ public class DynamicTableService {
      * 动态查询数据
      */
     public DynamicQueryResponse queryData(DynamicQueryRequest request) {
-        // TODO: 从 SecurityContext 或请求头获取实际用户ID
-        Long userId = 1L; // 临时使用默认用户
+        // 从 CurrentUser 获取用户ID
+        Long userId = CurrentUser.getUserId();
+        if (userId == null) {
+            userId = 0L; // 系统用户
+        }
 
         // 检查表权限
         if (!permissionService.hasTablePermission(request.getTableName(), userId, "read")) {
@@ -117,47 +124,94 @@ public class DynamicTableService {
         StringBuilder countSql = new StringBuilder("SELECT COUNT(*) FROM ").append(tableName);
         StringBuilder sql = new StringBuilder("SELECT * FROM ").append(tableName);
         List<Object> params = new ArrayList<>();
-        
-        // WHERE 条件
+
+        // 收集所有 WHERE 条件片段
+        List<String> whereClauses = new ArrayList<>();
+
+        // 数据范围过滤
+        DataScopeEnum dataScope = permissionService.getUserDataScope(userId);
+        if (dataScope == DataScopeEnum.SELF) {
+            // 仅本人数据
+            if (hasColumn(tableName, "user_id")) {
+                whereClauses.add("user_id = ?");
+                params.add(userId);
+            } else if (hasColumn(tableName, "create_by")) {
+                whereClauses.add("create_by = ?");
+                params.add(userId);
+            }
+        } else if (dataScope == DataScopeEnum.DEPT) {
+            // 本部门数据
+            Long deptId = CurrentUser.getDeptId();
+            if (deptId != null && hasColumn(tableName, "dept_id")) {
+                whereClauses.add("dept_id = ?");
+                params.add(deptId);
+            }
+        } else if (dataScope == DataScopeEnum.DEPT_AND_CHILD) {
+            // 本部门及子部门数据
+            List<Long> deptIds = permissionService.getUserDeptAndChildIds(userId);
+            if (!deptIds.isEmpty() && hasColumn(tableName, "dept_id")) {
+                StringBuilder deptIn = new StringBuilder("dept_id IN (");
+                for (int i = 0; i < deptIds.size(); i++) {
+                    deptIn.append("?");
+                    if (i < deptIds.size() - 1) deptIn.append(",");
+                    params.add(deptIds.get(i));
+                }
+                deptIn.append(")");
+                whereClauses.add(deptIn.toString());
+            }
+        }
+        // ALL 范围不添加限制
+
+        // 用户自定义查询条件
         if (conditions != null && !conditions.isEmpty()) {
-            StringBuilder where = new StringBuilder(" WHERE ");
-            for (int i = 0; i < conditions.size(); i++) {
-                DynamicQueryRequest.SearchCondition cond = conditions.get(i);
-                if (i > 0) where.append(" AND ");
-                
-                switch (cond.getOperator()) {
+            for (DynamicQueryRequest.SearchCondition cond : conditions) {
+                String field = cond.getField();
+                String operator = cond.getOperator();
+                Object value = cond.getValue();
+
+                String clause;
+                switch (operator) {
                     case "like":
-                        where.append(cond.getField()).append(" LIKE ?");
-                        params.add("%" + cond.getValue() + "%");
+                        clause = field + " LIKE ?";
+                        params.add("%" + value + "%");
                         break;
                     case "eq":
                     case "=":
-                        where.append(cond.getField()).append(" = ?");
-                        params.add(cond.getValue());
+                        clause = field + " = ?";
+                        params.add(value);
                         break;
                     case "gt":
-                        where.append(cond.getField()).append(" > ?");
-                        params.add(cond.getValue());
+                        clause = field + " > ?";
+                        params.add(value);
                         break;
                     case "lt":
-                        where.append(cond.getField()).append(" < ?");
-                        params.add(cond.getValue());
+                        clause = field + " < ?";
+                        params.add(value);
                         break;
                     case "between":
-                        if (cond.getValue() instanceof List) {
-                            List<?> range = (List<?>) cond.getValue();
-                            where.append(cond.getField()).append(" BETWEEN ? AND ?");
+                        if (value instanceof List) {
+                            List<?> range = (List<?>) value;
+                            clause = field + " BETWEEN ? AND ?";
                             params.add(range.get(0));
                             params.add(range.get(1));
+                        } else {
+                            clause = field + " = ?";
+                            params.add(value);
                         }
                         break;
                     default:
-                        where.append(cond.getField()).append(" = ?");
-                        params.add(cond.getValue());
+                        clause = field + " = ?";
+                        params.add(value);
                 }
+                whereClauses.add(clause);
             }
-            sql.insert(sql.indexOf("*") + 1, where.toString().replace(" WHERE ", ""));
-            countSql.append(where);
+        }
+
+        // 构建最终 WHERE 子句
+        if (!whereClauses.isEmpty()) {
+            String whereStr = " WHERE " + String.join(" AND ", whereClauses);
+            sql.append(whereStr);
+            countSql.append(whereStr);
         }
         
         // ORDER BY
@@ -178,17 +232,66 @@ public class DynamicTableService {
         log.info("Count SQL: {} params: {}", countSql, params);
         
         // 执行计数查询
-        int total = jdbcTemplate.queryForObject(countSql.toString(), params.toArray(), Integer.class);
-        
+        Object[] paramsArray = params.toArray();
+        int total = jdbcTemplate.queryForObject(countSql.toString(), paramsArray, Integer.class);
+
         // 执行数据查询
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql.toString(), params.toArray());
-        
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql.toString(), paramsArray);
+
+        // 对敏感字段进行脱敏
+        if (userId != null && userId > 0) {
+            rows = maskSensitiveFields(tableName, userId, rows);
+        }
+
         DynamicQueryResponse response = new DynamicQueryResponse();
         response.setData(rows);
         response.setTotal(total);
         response.setSuccess(true);
-        
+
         return response;
+    }
+
+    /**
+     * 检查表是否存在指定列
+     */
+    private boolean hasColumn(String tableName, String columnName) {
+        try {
+            String sql = "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?";
+            Integer count = jdbcTemplate.queryForObject(sql, Integer.class, tableName, columnName);
+            return count != null && count > 0;
+        } catch (Exception e) {
+            log.warn("检查列存在性失败: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 对敏感字段进行脱敏
+     */
+    private List<Map<String, Object>> maskSensitiveFields(String tableName, Long userId, List<Map<String, Object>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return rows;
+        }
+
+        // 获取表的所有列
+        Map<String, Object> firstRow = rows.get(0);
+        Set<String> columns = firstRow.keySet();
+
+        for (String column : columns) {
+            // 如果用户对这个字段没有编辑权限，进行脱敏
+            if (maskingService.isSensitiveField(column)) {
+                boolean shouldMask = permissionService.shouldMaskField(tableName, column, userId);
+                if (shouldMask) {
+                    for (Map<String, Object> row : rows) {
+                        Object value = row.get(column);
+                        if (value != null) {
+                            row.put(column, maskingService.maskField(tableName, column, value));
+                        }
+                    }
+                }
+            }
+        }
+        return rows;
     }
 
     /**
