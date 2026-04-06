@@ -1,5 +1,11 @@
 import axios from 'axios'
 
+export interface Result<T = any> {
+  code: number;
+  data: T;
+  message?: string;
+}
+
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || 'http://localhost:8081',
   timeout: 30000,

@@ -13,6 +13,8 @@ import ExportManagement from '../pages/ops/ExportManagement'
 import NotificationCenter from '../pages/ops/NotificationCenter'
 import HealthDashboard from '../pages/ops/HealthDashboard'
 import PerformanceDashboard from '../pages/ops/PerformanceDashboard'
+import TenantPage from '../pages/system/tenant'
+import RolePage from '../pages/system/role'
 
 // 路由配置
 const routes = [
@@ -86,6 +88,17 @@ const routes = [
   {
     path: '/ops/performance',
     component: PerformanceDashboard,
+    layout: AppLayout
+  },
+  // 系统管理路由
+  {
+    path: '/system/tenant',
+    component: TenantPage,
+    layout: AppLayout
+  },
+  {
+    path: '/system/role',
+    component: RolePage,
     layout: AppLayout
   }
 ]

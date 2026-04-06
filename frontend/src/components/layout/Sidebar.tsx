@@ -15,7 +15,9 @@ import {
   BellOutlined,
   HealthOutlined,
   ExportOutlined,
-  ScheduleOutlined
+  ScheduleOutlined,
+  TeamOutlined,
+  SafetyOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -87,6 +89,23 @@ const menuItems = [
         key: '/ops/notification',
         icon: <BellOutlined />,
         label: '通知中心'
+      }
+    ]
+  },
+  {
+    key: 'system',
+    icon: <SettingOutlined />,
+    label: '系统管理',
+    children: [
+      {
+        key: '/system/tenant',
+        icon: <TeamOutlined />,
+        label: '租户管理'
+      },
+      {
+        key: '/system/role',
+        icon: <SafetyOutlined />,
+        label: '角色管理'
       }
     ]
   }
