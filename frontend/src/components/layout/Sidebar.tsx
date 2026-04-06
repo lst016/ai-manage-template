@@ -17,7 +17,8 @@ import {
   ExportOutlined,
   ScheduleOutlined,
   TeamOutlined,
-  SafetyOutlined
+  SafetyOutlined,
+  LockOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -106,6 +107,11 @@ const menuItems = [
         key: '/system/role',
         icon: <SafetyOutlined />,
         label: '角色管理'
+      },
+      {
+        key: '/system/permission',
+        icon: <LockOutlined />,
+        label: '权限管理'
       }
     ]
   }
