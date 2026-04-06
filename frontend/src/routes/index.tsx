@@ -12,6 +12,7 @@ import JobManagement from '../pages/ops/JobManagement'
 import ExportManagement from '../pages/ops/ExportManagement'
 import NotificationCenter from '../pages/ops/NotificationCenter'
 import HealthDashboard from '../pages/ops/HealthDashboard'
+import PerformanceDashboard from '../pages/ops/PerformanceDashboard'
 
 // 路由配置
 const routes = [
@@ -80,6 +81,11 @@ const routes = [
   {
     path: '/ops/health',
     component: HealthDashboard,
+    layout: AppLayout
+  },
+  {
+    path: '/ops/performance',
+    component: PerformanceDashboard,
     layout: AppLayout
   }
 ]
