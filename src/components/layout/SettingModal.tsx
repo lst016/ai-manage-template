@@ -8,6 +8,7 @@ import { useShallow } from 'zustand/shallow'
 import classNames from 'classnames'
 import styles from './SettingModal.module.scss'
 import { supportedLangs } from '@/i18n/langs'
+import { useTheme } from '@/hooks/useTheme'
 
 // --- 订阅中心（内联）：按 tab 注册/调用保存方法 ---
 // tab常量
@@ -62,6 +63,7 @@ const CommonSetting = () => {
             setCommonSetting: s.setCommonSetting,
         }))
     )
+    const { themeMode, setTheme } = useTheme()
 
     const [form] = Form.useForm()
     // 表单默认值
@@ -79,7 +81,12 @@ const CommonSetting = () => {
         })
         setLang(form.getFieldValue('lang'))
         setTimeZone(form.getFieldValue('timeZone'))
+        // 主题在 handleThemeChange 中已实时更新，这里不需要额外处理
     }, [form, setCommonSetting, setLang, setTimeZone])
+
+    const handleThemeChange = useCallback((val: 'light' | 'dark') => {
+        setTheme(val)
+    }, [setTheme])
 
     useEffect(() => {
         settingSaveCenter.register(TAB_KEY_COMMON, handleSave)
@@ -126,6 +133,16 @@ const CommonSetting = () => {
                             label: <TimezoneLabel offset={offset} />,
                         }))}
                         style={{ width: 200 }}
+                    />
+                </Form.Item>
+                <Form.Item label={t('setting.theme')} name="theme">
+                    <Radio.Group
+                        value={themeMode}
+                        onChange={(e) => handleThemeChange(e.target.value)}
+                        options={[
+                            { value: 'light', label: t('setting.light') },
+                            { value: 'dark', label: t('setting.dark') },
+                        ]}
                     />
                 </Form.Item>
             </Form>

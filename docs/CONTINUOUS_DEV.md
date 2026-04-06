@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V11.0 🚧 待规划
+- **当前版本:** V11.0 ✅ 完成
 - **下个版本:** V12.0 🚧 待规划
 - **上次执行:** 2026-04-06 21:00 (V10.0 完成)
-- **本次执行:** 2026-04-06 22:01 (cron) - V11.0 开始
+- **本次执行:** 2026-04-07 00:13 (subagent) - V11.0 完成
 - **检查结果:** V8.0 ✅ / V9.0 ✅ 无未提交变更
 - **代码扫描:** 12 个 TODO（均为后续增强点，非阻塞）
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 🚧 → V12.0 🚧
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 🚧
 ```
 
 ## 🚀 服务状态
@@ -343,3 +343,58 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Commit | 描述 | 时间 |
 |--------|------|------|
 | 13b6a86 | feat(V10.0): 部署优化 - Redis缓存/性能监控/热重载 | 2026-04-06 21:00 |
+
+## ✅ V11.0 国际化 + 主题切换 (2026-04-07 00:13)
+
+### 功能范围
+- i18next 多语言支持（中/英）
+- 亮色/深色主题切换
+- 前端构建优化（代码分割）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | i18n 基础设施 + 语言切换 | ✅ 完成 |
+| Phase 2 | 主题切换系统 | ✅ 完成 |
+| Phase 3 | 关键页面国际化 | ✅ 完成 |
+| Phase 4 | 构建优化 + 验收 | ✅ 完成 |
+
+### 已完成: Phase 1 - i18n 基础设施
+- [x] `src/i18n/index.ts` - i18next 初始化
+- [x] `src/i18n/langs.ts` - 语言配置
+- [x] `src/locales/zh.ts` - 中文语言包
+- [x] `src/locales/en.ts` - 英文语言包
+- [x] `src/components/common/LangSwitch.tsx` - 语言切换组件
+- [x] `src/App.tsx` - i18n Provider
+- [x] `src/main.tsx` - i18n 初始化导入
+
+### 已完成: Phase 2 - 主题切换系统
+- [x] `src/hooks/useTheme.ts` - 主题 Hook（算法切换 + localStorage 持久化）
+- [x] `src/components/common/ThemeSwitch.tsx` - 🌙/☀️ 切换按钮
+- [x] `src/main.tsx` - ConfigProvider theme prop
+- [x] `src/components/layout/SettingModal.tsx` - 添加主题设置选项
+- [x] `src/locales/zh.ts` - 添加 theme 命名空间 (light/dark)
+- [x] `src/locales/en.ts` - 添加 theme 命名空间 (light/dark)
+
+### 已完成: Phase 3 - 关键页面国际化
+- [x] `src/pages/aiDynamic/index.tsx` - 使用 `t('page.aiDynamic.xxx')` 替换硬编码文本
+- [x] `src/locales/zh.ts` - 添加 `page.aiDynamic` 命名空间
+- [x] `src/locales/en.ts` - 添加 `page.aiDynamic` 命名空间
+
+### 已完成: Phase 4 - 构建优化
+- [x] `vite.config.ts` - 添加 `manualChunks` 代码分割
+  - `vendor-react`: react + react-dom + react-router-dom
+  - `vendor-antd`: antd + @ant-design/icons + @ant-design/x + @ant-design/pro-components
+  - `vendor-echarts`: echarts + echarts-for-react + zrender
+  - `vendor-utils`: axios + dayjs + zustand + i18next + react-i18next
+
+### 验收结果
+- [x] 前端 `pnpm run build` 成功 ✅ (12.41s)
+- [x] TypeScript 编译无错误
+- [x] chunk 大小合理（vendor-antd ~1.3MB gzip 421KB）
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| 280ecc4 | feat(V11.0): i18n 基础设施 + 语言切换组件 | 2026-04-06 |
+| <new> | feat(V11.0): 主题切换系统 + 关键页面国际化 + 构建优化 | 2026-04-07 |

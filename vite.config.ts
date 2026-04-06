@@ -23,6 +23,18 @@ export default defineConfig(() => {
         }
       },
       host: true
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-antd': ['antd', '@ant-design/icons', '@ant-design/x', '@ant-design/pro-components'],
+            'vendor-echarts': ['echarts', 'echarts-for-react', 'zrender'],
+            'vendor-utils': ['axios', 'dayjs', 'zustand', 'i18next', 'react-i18next'],
+          }
+        }
+      }
     }
   }
 })

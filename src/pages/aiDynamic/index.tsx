@@ -7,6 +7,7 @@ import { useAiQueryStore } from '@/store/useAiQueryStore'
 import type { Form as FormTypes } from '@/types'
 import { definePageMeta } from '@/hooks'
 import { getTableConfig } from '@/api/aiChat'
+import { useTranslation } from 'react-i18next'
 
 // 定义页面元数据
 definePageMeta({
@@ -20,6 +21,7 @@ definePageMeta({
 })
 
 export default function AiDynamicTablePage() {
+  const { t } = useTranslation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { conditions: aiConditions, orders: aiOrders } = useAiQueryStore()
 
@@ -59,13 +61,13 @@ export default function AiDynamicTablePage() {
     <div style={{ padding: 0 }}>
       <CrudTable
         ref={tableRef}
-        title="AI动态表格"
+        title={t('page.aiDynamic.title')}
         requestPath="/dynamic/query"
         searchColumns={searchColumns}
         tableColumns={tableColumns}
         extraButtonColumns={[
           {
-            title: 'AI助手',
+            title: t('page.aiDynamic.aiAssistant'),
             attrs: { type: 'primary' as const, icon: <RobotOutlined /> },
             onClick: () => setDrawerOpen(true),
           },
@@ -88,7 +90,7 @@ export default function AiDynamicTablePage() {
 
       {/* AI 聊天抽屉 */}
       <Drawer
-        title="🤖 AI 智能查询"
+        title={t('page.aiDynamic.aiChatTitle')}
         placement="right"
         width={400}
         open={drawerOpen}

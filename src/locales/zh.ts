@@ -42,9 +42,12 @@ export default {
     fontSize: '字体大小',
     lang: '语言',
     timeZone: '时区',
+    theme: '主题',
     small: '小',
     medium: '中',
     large: '大',
+    light: '亮色',
+    dark: '深色',
   },
   table: {
     selectItems: '已选 {{num}} 条',
@@ -185,5 +188,12 @@ export default {
     numberRange: {
       startGreaterThanEnd: '起始值不能大于结束值',
     }
-  }
+  },
+  page: {
+    aiDynamic: {
+      title: 'AI动态表格',
+      aiAssistant: 'AI助手',
+      aiChatTitle: '🤖 AI 智能查询',
+    },
+  },
 }

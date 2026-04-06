@@ -42,9 +42,12 @@ export default {
     fontSize: 'Font size',
     lang: 'Language',
     timeZone: 'Time zone',
+    theme: 'Theme',
     small: 'Small',
     medium: 'Medium',
     large: 'Large',
+    light: 'Light',
+    dark: 'Dark',
   },
   table: {
     selectItems: '{{num}} selected',
@@ -185,5 +188,12 @@ export default {
     numberRange: {
       startGreaterThanEnd: 'Start value cannot be greater than end value',
     }
-  }
+  },
+  page: {
+    aiDynamic: {
+      title: 'AI Dynamic Table',
+      aiAssistant: 'AI Assistant',
+      aiChatTitle: '🤖 AI Smart Query',
+    },
+  },
 }

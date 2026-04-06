@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import App from './App'
 import './i18n'
 import './index.css'
+import { useTheme } from '@/hooks/useTheme'
 
 const antdLocales: Record<string, typeof zhCN> = {
   zh: zhCN,
@@ -58,8 +59,9 @@ if (import.meta.env.PROD) {
 
 function AppWithLocale() {
   const { i18n } = useTranslation()
+  const { antdTheme } = useTheme()
   return (
-    <ConfigProvider locale={antdLocales[i18n.language] ?? zhCN}>
+    <ConfigProvider locale={antdLocales[i18n.language] ?? zhCN} theme={antdTheme}>
       <App />
     </ConfigProvider>
   )
