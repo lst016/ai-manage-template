@@ -1,7 +1,16 @@
 .dynamic-table-page {
   padding: 0;
-  
+
   .chart-panel {
     margin-top: 16px;
+  }
+}
+
+// 移动端 AI 聊天抽屉
+@media (max-width: 767px) {
+  .ai-chat-drawer {
+    .ant-drawer-body {
+      padding: 0 !important;
+    }
   }
 }

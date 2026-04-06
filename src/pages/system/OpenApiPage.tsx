@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Table, Button, Space, Switch, Popconfirm, message, Modal, Input, Tooltip, Tag, Card } from 'antd'
+// TODO: V8.0 T3 X交互 - Ant Design X Toast/Slideover 在 antd@5.29.3 中不可用（antd>=5.22.0 但 Toast/Slideover 尚未内置）
+//      预计在 antd 5.30+ 会原生支持，届时替换 message → Toast.show(), Modal.confirm → Slideover
+//      2026-04-06: ConfirmSlideover 已实现，使用 antd Drawer 作为底层，接口兼容 Slideover
+import { Table, Button, Space, Switch, Popconfirm, message, Modal, Input, Tooltip, Tag, Card, Typography } from 'antd'
+import { ConfirmSlideover } from '@/components/common/ConfirmSlideover'
 import { PlusOutlined, DeleteOutlined, CopyOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { definePageMeta } from '@/hooks'
@@ -15,6 +19,7 @@ export default function OpenApiPage() {
   const [createName, setCreateName] = useState('')
   const [createLoading, setCreateLoading] = useState(false)
   const [revealedKeys, setRevealedKeys] = useState<Set<number>>(new Set())
+  const [keyCreatedInfo, setKeyCreatedInfo] = useState<{ apiKey: string; secret: string } | null>(null)
 
   // 加载 API Key 列表
   useEffect(() => {
@@ -49,21 +54,9 @@ export default function OpenApiPage() {
         const newKey = res as unknown as ApiKey & { secret: string }
         message.success('创建成功，请妥善保存 Key 和 Secret')
         // 显示创建的 Key 和 Secret
-        Modal.info({
-          title: 'API Key 创建成功',
-          content: (
-            <div>
-              <p style={{ marginBottom: 8 }}>
-                <strong>Key:</strong>
-                <Input.Copy value={newKey.apiKey || ''} size="small" style={{ marginTop: 4 }} />
-              </p>
-              <p style={{ marginBottom: 0 }}>
-                <strong>Secret:</strong>
-                <Input.Password value={(newKey as any).secret || ''} size="small" style={{ marginTop: 4 }} readonly />
-              </p>
-            </div>
-          ),
-          okText: '关闭',
+        setKeyCreatedInfo({
+          apiKey: newKey.apiKey || '',
+          secret: (newKey as any).secret || '',
         })
         setCreateModalOpen(false)
         setCreateName('')
@@ -245,6 +238,45 @@ export default function OpenApiPage() {
           </p>
         </div>
       </Modal>
+
+      {/* API Key 创建成功显示抽屉 */}
+      <ConfirmSlideover
+        title="API Key 创建成功"
+        open={!!keyCreatedInfo}
+        onOpenChange={(open) => !open && setKeyCreatedInfo(null)}
+        confirmText="关闭"
+        confirmLoading={false}
+        onConfirm={() => setKeyCreatedInfo(null)}
+        onCancel={() => setKeyCreatedInfo(null)}
+        footer={
+          <Button type="primary" block onClick={() => setKeyCreatedInfo(null)}>
+            关闭
+          </Button>
+        }
+      >
+        {keyCreatedInfo && (
+          <div>
+            <p style={{ marginBottom: 12 }}>
+              <strong>Key:</strong>
+            </p>
+            <Typography.Paragraph
+              copyable={{ text: keyCreatedInfo.apiKey }}
+              style={{ marginBottom: 16, fontFamily: 'monospace' }}
+            >
+              {keyCreatedInfo.apiKey}
+            </Typography.Paragraph>
+            <p style={{ marginBottom: 12 }}>
+              <strong>Secret:</strong>
+            </p>
+            <Input.Password
+              value={keyCreatedInfo.secret}
+              size="small"
+              readOnly
+              style={{ fontFamily: 'monospace' }}
+            />
+          </div>
+        )}
+      </ConfirmSlideover>
     </div>
   )
 }

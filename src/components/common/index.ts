@@ -7,6 +7,13 @@ export {
   type CompareModalRow,
   type KeyLabelMap,
 } from './compareModal'
+export {
+  ConfirmSlideover,
+  useConfirmSlideover,
+  type ConfirmSlideoverProps,
+  type ConfirmSlideoverState,
+  type ConfirmSlideoverActions,
+} from './ConfirmSlideover'
 export { default as CustomForm } from './form'
 export { default as FormDialog } from './formDialog'
 export { default as FormDialogButton } from './formDialogButton'

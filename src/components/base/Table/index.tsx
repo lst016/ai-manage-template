@@ -32,6 +32,7 @@ export interface BaseTableProps<T = object> {
   processSearchData?: (param: object) => object
   onBeforeSearch?: () => void
   onSelectedItemsChange?: (items: T[]) => void
+  onDataChange?: (data: T[]) => void
   initQuery?: boolean
 }
 
@@ -116,6 +117,7 @@ function BaseTable<T extends object = object>(props: BaseTableProps<T>) {
     processSearchData,
     onBeforeSearch,
     onSelectedItemsChange,
+    onDataChange,
     initQuery = true
   } = rest
 
@@ -154,6 +156,11 @@ function BaseTable<T extends object = object>(props: BaseTableProps<T>) {
   })
 
   const dataSource = paginatedData
+
+  // Notify parent when data changes (for mobile card view sync)
+  useEffect(() => {
+    onDataChange?.(dataSource)
+  }, [dataSource, onDataChange])
 
   const tableRowKey = useMemo(() => {
     if (rowKey) return rowKey as TableProps<T>['rowKey']

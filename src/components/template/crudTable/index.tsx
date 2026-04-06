@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect, useImperativeHandle, useMemo } from 'react'
 import { flushSync } from 'react-dom'
-import { CloseOutlined, DownloadOutlined, FilterOutlined } from '@ant-design/icons'
+import { CloseOutlined, DownloadOutlined, FilterOutlined, DownOutlined, UpOutlined } from '@ant-design/icons'
 import SearchForm from '@/components/common/searchForm'
 import type { SearchFormRef } from '@/components/common/searchForm'
 import ButtonLine from '@/components/common/buttonLine'
@@ -11,10 +11,11 @@ import type { TableProps } from 'antd'
 import type { Form as FormTypes } from '@/types'
 import { useElementSize } from '@/hooks/useElementSize'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useResponsive } from '@/hooks/useResponsive'
 import { DEFAULT_BUTTON_FACTORIES } from '@/utils/tableUtils'
 import type { ButtonColumnFactory, TableButtonContext } from '@/utils/tableUtils'
 import { useTableColumnStore } from '@/store/useTableColumnStore'
-import { Button, Space, Input, message } from 'antd'
+import { Button, Space, Input, message, Card, Pagination } from 'antd'
 import * as XLSX from 'xlsx'
 import './index.scss'
 
@@ -124,6 +125,25 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
   const searchOrder = visibility.searchOrder
   const { ref: wrapperRef, height: wrapperHeight } = useElementSize<HTMLDivElement>()
   const { ref: searchFormWrapRef, height: searchFormHeight } = useElementSize<HTMLDivElement>()
+  const { isMobile } = useResponsive()
+
+  // 移动端卡片视图状态
+  const [mobileData, setMobileData] = useState<T[]>([])
+  const [mobileExpandedId, setMobileExpandedId] = useState<string | null>(null)
+  const [mobilePagination, setMobilePagination] = useState({ current: 1, pageSize: 10, total: 0 })
+
+  // Handle BaseTable data changes for mobile card view (reactive sync via callback)
+  const handleBaseTableDataChange = useCallback((data: T[]) => {
+    if (isMobile) {
+      setMobileData(data)
+      const pagination = tableRef.current?.paginationData ?? { total: 0, pageSize: 10, current: 1 }
+      setMobilePagination({
+        current: pagination.current ?? pagination.currentPage ?? 1,
+        pageSize: pagination.pageSize,
+        total: pagination.total,
+      })
+    }
+  }, [isMobile])
 
   const computedHeight = Math.max(300, wrapperHeight - searchFormHeight - 30 - extraHeight)
   const injectValuesRef = useRef(injectValues)
@@ -464,6 +484,112 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
 
   const tableSelectable = selectable || enableSelect || (Array.isArray(buttonColumns) ? buttonColumns.some((b) => b.disabled != null && b.disabled !== false) : true)
 
+  // 获取行的唯一 key
+  const getRowKeyValue = useCallback((row: T, index: number): string => {
+    if (typeof rowKey === 'function') return rowKey(row)
+    if (typeof rowKey === 'string') return String((row as Record<string, unknown>)[rowKey] ?? index)
+    return String(index)
+  }, [rowKey])
+
+  // 获取单元格显示值
+  const getCellValue = (col: Table.Column<T>, record: T): string => {
+    const fieldKey = col.dataIndex ?? (col as any).field
+    const value = fieldKey ? (record as Record<string, unknown>)[fieldKey as string] : undefined
+    if (col.render) {
+      // 调用 render 函数获取显示值（不传 index 避免 TS 错误）
+      const rendered = col.render(value, record, 0)
+      if (typeof rendered === 'string') return rendered
+      if (typeof rendered === 'number') return String(rendered)
+      // ReactNode -> 取 textContent 近似
+      if (rendered && typeof rendered === 'object' && 'props' in (rendered as any)) {
+        return String((rendered as any).props?.children ?? value ?? '')
+      }
+      return String(value ?? '')
+    }
+    if (value == null) return ''
+    if (typeof value === 'object') return JSON.stringify(value)
+    return String(value)
+  }
+
+  // 移动端分页变化
+  const handleMobilePageChange = useCallback((page: number, pageSize: number) => {
+    setMobilePagination(prev => ({ ...prev, current: page, pageSize }))
+    // 触发 CrudTable 重新查询
+    searchFormRef.current?.formRef?.current?.updateFormValue({ page, pageSize })
+    tableRef.current?.search()
+  }, [])
+
+  // 移动端卡片列表视图
+  const MobileCardList = useMemo(() => {
+    if (!isMobile || mobileData.length === 0) return null
+
+    const primaryCols = columnsForTable.filter(col => !col.hide && col.visible !== false).slice(0, 3)
+    const expandedCols = columnsForTable.filter(col => !col.hide && col.visible !== false)
+
+    return (
+      <div className="mobile-card-list">
+        {mobileData.map((record, index) => {
+          const rowKey = getRowKeyValue(record, index)
+          const isExpanded = mobileExpandedId === rowKey
+          const colsToShow = isExpanded ? expandedCols : primaryCols
+          return (
+            <Card
+              key={rowKey}
+              size="small"
+              className={`mobile-card-item ${isExpanded ? 'mobile-card-expanded' : ''}`}
+              onClick={() => setMobileExpandedId(isExpanded ? null : rowKey)}
+              title={
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>
+                    {getCellValue(primaryCols[0] ?? {} as Table.Column<T>, record) || `#${index + 1}`}
+                  </span>
+                  {isExpanded ? <UpOutlined style={{ fontSize: 12 }} /> : <DownOutlined style={{ fontSize: 12 }} />}
+                </div>
+              }
+              style={{ marginBottom: 8, cursor: 'pointer' }}
+              styles={{ body: { padding: '8px 12px' } }}
+            >
+              {colsToShow.map((col, colIndex) => {
+                const isPrimary = colIndex === 0 && !isExpanded
+                return (
+                  <div
+                    key={(col.dataIndex as string) || colIndex}
+                    className={`mobile-card-field ${isPrimary ? 'mobile-card-field-primary' : ''}`}
+                    style={isPrimary ? {} : { opacity: 0.75 }}
+                  >
+                    {!isPrimary && (
+                      <span className="mobile-card-field-label">
+                        {typeof col.title === 'string' ? col.title : colIndex + 1}
+                      </span>
+                    )}
+                    <span className="mobile-card-field-value">
+                      {getCellValue(col, record) || <span style={{ color: '#ccc' }}>—</span>}
+                    </span>
+                  </div>
+                )
+              })}
+            </Card>
+          )
+        })}
+
+        {/* 移动端分页 */}
+        {mobilePagination.total > 0 && (
+          <div style={{ marginTop: 12, textAlign: 'center' }}>
+            <Pagination
+              size="small"
+              current={mobilePagination.current}
+              pageSize={mobilePagination.pageSize}
+              total={mobilePagination.total}
+              onChange={handleMobilePageChange}
+              showSizeChanger
+              showQuickJumper
+            />
+          </div>
+        )}
+      </div>
+    )
+  }, [isMobile, mobileData, mobileExpandedId, mobilePagination, columnsForTable, getRowKeyValue, handleMobilePageChange])
+
   return (
     <div ref={wrapperRef} className="crud-table-wrapper" style={{ height: '100%', minHeight: 400 }}>
       <div ref={searchFormWrapRef} className="search-form-container">
@@ -488,20 +614,24 @@ function CrudTable<T extends object = object>(props: CrudTableProps<T>) {
       </div>
       {typeof buttonColumns !== 'function' && Array.isArray(buttonColumns) && buttonColumns.length >= 6 && leftButtons}
       {Toolbar}
-      <BaseTable<T>
-        ref={tableRef}
-        attrs={tableAttrs as TableProps<T>}
-        columns={tableColumnsWithFilter}
-        searchForm={tableSearchForm}
-        height={computedHeight }
-        key={requestPath}
-        requestPath={requestPath}
-        rowKey={rowKey}
-        processSearchData={processSearchData}
-        selectable={tableSelectable}
-        onSelectedItemsChange={handleSelectionChange}
-        initQuery={initQuery}
-      />
+      {MobileCardList}
+      {!isMobile && (
+        <BaseTable<T>
+          ref={tableRef}
+          attrs={tableAttrs as TableProps<T>}
+          columns={tableColumnsWithFilter}
+          searchForm={tableSearchForm}
+          height={computedHeight}
+          key={requestPath}
+          requestPath={requestPath}
+          rowKey={rowKey}
+          processSearchData={processSearchData}
+          selectable={tableSelectable}
+          onSelectedItemsChange={handleSelectionChange}
+          onDataChange={handleBaseTableDataChange}
+          initQuery={initQuery}
+        />
+      )}
     </div>
   )
 }

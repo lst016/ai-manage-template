@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V7.0 ✅ 完成 (2026-04-06 09:24)
+- **当前版本:** V8.0 🚧 开发中 (2026-04-06 10:24)
 - **下个版本:** 待规划
-- **上次执行:** 2026-04-06 08:05 (cron)
-- **本次执行:** 2026-04-06 09:20 (cron)
-- **检查结果:** V7.0 ✅ 全部完成 (后端7文件 + 前端8文件)
+- **上次执行:** 2026-04-06 10:24 (cron)
+- **本次执行:** 2026-04-06 12:57 (cron) - V1.1 已完成，检查 V8.0 状态
+- **检查结果:** V8.0 已启动（3个子代理并行执行T1/T2/T3）
 - **代码扫描:** 发现 12 个 TODO（均为后续增强点，非阻塞）
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 🚧
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 🚧 (T1移动端 + T2 WebSocket + T3 AntDX)
 ```
 
 ## 🚀 服务状态
@@ -216,3 +216,46 @@ V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3
 - [x] 角色 API 正常 (GET /api/role/list ✅)
 - [x] 后端重启使用 JAR 方式 (非 mvnw)
 - [x] V6.0 后端编译通过 ✅
+
+## 🚀 V8.0 移动端 + WebSocket + AntDX (2026-04-06)
+
+### 功能范围
+- T1: 移动端适配（响应式布局、MobileSearchDrawer、卡片视图）
+- T2: WebSocket 实时协作（多端同步配置、在线用户头像）
+- T3: Ant Design X 交互升级（Toast/Slideover）
+
+### 子任务状态
+| 任务 | 状态 | 说明 |
+|------|------|------|
+| T1 移动端 | ✅ 完成 | 响应式 hook、MobileSearchDrawer、BaseTable 移动端隐藏 |
+| T2 WebSocket | ✅ 完成 | useCollaboration hook、CollabAvatars、ConfirmSlideover 组件 |
+| T3 AntDX | ❌ 阻塞 | Toast/Slideover 不存在于 antd@5.29.3/@ant-design/x@2.5.0 |
+
+### 已完成文件
+**后端:**
+- `backend/src/main/java/com/aimanage/config/WebSocketConfig.java`
+- `backend/src/main/java/com/aimanage/ws/CollaborationHandler.java`
+- `backend/pom.xml` (添加 websocket 依赖)
+
+**前端:**
+- `src/hooks/useCollaboration.ts` - WebSocket Hook
+- `src/hooks/useResponsive.ts` - 响应式判断 Hook
+- `src/components/template/xChat/CollabAvatars.tsx` - 在线用户头像
+- `src/components/common/ConfirmSlideover.tsx` - 确认滑出面板
+- `src/components/base/Table/index.tsx` - 添加 onDataChange
+- `src/components/template/crudTable/index.tsx` - 移动端数据同步修复
+- `src/pages/aiDynamic/DynamicTablePage.tsx` - 移动端适配
+
+### T3 阻塞问题
+```
+@ant-design/x v2.5.0 exports: Actions, Attachments, Bubble, CodeHighlighter, 
+Conversations, FileCard, Folder, Mermaid, notification, Prompts, Sender, 
+SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
+```
+- Toast 不存在于任何 @ant-design/x 版本
+- Slideover 不存在于任何 @ant-design/x 版本
+- 需要 antd v6 才能原生支持（项目当前 antd v5.29.3）
+
+### 待处理
+- [ ] T3 AntDX: 确认 Toast/Slideover 的正确迁移方案
+- [ ] 前端编译验证（后端 Maven 已通过）

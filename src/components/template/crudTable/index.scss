@@ -37,3 +37,90 @@
     }
   }
 }
+
+// ============ 移动端卡片列表样式 ============
+.mobile-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  max-height: calc(100vh - 280px);
+  padding-bottom: 8px;
+
+  .mobile-card-item {
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s ease;
+
+    &:active {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    &.mobile-card-expanded {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .mobile-card-field {
+      display: flex;
+      align-items: baseline;
+      padding: 3px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      gap: 6px;
+      word-break: break-all;
+
+      &.mobile-card-field-primary {
+        .mobile-card-field-value {
+          font-weight: 600;
+          color: #262626;
+        }
+      }
+    }
+
+    .mobile-card-field-label {
+      color: #8c8c8c;
+      font-size: 12px;
+      min-width: 70px;
+      flex-shrink: 0;
+    }
+
+    .mobile-card-field-value {
+      color: #595959;
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+// ============ 响应式媒体查询 ============
+@media (max-width: 767px) {
+  .dynamic-table-page {
+    padding: 0 !important;
+
+    .ai-chat-drawer {
+      .ant-drawer-body {
+        padding: 0;
+      }
+    }
+  }
+
+  .crud-table-wrapper {
+    .search-form-container {
+      .ant-collapse {
+        border: none;
+
+        .ant-collapse-item {
+          border: none;
+        }
+
+        .ant-collapse-header {
+          padding: 8px 0 !important;
+        }
+
+        .ant-collapse-content {
+          border: none;
+        }
+      }
+    }
+  }
+}
