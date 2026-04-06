@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Card, Button, Drawer, Tabs } from 'antd'
-import { RobotOutlined } from '@ant-design/icons'
+import { Card, Button, Drawer, Tabs, Space, Collapse } from 'antd'
+import { RobotOutlined, FilterOutlined } from '@ant-design/icons'
 import CrudTable from '@/components/template/crudTable'
 import { XChatPanel, StreamChatPanel } from '@/components/template/xChat'
+import BatchToolbar from '@/components/common/BatchToolbar'
+import AdvancedFilterBuilder from '@/components/common/AdvancedFilterBuilder'
 import { getTableConfig, queryData, type QueryRequest, type SearchCondition, type OrderCondition } from '@/api/aiChat'
 import type { TableColumn } from '@/types'
 import type { Form as FormTypes } from '@/types'
@@ -25,6 +27,9 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
     const [loading, setLoading] = useState(true)
     const [chatVisible, setChatVisible] = useState(false)
     const [chatTab, setChatTab] = useState<'basic' | 'stream'>('stream')
+    const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+    const [filterVisible, setFilterVisible] = useState(false)
+    const [advancedConditions, setAdvancedConditions] = useState<SearchCondition[]>([])
     const tableRef = useRef<any>(null)
 
     // 默认使用环境变量的 API key
@@ -65,6 +70,40 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
         }
         if (config.tableColumns) {
             setTableColumns(config.tableColumns)
+        }
+    }, [])
+
+    // 处理高级筛选应用
+    const handleAdvancedFilterApply = useCallback((filters: any[]) => {
+        const newConditions = filters.map(f => ({
+            field: f.field,
+            operator: f.operator,
+            value: f.value
+        }))
+        setAdvancedConditions(newConditions)
+        setConditions(newConditions)
+        
+        // 触发表格刷新
+        if (tableRef.current) {
+            tableRef.current.search()
+        }
+    }, [])
+
+    // 处理高级筛选重置
+    const handleAdvancedFilterReset = useCallback(() => {
+        setAdvancedConditions([])
+        setConditions([])
+        
+        // 触发表格刷新
+        if (tableRef.current) {
+            tableRef.current.search()
+        }
+    }, [])
+
+    // 处理刷新
+    const handleRefresh = useCallback(() => {
+        if (tableRef.current) {
+            tableRef.current.search()
         }
     }, [])
 
@@ -129,8 +168,46 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
                     requestPath={`/dynamic/query`}
                     initQuery={true}
                     processSearchData={buildQueryParams}
+                    enableBatchOperation={true}
+                    onSelectionChange={setSelectedRowKeys}
                 />
             </Card>
+
+            {/* 批量操作工具栏 - 当有选中记录时显示 */}
+            {selectedRowKeys.length > 0 && (
+                <Card size="small" style={{ marginTop: 16 }}>
+                    <BatchToolbar
+                        selectedRowKeys={selectedRowKeys}
+                        tableName={tableName}
+                        onRefresh={handleRefresh}
+                    />
+                </Card>
+            )}
+
+            {/* 高级筛选器 - 可折叠 */}
+            <Collapse 
+                ghost 
+                style={{ marginTop: 16 }}
+                items={[{
+                    key: 'advanced-filter',
+                    label: (
+                        <Space>
+                            <FilterOutlined />
+                            <span>高级筛选</span>
+                            {advancedConditions.length > 0 && (
+                                <span style={{ color: '#1890ff' }}>({advancedConditions.length} 个条件)</span>
+                            )}
+                        </Space>
+                    ),
+                    children: (
+                        <AdvancedFilterBuilder
+                            columns={tableColumns.map(c => ({ key: c.dataIndex, title: c.title, dataIndex: c.dataIndex }))}
+                            onApply={handleAdvancedFilterApply}
+                            onReset={handleAdvancedFilterReset}
+                        />
+                    )
+                }]}
+            />
 
             {/* AI 聊天抽屉 */}
             <Drawer

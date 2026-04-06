@@ -37,6 +37,8 @@ interface CrudTableProps {
   enableBatchOperation?: boolean
   /** 批量删除后的回调 */
   onBatchDelete?: (ids: number[]) => void
+  /** 行选择变化回调 */
+  onSelectionChange?: (keys: React.Key[]) => void
   /** 是否启用软删除 */
   enableSoftDelete?: boolean
   /** 软删除字段名 */
@@ -242,7 +244,10 @@ export default function CrudTable({
   // 行选择配置
   const rowSelection: TableRowSelection<DataItem> | undefined = enableBatchOperation ? {
     selectedRowKeys,
-    onChange: (keys) => setSelectedRowKeys(keys),
+    onChange: (keys) => {
+      setSelectedRowKeys(keys)
+      onSelectionChange?.(keys)
+    },
   } : undefined
 
   // 批量删除
