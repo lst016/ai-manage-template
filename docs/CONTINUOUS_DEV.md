@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V8.0 ✅ 完成 (T1+T2完成，T3阻塞需 antd v6) (2026-04-06 17:41)
-- **下个版本:** 待规划
+- **当前版本:** V9.0 ✅ 完成 (2026-04-06 19:50)
+- **下个版本:** V10.0 🚧 待规划
 - **上次执行:** 2026-04-06 10:24 (cron)
-- **本次执行:** 2026-04-06 18:43 (cron) - V1.1 已完成确认，V8.0 T3 阻塞于 antd v6
-- **检查结果:** V1.1 ✅ / V8.0 ✅ 无未提交变更
+- **本次执行:** 2026-04-06 19:50 (cron) - V9.0 全部完成
+- **检查结果:** V8.0 ✅ / V9.0 ✅ 无未提交变更
 - **代码扫描:** 12 个 TODO（均为后续增强点，非阻塞）
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ (T1移动端 + T2 WebSocket完成，T3阻塞需 antd v6)
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → M3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 🚧
 ```
 
 ## 🚀 服务状态
@@ -265,3 +265,50 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 - **当前版本**: `antd@5.29.3`
 - **影响**: T3 功能暂不可用，待 antd 升级后继续
 - **前端构建**: ✅ 已验证可正常构建（无 zrender 错误）
+
+---
+
+## ✅ V9.0 批量操作 + 高级筛选 (2026-04-06 19:50)
+
+### 功能范围
+- 批量操作工具栏（删除/编辑/导出）
+- 高级筛选构建器（可视化条件组合）
+- 后端批量操作 API
+- PDF 导出服务
+- 字段校验服务
+
+### 已完成: 后端 (9个文件)
+- [x] BatchOperationService.java - 批量删除/更新/历史
+- [x] BatchOperationController.java - REST API
+- [x] PdfExportService.java - OpenPDF PDF导出
+- [x] FieldValidationService.java - 字段校验
+- [x] SysBatchOperation.java - 批量操作实体
+- [x] SysValidationRule.java - 校验规则实体
+- [x] SysBatchOperationRepository.java
+- [x] SysValidationRuleRepository.java
+- [x] sql/v9.0-batch-operation.sql
+
+### 已完成: 前端 (5个文件)
+- [x] api/batch.ts - Batch API 封装
+- [x] components/common/BatchToolbar.tsx - 批量操作工具栏
+- [x] components/common/AdvancedFilterBuilder.tsx - 高级筛选器
+- [x] pages/aiDynamic/DynamicTablePage.tsx - 集成以上组件
+- [x] components/template/crudTable/index.tsx - onSelectionChange 回调
+
+### 后端 API (V9.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 批量删除 | POST | /api/batch/delete | 批量删除记录 |
+| 批量更新 | POST | /api/batch/update | 批量更新字段 |
+| 操作历史 | GET | /api/batch/history | 分页历史 |
+| 删除校验 | POST | /api/batch/validate-delete | 删除前校验 |
+
+### 编译验证
+- [x] 后端 Maven 编译 ✅
+- [x] 前端 build ✅ (24.52s)
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| cd41444 | feat(V9.0): 批量操作前端 - BatchToolbar/AdvancedFilterBuilder | 2026-04-06 19:50 |
+| 8cd5e39 | feat(V9.0): 批量操作后端 - 批量删除/更新/PDF导出/字段校验 | 2026-04-06 19:50 |
