@@ -1,11 +1,11 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V19.0 ✅ 全部完成
-- **下个版本:** V20.0 🚧 规划中
-- **上次执行:** 2026-04-07 22:17 - V19.0 验收测试完成
+- **当前版本:** V20.0 🚧 进行中（后端已编译/前端文件就绪/数据库表已创建）
+- **下个版本:** V21.0 🚧 规划中
+- **上次执行:** 2026-04-08 04:36 - V1.1 确认完成 + V20.0 后端重启验证
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
-- **检查结果:** V19.0 拖拽仪表盘验收通过，后端/前端编译成功
+- **检查结果:** V1.1 功能验证通过（搜索动态化/列动态化/AI对话/条件推送）| V20.0 后端 API 正常 | 前端 Dev Server 正常
 
 ## 版本计划
 ```
@@ -785,5 +785,89 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 |--------|------|------|
 | a1096af | feat(V19.0): 拖拽仪表盘 + 多数据源 | 2026-04-07 22:17 |
 
+## 🚀 V20.0 AI 自动化工作流 + Webhook 集成 (2026-04-08 04:40)
+
+### 功能范围
+- AI 自动化工作流 - 可视化流程编排，AI 自动执行业务流程
+- Webhook 集成 - 外部系统事件触发 + 推送通知
+- AI 任务队列 - 后端异步 AI 任务管理
+- 工作流执行日志 - 每个节点执行记录 + 状态追踪
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V20.0 规划 | ✅ |
+| Phase 2 | 工作流后端（实体/Service/Controller） | ✅ |
+| Phase 3 | Webhook 后端 | ✅ |
+| Phase 4 | AI 任务队列 | ✅ |
+| Phase 5 | 工作流前端（可视化编排） | ✅ |
+| Phase 6 | 验收测试 | 🚧 进行中 |
+
+### 已完成: 后端 (21个文件)
+- [x] `Workflow.java` - 工作流实体
+- [x] `WorkflowNode.java` - 工作流节点实体
+- [x] `WorkflowExecution.java` - 工作流执行记录
+- [x] `WorkflowNodeLog.java` - 节点执行日志
+- [x] `AiTask.java` - AI 任务实体
+- [x] `Webhook.java` + `WebhookLog.java` - Webhook 实体
+- [x] `WorkflowRepository.java` + `WorkflowExecutionRepository.java` + `WorkflowNodeRepository.java` + `WorkflowNodeLogRepository.java`
+- [x] `AiTaskRepository.java` + `WebhookRepository.java` + `WebhookLogRepository.java`
+- [x] `WorkflowService.java` - 工作流 CRUD + 执行引擎
+- [x] `WorkflowExecutor.java` - 节点执行器
+- [x] `WebhookService.java` - Webhook 触发 + 重试
+- [x] `AiTaskService.java` - AI 任务管理
+- [x] `WorkflowController.java` - REST API
+- [x] `WebhookController.java` - REST API
+- [x] `AiTaskController.java` - REST API
+- [x] `sql/v20.0-workflow-webhook.sql` - 建表SQL
+
+### 已完成: 前端 (14个文件)
+- [x] `pages/workflow/ListPage.tsx` - 工作流列表
+- [x] `pages/workflow/WorkflowEditor.tsx` - 可视化流程编排
+- [x] `pages/workflow/WorkflowExecutionDetail.tsx` - 执行详情
+- [x] `pages/tools/WebhookPage.tsx` - Webhook 管理
+- [x] `pages/tools/AiTaskPage.tsx` - AI 任务管理
+- [x] `components/workflow/WorkflowCanvas.tsx` - 流程图画布
+- [x] `components/workflow/NodePalette.tsx` - 节点面板
+- [x] `components/workflow/NodeConfigPanel.tsx` - 节点配置面板
+- [x] `api/workflow.ts` / `api/webhook.ts` / `api/aiTask.ts`
+- [x] `routes/index.tsx` - 工作流路由
+- [x] `Sidebar.tsx` - 工作流菜单
+
+### 后端 API (V20.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 工作流列表 | GET | /api/workflow/list | 列表 |
+| 创建工作流 | POST | /api/workflow/create | 创建 |
+| 更新工作流 | PUT | /api/workflow/{id} | 更新 |
+| 删除工作流 | DELETE | /api/workflow/{id} | 删除 |
+| 执行工作流 | POST | /api/workflow/{id}/execute | 手动触发 |
+| 执行历史 | GET | /api/workflow/{id}/executions | 执行记录 |
+| 执行详情 | GET | /api/workflow/execution/{execId} | 执行详情 |
+| 节点日志 | GET | /api/workflow/execution/{execId}/logs | 节点日志 |
+| Webhook列表 | GET | /api/webhook/list | 列表 |
+| AI任务列表 | GET | /api/ai-task/list | 列表 |
+
+### 数据库表
+- [x] `sys_workflow` ✅
+- [x] `sys_workflow_node` ✅
+- [x] `sys_workflow_execution` ✅
+- [x] `sys_workflow_node_log` ✅
+- [x] `sys_ai_task` ✅
+- [x] `sys_webhook` ✅
+- [x] `sys_webhook_log` ✅
+
+### 验收进度
+- [x] 后端编译 (`mvn compile`) ✅
+- [x] 后端重启 (JAR rebuilt) ✅
+- [x] 后端健康检查 (`/api/health`) ✅ UP
+- [x] Workflow API (`/api/workflow/list`) ✅ []
+- [x] Workflow Create API ✅ (id=2 created)
+- [x] Webhook API (`/api/webhook/list`) ✅ []
+- [x] AI Task API (`/api/ai-task/list`) ✅ []
+- [x] 前端 Dev Server ✅ (端口 5173)
+- [ ] 前端完整验收测试 🚧
+
 ### 待处理
-- [ ] V20.0 规划（下一个版本）
+- [ ] V20.0 前端完整验收测试
+- [ ] V21.0 规划
