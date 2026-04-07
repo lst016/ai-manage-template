@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Card, Table, Checkbox, Select, Tag, Space, message, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { useWizardStore, ColumnConfig } from '../../../store/wizardStore'
 import { getColumns, ColumnDTO } from '../../../api/config'
 
@@ -36,6 +37,7 @@ interface ColumnInfo extends ColumnDTO {
 }
 
 function Step3ColumnConfig() {
+  const { t } = useTranslation()
   const { datasourceId, selectedTables, setSearchColumns, setTableColumns, setFormColumns } = useWizardStore()
   const [columns, setColumns] = useState<ColumnInfo[]>([])
   const [loading, setLoading] = useState(false)
@@ -80,10 +82,10 @@ function Step3ColumnConfig() {
           position: ['table']
         })))
       } else {
-        message.error(res.message || '加载列信息失败')
+        message.error(res.message || t('page.wizard.step2LoadFailed'))
       }
     } catch (error) {
-      message.error('加载列信息失败')
+      message.error(t('page.wizard.step2LoadFailed'))
     } finally {
       setLoading(false)
     }
@@ -156,39 +158,39 @@ function Step3ColumnConfig() {
 
   const columnsTable = [
     { 
-      title: '字段名', 
+      title: t('page.wizard.step2TableName'), 
       dataIndex: 'columnName', 
       key: 'columnName',
       width: 150
     },
     { 
-      title: '标题', 
+      title: t('page.wizard.step3Title'), 
       dataIndex: 'title', 
       key: 'title',
       width: 150
     },
     { 
-      title: '类型', 
+      title: t('page.wizard.step3Type'), 
       dataIndex: 'columnType', 
       key: 'columnType',
       width: 120
     },
     { 
-      title: '可空', 
+      title: t('page.wizard.step2Nullable'), 
       dataIndex: 'isNullable', 
       key: 'isNullable',
       width: 80,
-      render: (v: string) => v === 'YES' ? '是' : '否'
+      render: (v: string) => v === 'YES' ? t('page.wizard.step3Enabled') : t('page.wizard.step3Disabled')
     },
     { 
-      title: '主键', 
+      title: t('page.wizard.step2PrimaryKey'), 
       dataIndex: 'columnKey', 
       key: 'columnKey',
       width: 80,
       render: (v: string) => v === 'PRI' ? <Tag color="red">PRI</Tag> : ''
     },
     {
-      title: '搜索栏',
+      title: t('page.wizard.step2SearchColumn'),
       dataIndex: 'inSearch',
       key: 'inSearch',
       width: 100,
@@ -200,7 +202,7 @@ function Step3ColumnConfig() {
       )
     },
     {
-      title: '表格列',
+      title: t('page.wizard.step2TableColumn'),
       dataIndex: 'inTable',
       key: 'inTable',
       width: 100,
@@ -212,7 +214,7 @@ function Step3ColumnConfig() {
       )
     },
     {
-      title: '表单字段',
+      title: t('page.wizard.step2FormField'),
       dataIndex: 'inForm',
       key: 'inForm',
       width: 120,
@@ -225,7 +227,7 @@ function Step3ColumnConfig() {
       )
     },
     {
-      title: '表单组件',
+      title: t('page.wizard.step2FormComponent'),
       dataIndex: 'formType',
       key: 'formType',
       width: 130,
@@ -237,12 +239,12 @@ function Step3ColumnConfig() {
             size="small"
             style={{ width: 100 }}
           >
-            <Option value="input">输入框</Option>
-            <Option value="number">数字</Option>
-            <Option value="date">日期</Option>
-            <Option value="dateRange">日期范围</Option>
-            <Option value="select">下拉选择</Option>
-            <Option value="textarea">文本域</Option>
+            <Option value="input">{t('page.wizard.step2Input')}</Option>
+            <Option value="number">{t('page.wizard.step2Number')}</Option>
+            <Option value="date">{t('page.wizard.step2Date')}</Option>
+            <Option value="dateRange">{t('page.wizard.step2DateRange')}</Option>
+            <Option value="select">{t('page.wizard.step2Select')}</Option>
+            <Option value="textarea">{t('page.wizard.step2Textarea')}</Option>
           </Select>
         ) : '-'
       )
@@ -257,12 +259,12 @@ function Step3ColumnConfig() {
   return (
     <div>
       <Card 
-        title={`列配置 - 表: ${selectedTables[0]}`}
+        title={`${t('page.wizard.step2ColumnConfig')} - ${t('page.wizard.step2TableName')}: ${selectedTables[0] || '-'}`}
         extra={
           <Space>
-            <Text>搜索栏: <Tag color="blue">{searchCount}</Tag></Text>
-            <Text>表格列: <Tag color="green">{tableCount}</Tag></Text>
-            <Text>表单字段: <Tag color="orange">{formCount}</Tag></Text>
+            <Text>{t('page.wizard.step2SearchColumn')}: <Tag color="blue">{searchCount}</Tag></Text>
+            <Text>{t('page.wizard.step2TableColumn')}: <Tag color="green">{tableCount}</Tag></Text>
+            <Text>{t('page.wizard.step2FormField')}: <Tag color="orange">{formCount}</Tag></Text>
           </Space>
         }
       >
@@ -276,19 +278,19 @@ function Step3ColumnConfig() {
         />
       </Card>
       
-      <Card title="配置说明" style={{ marginTop: 16 }}>
+      <Card title={t('page.wizard.step2ConfigHint')} style={{ marginTop: 16 }}>
         <Space direction="vertical">
           <Text type="secondary">
-            • <strong>搜索栏</strong>：在搜索区域显示的字段，支持模糊搜索
+            • <strong>{t('page.wizard.step2SearchColumn')}</strong>：{t('page.wizard.step2HintSearch')}
           </Text>
           <Text type="secondary">
-            • <strong>表格列</strong>：在数据列表中显示的列
+            • <strong>{t('page.wizard.step2TableColumn')}</strong>：{t('page.wizard.step2HintTable')}
           </Text>
           <Text type="secondary">
-            • <strong>表单字段</strong>：在新增/编辑表单中显示的字段
+            • <strong>{t('page.wizard.step2FormField')}</strong>：{t('page.wizard.step2HintForm')}
           </Text>
           <Text type="secondary">
-            • <strong>表单组件</strong>：根据数据类型自动推断，可手动调整
+            • <strong>{t('page.wizard.step2FormComponent')}</strong>：{t('page.wizard.step2HintComponent')}
           </Text>
         </Space>
       </Card>

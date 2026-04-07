@@ -6,6 +6,7 @@ import Step2TableSelect from './steps/Step2TableSelect'
 import Step3ColumnConfig from './steps/Step3ColumnConfig'
 import Step4FeatureConfig from './steps/Step4FeatureConfig'
 import { createPage, PageConfigDTO } from '../../api/config'
+import { useTranslation } from 'react-i18next'
 
 function WizardPage() {
   const { 
@@ -23,6 +24,7 @@ function WizardPage() {
   } = useWizardStore()
   
   const [saving, setSaving] = useState(false)
+  const { t } = useTranslation()
 
   // 验证步骤是否可以进入下一步
   const canProceed = (): boolean => {
@@ -43,12 +45,12 @@ function WizardPage() {
   // 保存页面配置
   const savePageConfig = async () => {
     if (!datasourceId || selectedTables.length === 0) {
-      message.error('请先完成前面的步骤')
+      message.error(t('page.wizard.pleaseCompletePrevious'))
       return
     }
 
     if (!pageName) {
-      message.error('请输入页面名称')
+      message.error(t('page.wizard.pleaseInputPageName'))
       return
     }
 
@@ -74,13 +76,13 @@ function WizardPage() {
 
       const res = await createPage(config)
       if (res.code === 0) {
-        message.success('页面配置保存成功！')
+        message.success(t('page.wizard.configSaved'))
         setStep('complete')
       } else {
-        message.error(res.message || '保存失败')
+        message.error(res.message || t('page.wizard.saveFailed'))
       }
     } catch (error) {
-      message.error('保存失败')
+      message.error(t('page.wizard.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -90,16 +92,16 @@ function WizardPage() {
     if (!canProceed()) {
       switch (step) {
         case 1:
-          message.warning('请选择数据源')
+          message.warning(t('page.wizard.pleaseSelectDatasource'))
           break
         case 2:
-          message.warning('请选择要管理的表')
+          message.warning(t('page.wizard.pleaseSelectTable'))
           break
         case 3:
-          message.warning('请至少选择一个表格列')
+          message.warning(t('page.wizard.pleaseSelectColumn'))
           break
         case 4:
-          message.warning('请输入页面名称')
+          message.warning(t('page.wizard.pleaseInputPageName'))
           break
       }
       return
@@ -139,18 +141,18 @@ function WizardPage() {
       <Card>
         <Result
           status="success"
-          title="配置完成！"
-          subTitle={`页面 "${pageName}" 已成功创建。`}
+          title={t('page.wizard.configComplete')}
+          subTitle={t('page.wizard.pageCreated', { name: pageName })}
           extra={[
             <Button 
               type="primary" 
               key="console" 
               onClick={() => window.location.href = `/aiDynamic?pageKey=page_${Date.now() - 1000}`}
             >
-              进入管理页面
+              {t('page.wizard.goToPage')}
             </Button>,
             <Button key="again" onClick={handleReset}>
-              重新创建
+              {t('page.wizard.createAgain')}
             </Button>
           ]}
         />
@@ -159,15 +161,15 @@ function WizardPage() {
   }
 
   const steps = [
-    { title: '选择数据源', content: <Step1DataSource /> },
-    { title: '选择表', content: <Step2TableSelect /> },
-    { title: '配置列', content: <Step3ColumnConfig /> },
-    { title: '配置功能', content: <Step4FeatureConfig /> }
+    { title: t('page.wizard.step1'), content: <Step1DataSource /> },
+    { title: t('page.wizard.step2'), content: <Step2TableSelect /> },
+    { title: t('page.wizard.step3'), content: <Step3ColumnConfig /> },
+    { title: t('page.wizard.step4'), content: <Step4FeatureConfig /> }
   ]
 
   return (
     <Card>
-      <Spin spinning={saving} tip="正在保存配置...">
+      <Spin spinning={saving} tip={t('page.wizard.savingConfig')}>
         <Steps
           current={getCurrentStepIndex()}
           items={steps.map(s => ({ title: s.title }))}
@@ -181,14 +183,14 @@ function WizardPage() {
             onClick={handlePrev} 
             disabled={step === 1}
           >
-            上一步
+            {t('page.wizard.previous')}
           </Button>
           <Button 
             type="primary" 
             onClick={handleNext}
             loading={saving}
           >
-            {step === 4 ? '完成' : '下一步'}
+            {step === 4 ? t('page.wizard.complete') : t('page.wizard.next')}
           </Button>
         </div>
       </Spin>

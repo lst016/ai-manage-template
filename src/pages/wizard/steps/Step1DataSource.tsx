@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Select, Card, Form, Button, Modal, Input, message, Space, Tag } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { useWizardStore } from '../../../store/wizardStore'
 import { getDataSources, createDataSource, testDataSourceConnection, DataSourceDTO } from '../../../api/config'
 
 const { Option } = Select
 
 function Step1DataSource() {
+  const { t } = useTranslation()
   const { datasourceId, datasourceName, setDatasourceId } = useWizardStore()
   const [dataSources, setDataSources] = useState<DataSourceDTO[]>([])
   const [loading, setLoading] = useState(false)
@@ -25,10 +27,10 @@ function Step1DataSource() {
       if (res.code === 0 && res.data) {
         setDataSources(res.data)
       } else {
-        message.error(res.message || '加载数据源失败')
+        message.error(res.message || t('page.wizard.step1LoadFailed'))
       }
     } catch (error) {
-      message.error('加载数据源失败')
+      message.error(t('page.wizard.step1LoadFailed'))
     } finally {
       setLoading(false)
     }
@@ -47,7 +49,7 @@ function Step1DataSource() {
       // 测试连接
       const testRes = await testDataSourceConnection(values as DataSourceDTO)
       if (testRes.code !== 0 || !testRes.data) {
-        message.error('连接测试失败')
+        message.error(t('page.wizard.step1TestFailed'))
         setTesting(false)
         return
       }
@@ -56,27 +58,27 @@ function Step1DataSource() {
       // 创建数据源
       const res = await createDataSource(values as DataSourceDTO)
       if (res.code === 0 && res.data) {
-        message.success('数据源创建成功')
+        message.success(t('page.wizard.step1CreateSuccess'))
         setModalVisible(false)
         form.resetFields()
         loadDataSources()
         // 自动选中新创建的数据源
         setDatasourceId(res.data, values.dsName)
       } else {
-        message.error(res.message || '创建失败')
+        message.error(res.message || t('page.wizard.step1CreateFailed'))
       }
     } catch (error) {
-      message.error('创建失败')
+      message.error(t('page.wizard.step1CreateFailed'))
     }
   }
 
   return (
-    <Card title="选择数据源">
+    <Card title={t('page.wizard.step1SelectDs')}>
       <Form layout="vertical">
-        <Form.Item label="数据源" required>
+        <Form.Item label={t('page.wizard.step1DsName')} required>
           <Space>
             <Select
-              placeholder="请选择数据源"
+              placeholder={t('page.wizard.step1Placeholder')}
               value={datasourceId}
               onChange={handleSelectChange}
               style={{ width: 300 }}
@@ -89,19 +91,19 @@ function Step1DataSource() {
               ))}
             </Select>
             <Button type="primary" onClick={() => setModalVisible(true)}>
-              新建数据源
+              {t('page.wizard.step1CreateDs')}
             </Button>
           </Space>
         </Form.Item>
         {datasourceName && (
-          <Form.Item label="已选择">
+          <Form.Item label={t('page.wizard.step1Selected')}>
             <Tag color="blue">{datasourceName}</Tag>
           </Form.Item>
         )}
       </Form>
 
       <Modal
-        title="新建数据源"
+        title={t('page.wizard.step1CreateDs')}
         open={modalVisible}
         onOk={handleCreateDataSource}
         onCancel={() => {
@@ -117,15 +119,15 @@ function Step1DataSource() {
         >
           <Form.Item
             name="dsName"
-            label="数据源名称"
-            rules={[{ required: true, message: '请输入数据源名称' }]}
+            label={t('page.wizard.step1DsName')}
+            rules={[{ required: true, message: t('formRules.fieldRequired') }]}
           >
-            <Input placeholder="例如：MySQL生产库" />
+            <Input placeholder={t('page.wizard.step1DsName')} />
           </Form.Item>
           <Form.Item
             name="dsType"
-            label="数据库类型"
-            rules={[{ required: true, message: '请选择数据库类型' }]}
+            label={t('page.wizard.step1DsType')}
+            rules={[{ required: true, message: t('formRules.fieldRequired') }]}
           >
             <Select>
               <Option value="mysql">MySQL</Option>
@@ -135,37 +137,37 @@ function Step1DataSource() {
           </Form.Item>
           <Form.Item
             name="host"
-            label="主机"
-            rules={[{ required: true, message: '请输入主机地址' }]}
+            label={t('page.wizard.step1Host')}
+            rules={[{ required: true, message: t('formRules.fieldRequired') }]}
           >
-            <Input placeholder="localhost 或 IP 地址" />
+            <Input placeholder={t('page.wizard.step1Host')} />
           </Form.Item>
           <Form.Item
             name="port"
-            label="端口"
-            rules={[{ required: true, message: '请输入端口' }]}
+            label={t('page.wizard.step1Port')}
+            rules={[{ required: true, message: t('formRules.fieldRequired') }]}
           >
             <Input type="number" placeholder="3306" />
           </Form.Item>
           <Form.Item
             name="databaseName"
-            label="数据库名"
-            rules={[{ required: true, message: '请输入数据库名称' }]}
+            label={t('page.wizard.step1DatabaseName')}
+            rules={[{ required: true, message: t('formRules.fieldRequired') }]}
           >
-            <Input placeholder="例如：app_db" />
+            <Input placeholder={t('page.wizard.step1DatabaseName')} />
           </Form.Item>
           <Form.Item
             name="username"
-            label="用户名"
-            rules={[{ required: true, message: '请输入用户名' }]}
+            label={t('page.wizard.step1Username')}
+            rules={[{ required: true, message: t('formRules.fieldRequired') }]}
           >
-            <Input placeholder="root" />
+            <Input placeholder={t('page.wizard.step1Username')} />
           </Form.Item>
           <Form.Item
             name="password"
-            label="密码"
+            label={t('page.wizard.step1Password')}
           >
-            <Input.Password placeholder="请输入密码" />
+            <Input.Password placeholder={t('page.wizard.step1Password')} />
           </Form.Item>
         </Form>
       </Modal>

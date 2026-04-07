@@ -4,12 +4,14 @@ import { useNavigate } from 'react-router-dom'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { definePageMeta } from '@/hooks'
 import { DashboardOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 
-definePageMeta({ path: 'dashboard', title: '首页', isMenu: true , icon: <DashboardOutlined />})
+definePageMeta({ path: 'dashboard', title: 'page.dashboard.title', isMenu: true , icon: <DashboardOutlined />})
 
 export default function Dashboard() {
   const { title } = usePageMeta()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   return (
     <>
@@ -17,31 +19,31 @@ export default function Dashboard() {
       <Row gutter={[16, 16]}>
         <Col span={8}>
           <Card>
-            <Statistic title="用户数" value={1128} prefix={<UserOutlined />} />
+            <Statistic title={t('page.dashboard.userCount')} value={1128} prefix={<UserOutlined />} />
           </Card>
         </Col>
         <Col span={8}>
           <Card>
-            <Statistic title="订单数" value={93} prefix={<ShoppingOutlined />} />
+            <Statistic title={t('page.dashboard.orderCount')} value={93} prefix={<ShoppingOutlined />} />
           </Card>
         </Col>
         <Col span={8}>
           <Card>
-            <Statistic title="收入" value={112893} prefix={<DollarOutlined />} precision={2} />
+            <Statistic title={t('page.dashboard.revenue')} value={112893} prefix={<DollarOutlined />} precision={2} />
           </Card>
         </Col>
       </Row>
       
       <Card style={{ marginTop: 24 }}>
         <Space direction="vertical" style={{ width: '100%' }}>
-          <h3>🚀 AI 功能测试</h3>
+          <h3>{t('page.dashboard.aiFeatureTest')}</h3>
           <Button 
             type="primary" 
             icon={<RobotOutlined />} 
             size="large"
             onClick={() => navigate('/aiDynamic')}
           >
-            测试 AI 动态表格
+            {t('page.dashboard.testAiTable')}
           </Button>
         </Space>
       </Card>

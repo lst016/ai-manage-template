@@ -1,10 +1,12 @@
 import { Card, Form, Switch, Space, Typography, Select, Divider, Table, Tag, Input } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { useWizardStore } from '../../../store/wizardStore'
 
 const { Text } = Typography
 const { Option } = Select
 
 function Step4FeatureConfig() {
+  const { t } = useTranslation()
   const { 
     pageName, 
     setPageName,
@@ -25,11 +27,11 @@ function Step4FeatureConfig() {
 
   return (
     <div>
-      <Card title="页面配置">
+      <Card title={t('page.wizard.step3PageConfig')}>
         <Form layout="vertical">
-          <Form.Item label="页面名称" required>
+          <Form.Item label={t('page.wizard.step3PageName')} required>
             <Input 
-              placeholder="例如：用户管理" 
+              placeholder={t('page.wizard.step3PageNamePlaceholder')} 
               value={pageName}
               onChange={(e) => setPageName(e.target.value)}
             />
@@ -37,93 +39,93 @@ function Step4FeatureConfig() {
         </Form>
       </Card>
 
-      <Card title="功能配置" style={{ marginTop: 16 }}>
+      <Card title={t('page.wizard.step3FeatureConfig')} style={{ marginTop: 16 }}>
         <Form layout="vertical">
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-            <Form.Item label="创建功能" style={{ marginBottom: 0 }}>
+            <Form.Item label={t('page.wizard.step3CreateFeature')} style={{ marginBottom: 0 }}>
               <Switch
                 checked={features.create}
                 onChange={(checked) => handleFeatureChange('create', checked)}
               />
               <Text type="secondary" style={{ marginLeft: 8 }}>
-                {features.create ? '启用' : '禁用'}
+                {features.create ? t('page.wizard.step3Enabled') : t('page.wizard.step3Disabled')}
               </Text>
             </Form.Item>
             <Divider style={{ margin: '12px 0' }} />
-            <Form.Item label="更新功能" style={{ marginBottom: 0 }}>
+            <Form.Item label={t('page.wizard.step3UpdateFeature')} style={{ marginBottom: 0 }}>
               <Switch
                 checked={features.update}
                 onChange={(checked) => handleFeatureChange('update', checked)}
               />
               <Text type="secondary" style={{ marginLeft: 8 }}>
-                {features.update ? '启用' : '禁用'}
+                {features.update ? t('page.wizard.step3Enabled') : t('page.wizard.step3Disabled')}
               </Text>
             </Form.Item>
             <Divider style={{ margin: '12px 0' }} />
-            <Form.Item label="删除功能" style={{ marginBottom: 0 }}>
+            <Form.Item label={t('page.wizard.step3DeleteFeature')} style={{ marginBottom: 0 }}>
               <Switch
                 checked={features.delete}
                 onChange={(checked) => handleFeatureChange('delete', checked)}
               />
               <Text type="secondary" style={{ marginLeft: 8 }}>
-                {features.delete ? '启用' : '禁用'}
+                {features.delete ? t('page.wizard.step3Enabled') : t('page.wizard.step3Disabled')}
               </Text>
             </Form.Item>
           </Space>
         </Form>
       </Card>
 
-      <Card title="搜索栏布局" style={{ marginTop: 16 }}>
+      <Card title={t('page.wizard.step3SearchLayout')} style={{ marginTop: 16 }}>
         <Form layout="vertical">
-          <Form.Item label="布局方式">
+          <Form.Item label={t('page.wizard.step3LayoutType')}>
             <Select
               value={searchLayout}
               onChange={setSearchLayout}
               style={{ width: 200 }}
             >
-              <Option value="inline">行内布局 (inline)</Option>
-              <Option value="horizontal">水平布局 (horizontal)</Option>
-              <Option value="grid">网格布局 (grid)</Option>
+              <Option value="inline">{t('page.wizard.step3LayoutInline')}</Option>
+              <Option value="horizontal">{t('page.wizard.step3LayoutHorizontal')}</Option>
+              <Option value="grid">{t('page.wizard.step3LayoutGrid')}</Option>
             </Select>
           </Form.Item>
           <Text type="secondary">
-            {searchLayout === 'inline' && '搜索条件在一行内显示，适合条件较少的情况'}
-            {searchLayout === 'horizontal' && '标签和输入框水平排列，节省垂直空间'}
-            {searchLayout === 'grid' && '搜索条件以网格形式排列，标签在输入框上方'}
+            {searchLayout === 'inline' && t('page.wizard.step3HintInline')}
+            {searchLayout === 'horizontal' && t('page.wizard.step3HintHorizontal')}
+            {searchLayout === 'grid' && t('page.wizard.step3HintGrid')}
           </Text>
         </Form>
       </Card>
 
-      <Card title="配置预览" style={{ marginTop: 16 }}>
+      <Card title={t('page.wizard.step3Preview')} style={{ marginTop: 16 }}>
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <div>
-            <Text strong>基本信息：</Text>
+            <Text strong>{t('page.wizard.step3BasicInfo')}：</Text>
             <ul style={{ margin: '8px 0' }}>
-              <li>页面名称：{pageName || '-'}</li>
-              <li>数据源：{datasourceName || '-'}</li>
-              <li>数据表：{selectedTables[0] || '-'}</li>
+              <li>{t('page.wizard.step3PageName')}：{pageName || '-'}</li>
+              <li>{t('page.wizard.step1DsName')}：{datasourceName || '-'}</li>
+              <li>{t('page.wizard.step2TableName')}：{selectedTables[0] || '-'}</li>
             </ul>
           </div>
           
           <Divider style={{ margin: '12px 0' }} />
           
           <div>
-            <Text strong>功能开关：</Text>
+            <Text strong>{t('page.wizard.step3FeatureSwitch')}：</Text>
             <div style={{ marginTop: 8 }}>
-              <Tag color={features.create ? 'green' : 'default'}>创建 {features.create ? '✓' : '✗'}</Tag>
-              <Tag color={features.update ? 'green' : 'default'}>更新 {features.update ? '✓' : '✗'}</Tag>
-              <Tag color={features.delete ? 'green' : 'default'}>删除 {features.delete ? '✓' : '✗'}</Tag>
+              <Tag color={features.create ? 'green' : 'default'}>{t('page.wizard.step3CreateFeature')} {features.create ? '✓' : '✗'}</Tag>
+              <Tag color={features.update ? 'green' : 'default'}>{t('page.wizard.step3UpdateFeature')} {features.update ? '✓' : '✗'}</Tag>
+              <Tag color={features.delete ? 'green' : 'default'}>{t('page.wizard.step3DeleteFeature')} {features.delete ? '✓' : '✗'}</Tag>
             </div>
           </div>
           
           <Divider style={{ margin: '12px 0' }} />
           
           <div>
-            <Text strong>列配置统计：</Text>
+            <Text strong>{t('page.wizard.step3ColumnStats')}：</Text>
             <ul style={{ margin: '8px 0' }}>
-              <li>搜索栏字段：{searchColumns.length} 个</li>
-              <li>表格列：{tableColumns.length} 个</li>
-              <li>表单字段：{formColumns.length} 个</li>
+              <li>{t('page.wizard.step3SearchFields')}：{searchColumns.length}</li>
+              <li>{t('page.wizard.step3TableColumns')}：{tableColumns.length}</li>
+              <li>{t('page.wizard.step3FormFields')}：{formColumns.length}</li>
             </ul>
           </div>
 
@@ -131,7 +133,7 @@ function Step4FeatureConfig() {
             <>
               <Divider style={{ margin: '12px 0' }} />
               <div>
-                <Text strong>搜索栏字段：</Text>
+                <Text strong>{t('page.wizard.step3SearchFields')}：</Text>
                 <div style={{ marginTop: 8 }}>
                   {searchColumns.map(col => (
                     <Tag key={col.field}>{col.title}</Tag>
@@ -145,13 +147,13 @@ function Step4FeatureConfig() {
             <>
               <Divider style={{ margin: '12px 0' }} />
               <div>
-                <Text strong>表格列：</Text>
+                <Text strong>{t('page.wizard.step3TableColumns')}：</Text>
                 <Table
                   dataSource={tableColumns}
                   columns={[
-                    { title: '字段', dataIndex: 'field', key: 'field' },
-                    { title: '标题', dataIndex: 'title', key: 'title' },
-                    { title: '类型', dataIndex: 'type', key: 'type' }
+                    { title: t('page.wizard.step3Field'), dataIndex: 'field', key: 'field' },
+                    { title: t('page.wizard.step3Title'), dataIndex: 'title', key: 'title' },
+                    { title: t('page.wizard.step3Type'), dataIndex: 'type', key: 'type' }
                   ]}
                   rowKey="field"
                   size="small"
@@ -166,13 +168,13 @@ function Step4FeatureConfig() {
             <>
               <Divider style={{ margin: '12px 0' }} />
               <div>
-                <Text strong>表单字段：</Text>
+                <Text strong>{t('page.wizard.step3FormFields')}：</Text>
                 <Table
                   dataSource={formColumns}
                   columns={[
-                    { title: '字段', dataIndex: 'field', key: 'field' },
-                    { title: '标题', dataIndex: 'title', key: 'title' },
-                    { title: '组件', dataIndex: 'type', key: 'type' }
+                    { title: t('page.wizard.step3Field'), dataIndex: 'field', key: 'field' },
+                    { title: t('page.wizard.step3Title'), dataIndex: 'title', key: 'title' },
+                    { title: t('page.wizard.step3Component'), dataIndex: 'type', key: 'type' }
                   ]}
                   rowKey="field"
                   size="small"

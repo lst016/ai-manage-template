@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Table, Button, Tag, message, Drawer, Descriptions, Tabs, Card, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EyeOutlined, ExportOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { definePageMeta } from '@/hooks'
 import type { AuditLog } from '@/types/models'
 
@@ -46,15 +47,12 @@ const mockAuditLogs: AuditLog[] = [
   },
 ]
 
-const operationTypeMap: Record<string, string> = {
-  CREATE: '新增', UPDATE: '修改', DELETE: '删除', QUERY: '查询',
-  EXPORT: '导出', LOGIN: '登录', LOGOUT: '登出',
-}
 const operationTypeColor: Record<string, string> = {
   CREATE: 'green', UPDATE: 'blue', DELETE: 'red', QUERY: 'default', EXPORT: 'orange', LOGIN: 'purple', LOGOUT: 'gray',
 }
 
 export default function AuditLogPage() {
+  const { t } = useTranslation()
   const [detailOpen, setDetailOpen] = useState(false)
   const [currentRecord, setCurrentRecord] = useState<AuditLog | null>(null)
   const [exportLoading, setExportLoading] = useState(false)
@@ -68,29 +66,29 @@ export default function AuditLogPage() {
     setExportLoading(true)
     try {
       // TODO: 替换为真实导出 API
-      message.success('导出成功（模拟）')
+      message.success(t('crudTable.exportSuccess', { count: mockAuditLogs.length }))
     } finally {
       setExportLoading(false)
     }
   }
 
   const columns: ColumnsType<AuditLog> = [
-    { title: '用户名', dataIndex: 'username', width: 120 },
+    { title: t('page.system.auditLog.username'), dataIndex: 'username', width: 120 },
     {
-      title: '操作类型', dataIndex: 'operationType', width: 100,
+      title: t('page.system.auditLog.operationType'), dataIndex: 'operationType', width: 100,
       render: (_, record) => (
         <Tag color={operationTypeColor[record.operationType ?? ''] ?? 'default'}>
-          {operationTypeMap[record.operationType ?? ''] ?? record.operationType}
+          {t(`page.system.auditLog.opType.${record.operationType?.toLowerCase()}`)}
         </Tag>
       ),
     },
-    { title: '操作模块', dataIndex: 'operationModule', width: 120 },
-    { title: '操作描述', dataIndex: 'operationDesc', ellipsis: true },
-    { title: '请求URL', dataIndex: 'requestUrl', ellipsis: true },
-    { title: '响应码', dataIndex: 'responseCode', width: 90 },
-    { title: 'IP地址', dataIndex: 'ipAddress', width: 130 },
+    { title: t('page.system.auditLog.operationModule'), dataIndex: 'operationModule', width: 120 },
+    { title: t('page.system.auditLog.operationDesc'), dataIndex: 'operationDesc', ellipsis: true },
+    { title: t('page.system.auditLog.requestUrl'), dataIndex: 'requestUrl', ellipsis: true },
+    { title: t('page.system.auditLog.responseCode'), dataIndex: 'responseCode', width: 90 },
+    { title: t('page.system.auditLog.ipAddress'), dataIndex: 'ipAddress', width: 130 },
     {
-      title: '执行时长', dataIndex: 'executionTime', width: 110,
+      title: t('page.system.auditLog.executionTime'), dataIndex: 'executionTime', width: 110,
       render: (_, record) => (
         <span style={{ color: (record.executionTime ?? 0) > 500 ? '#ff4d4f' : undefined }}>
           {record.executionTime}ms
@@ -98,18 +96,18 @@ export default function AuditLogPage() {
       ),
     },
     {
-      title: '状态', dataIndex: 'status', width: 80,
+      title: t('page.system.auditLog.status'), dataIndex: 'status', width: 80,
       render: (_, record) => (
         <Tag color={record.status === 1 ? 'success' : 'error'}>
-          {record.status === 1 ? '成功' : '失败'}
+          {record.status === 1 ? t('page.system.auditLog.success') : t('page.system.auditLog.failure')}
         </Tag>
       ),
     },
-    { title: '操作时间', dataIndex: 'createTime', width: 170, sorter: true },
+    { title: t('page.system.auditLog.operationTime'), dataIndex: 'createTime', width: 170, sorter: true },
     {
-      title: '操作', width: 100, fixed: 'right',
+      title: t('common.operation'), width: 100, fixed: 'right',
       render: (_, record) => (
-        <Tooltip title="查看详情">
+        <Tooltip title={t('page.system.auditLog.viewDetail')}>
           <Button size="small" icon={<EyeOutlined />} onClick={() => handleViewDetail(record)} />
         </Tooltip>
       ),
@@ -120,7 +118,7 @@ export default function AuditLogPage() {
     <div style={{ height: '100%', padding: 16 }}>
       <div style={{ marginBottom: 12, textAlign: 'right' }}>
         <Button icon={<ExportOutlined />} loading={exportLoading} onClick={handleExport}>
-          导出Excel
+          {t('crudTable.exportExcel')}
         </Button>
       </div>
       <Table<AuditLog>
@@ -132,7 +130,7 @@ export default function AuditLogPage() {
         size="middle"
       />
       <Drawer
-        title="审计日志详情"
+        title={t('page.system.auditLog.detailTitle')}
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
         width={600}
@@ -143,31 +141,31 @@ export default function AuditLogPage() {
             items={[
               {
                 key: 'basic',
-                label: '基本信息',
+                label: t('page.system.auditLog.basicInfo'),
                 children: (
                   <Descriptions column={1} bordered size="small">
-                    <Descriptions.Item label="用户名">{currentRecord.username}</Descriptions.Item>
-                    <Descriptions.Item label="操作类型">
+                    <Descriptions.Item label={t('page.system.auditLog.username')}>{currentRecord.username}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.operationType')}>
                       <Tag color={operationTypeColor[currentRecord.operationType ?? '']}>
-                        {operationTypeMap[currentRecord.operationType ?? ''] ?? currentRecord.operationType}
+                        {t(`page.system.auditLog.opType.${currentRecord.operationType?.toLowerCase()}`)}
                       </Tag>
                     </Descriptions.Item>
-                    <Descriptions.Item label="操作模块">{currentRecord.operationModule}</Descriptions.Item>
-                    <Descriptions.Item label="操作描述">{currentRecord.operationDesc}</Descriptions.Item>
-                    <Descriptions.Item label="请求方法">{currentRecord.requestMethod}</Descriptions.Item>
-                    <Descriptions.Item label="请求URL">{currentRecord.requestUrl}</Descriptions.Item>
-                    <Descriptions.Item label="响应码">{currentRecord.responseCode}</Descriptions.Item>
-                    <Descriptions.Item label="IP地址">{currentRecord.ipAddress}</Descriptions.Item>
-                    <Descriptions.Item label="IP位置">{currentRecord.ipLocation}</Descriptions.Item>
-                    <Descriptions.Item label="执行时长">{currentRecord.executionTime}ms</Descriptions.Item>
-                    <Descriptions.Item label="操作状态">
+                    <Descriptions.Item label={t('page.system.auditLog.operationModule')}>{currentRecord.operationModule}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.operationDesc')}>{currentRecord.operationDesc}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.requestMethod')}>{currentRecord.requestMethod}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.requestUrl')}>{currentRecord.requestUrl}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.responseCode')}>{currentRecord.responseCode}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.ipAddress')}>{currentRecord.ipAddress}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.ipLocation')}>{currentRecord.ipLocation}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.executionTime')}>{currentRecord.executionTime}ms</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.operationStatus')}>
                       <Tag color={currentRecord.status === 1 ? 'success' : 'error'}>
-                        {currentRecord.status === 1 ? '成功' : '失败'}
+                        {currentRecord.status === 1 ? t('page.system.auditLog.success') : t('page.system.auditLog.failure')}
                       </Tag>
                     </Descriptions.Item>
-                    <Descriptions.Item label="操作时间">{currentRecord.createTime}</Descriptions.Item>
+                    <Descriptions.Item label={t('page.system.auditLog.operationTime')}>{currentRecord.createTime}</Descriptions.Item>
                     {currentRecord.errorMessage && (
-                      <Descriptions.Item label="错误信息">
+                      <Descriptions.Item label={t('page.system.auditLog.errorMessage')}>
                         <span style={{ color: '#ff4d4f' }}>{currentRecord.errorMessage}</span>
                       </Descriptions.Item>
                     )}
@@ -176,33 +174,33 @@ export default function AuditLogPage() {
               },
               {
                 key: 'request',
-                label: '请求信息',
+                label: t('page.system.auditLog.requestInfo'),
                 children: (
-                  <Card size="small" title="请求参数" style={{ marginBottom: 16 }}>
+                  <Card size="small" title={t('page.system.auditLog.requestParams')} style={{ marginBottom: 16 }}>
                     <pre style={{ maxHeight: 200, overflow: 'auto', fontSize: 12 }}>
-                      {currentRecord.requestParams ?? '无'}
+                      {currentRecord.requestParams ?? t('common.noData')}
                     </pre>
                   </Card>
                 ),
               },
               {
                 key: 'response',
-                label: '响应信息',
+                label: t('page.system.auditLog.responseInfo'),
                 children: (
-                  <Card size="small" title="响应Body">
+                  <Card size="small" title={t('page.system.auditLog.responseBody')}>
                     <pre style={{ maxHeight: 200, overflow: 'auto', fontSize: 12 }}>
-                      {currentRecord.responseBody ?? '无'}
+                      {currentRecord.responseBody ?? t('common.noData')}
                     </pre>
                   </Card>
                 ),
               },
               {
                 key: 'env',
-                label: '环境信息',
+                label: t('page.system.auditLog.envInfo'),
                 children: (
-                  <Card size="small" title="UserAgent">
+                  <Card size="small" title={t('page.system.auditLog.userAgent')}>
                     <pre style={{ maxHeight: 200, overflow: 'auto', fontSize: 12, wordBreak: 'break-all' }}>
-                      {currentRecord.userAgent ?? '无'}
+                      {currentRecord.userAgent ?? t('common.noData')}
                     </pre>
                   </Card>
                 ),

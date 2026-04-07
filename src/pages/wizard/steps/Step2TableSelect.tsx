@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Card, Table, Button, Space, message, Tag, Popconfirm } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { useWizardStore, TableRelation } from '../../../store/wizardStore'
 import {
   getTables,
@@ -16,6 +17,7 @@ interface TableInfo extends TableDTO {
 }
 
 function Step2TableSelect() {
+  const { t } = useTranslation()
   const {
     datasourceId,
     selectedTables,
@@ -50,7 +52,7 @@ function Step2TableSelect() {
       if (tablesRes.code === 0 && tablesRes.data) {
         setTables(tablesRes.data.map(t => ({ ...t, key: t.tableName })))
       } else {
-        message.error(tablesRes.message || '加载表列表失败')
+        message.error(tablesRes.message || t('page.wizard.step2LoadFailed'))
       }
 
       if (relationsRes.code === 0 && relationsRes.data) {
@@ -68,7 +70,7 @@ function Step2TableSelect() {
         useWizardStore.getState().setTableRelations(relations)
       }
     } catch (error) {
-      message.error('加载表列表失败')
+      message.error(t('page.wizard.step2LoadFailed'))
     } finally {
       setLoading(false)
     }
@@ -78,17 +80,17 @@ function Step2TableSelect() {
     try {
       const res = await createRelation(relation)
       if (res.code === 0) {
-        message.success('创建关联成功')
+        message.success(t('page.system.role.permAssigned'))
         addTableRelation({
           ...relation,
           id: res.data
         })
         setRelationModalVisible(false)
       } else {
-        message.error(res.message || '创建关联失败')
+        message.error(res.message || t('page.wizard.step2CreateRelationFailed'))
       }
     } catch (error) {
-      message.error('创建关联失败')
+      message.error(t('page.wizard.step2CreateRelationFailed'))
     }
   }
 
@@ -98,12 +100,12 @@ function Step2TableSelect() {
         const res = await deleteRelation(relation.id)
         if (res.code === 0) {
           removeTableRelation(index)
-          message.success('删除关联成功')
+          message.success(t('page.wizard.step2DeleteRelationSuccess'))
         } else {
-          message.error(res.message || '删除关联失败')
+          message.error(res.message || t('page.wizard.step2DeleteRelationFailed'))
         }
       } catch (error) {
-        message.error('删除关联失败')
+        message.error(t('page.wizard.step2DeleteRelationFailed'))
       }
     } else {
       removeTableRelation(index)
@@ -112,24 +114,24 @@ function Step2TableSelect() {
 
   const columns = [
     {
-      title: '表名',
+      title: t('page.wizard.step2TableName'),
       dataIndex: 'tableName',
       key: 'tableName',
       width: 200
     },
     {
-      title: '表注释',
+      title: t('page.wizard.step2TableComment'),
       dataIndex: 'tableComment',
       key: 'tableComment'
     },
     {
-      title: '引擎',
+      title: t('page.wizard.step2Engine'),
       dataIndex: 'engine',
       key: 'engine',
       width: 100
     },
     {
-      title: '数据大小',
+      title: t('page.wizard.step2DataSize'),
       dataIndex: 'dataLength',
       key: 'dataLength',
       width: 120,
@@ -146,16 +148,16 @@ function Step2TableSelect() {
   return (
     <div>
       <Card
-        title="选择要管理的表（支持多选）"
+        title={t('page.wizard.step2SelectTable')}
         extra={
           <Space>
-            <span>已选 {selectedTables.length} 张表</span>
+            <span>{t('page.wizard.step2SelectedCount', { count: selectedTables.length })}</span>
             <Button
               type="primary"
               onClick={() => setRelationModalVisible(true)}
               disabled={selectedTables.length === 0}
             >
-              配置关联
+              {t('page.wizard.step2ConfigRelation')}
             </Button>
           </Space>
         }
@@ -184,7 +186,7 @@ function Step2TableSelect() {
 
       {/* 已配置的关联关系 */}
       {tableRelations.length > 0 && (
-        <Card title="已配置的表关联" style={{ marginTop: 16 }}>
+        <Card title={t('page.wizard.step2ConfiguredRelations')} style={{ marginTop: 16 }}>
           {tableRelations.map((relation, index) => (
             <div
               key={index}
@@ -212,13 +214,13 @@ function Step2TableSelect() {
               )}
               <div style={{ flex: 1 }} />
               <Popconfirm
-                title="确认删除此关联？"
+                title={t('page.wizard.step2ConfirmDeleteRelation')}
                 onConfirm={() => handleRelationDelete(index, relation)}
-                okText="确认"
-                cancelText="取消"
+                okText={t('common.confirm')}
+                cancelText={t('common.cancel')}
               >
                 <Button type="link" danger size="small">
-                  删除
+                  {t('page.wizard.step2Delete')}
                 </Button>
               </Popconfirm>
             </div>

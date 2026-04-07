@@ -2,62 +2,64 @@ import CustomForm from '@/components/common/form'
 import type { Form } from '@/types'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { definePageMeta } from '@/hooks'
+import { useTranslation } from 'react-i18next'
 
-definePageMeta({ path: 'demoForm', title: 'demoForm' })
+definePageMeta({ path: 'demoForm', title: 'page.demoForm.title' })
 
 export default function DemoForm() {
     const { title } = usePageMeta()
+    const { t } = useTranslation()
     const columns: Form.BaseFormItemConfig[] = [
         {
-            title: '姓名',
+            title: t('page.demoForm.field.name'),
             field: 'name',
             type: 'input',
             rules: [
                 {
                     required: true,
-                    message: '请输入姓名'
+                    message: t('page.demoForm.validation.nameRequired')
                 }
             ]
         },
         {
-            title: 'value',
+            title: t('page.demoForm.field.value'),
             field: 'value',
             children: [
                 {
-                    title: 'value1',
+                    title: t('page.demoForm.field.value1'),
                     field: 'value1',
                     type: 'input'
                 },
                 {
-                    title: 'value2',
+                    title: t('page.demoForm.field.value2'),
                     field: 'value2',
                     type: 'input'
                 },
                 {
-                    title: 'value3',
+                    title: t('page.demoForm.field.value3'),
                     field: 'value3',
                     children: [
                         {
-                            title: 'value31',
+                            title: t('page.demoForm.field.value31'),
                             field: 'value31',
                             type: 'input'
                         },
                         {
-                            title: 'value33',
+                            title: t('page.demoForm.field.value33'),
                             field: 'value33',
                             type: 'input'
                         },
                         {
-                            title: 'value32',
+                            title: t('page.demoForm.field.value32'),
                             field: 'value32',
                             children: [
                                 {
-                                    title: 'value321',
+                                    title: t('page.demoForm.field.value321'),
                                     field: 'value321',
                                     type: 'input'
                                 },
                                 {
-                                    title: 'value322',
+                                    title: t('page.demoForm.field.value322'),
                                     field: 'value322',
                                     type: 'dateTime'
                                 }

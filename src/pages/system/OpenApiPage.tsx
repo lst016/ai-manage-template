@@ -9,8 +9,9 @@ import type { ColumnsType } from 'antd/es/table'
 import { definePageMeta } from '@/hooks'
 import { getApiKeys, createApiKey, deleteApiKey, toggleApiKey } from '@/api/openApi'
 import type { ApiKey } from '@/api/openApi'
+import { useTranslation } from 'react-i18next'
 
-definePageMeta({ path: 'system/openApi', title: 'Open API', parent: 'system', isMenu: true })
+definePageMeta({ path: 'system/openApi', title: 'page.system.openApi.title', parent: 'system', isMenu: true })
 
 export default function OpenApiPage() {
   const [dataSource, setDataSource] = useState<ApiKey[]>([])
@@ -20,6 +21,7 @@ export default function OpenApiPage() {
   const [createLoading, setCreateLoading] = useState(false)
   const [revealedKeys, setRevealedKeys] = useState<Set<number>>(new Set())
   const [keyCreatedInfo, setKeyCreatedInfo] = useState<{ apiKey: string; secret: string } | null>(null)
+  const { t } = useTranslation()
 
   // 加载 API Key 列表
   useEffect(() => {
@@ -34,8 +36,8 @@ export default function OpenApiPage() {
         setDataSource(res as unknown as ApiKey[])
       }
     } catch (err) {
-      console.error('加载 API Key 列表失败:', err)
-      message.error('加载 API Key 列表失败')
+      console.error(t('page.system.openApi.loadFailed'), err)
+      message.error(t('common.error'))
     } finally {
       setLoading(false)
     }
@@ -44,7 +46,7 @@ export default function OpenApiPage() {
   // 创建 API Key
   const handleCreate = async () => {
     if (!createName.trim()) {
-      message.warning('请输入名称')
+      message.warning(t('page.system.openApi.pleaseInputName'))
       return
     }
     try {
@@ -52,7 +54,7 @@ export default function OpenApiPage() {
       const res = await createApiKey({ name: createName.trim(), rateLimit: 100 })
       if (res) {
         const newKey = res as unknown as ApiKey & { secret: string }
-        message.success('创建成功，请妥善保存 Key 和 Secret')
+        message.success(t('page.system.openApi.createSuccess'))
         // 显示创建的 Key 和 Secret
         setKeyCreatedInfo({
           apiKey: newKey.apiKey || '',
@@ -63,7 +65,7 @@ export default function OpenApiPage() {
         loadApiKeys()
       }
     } catch (err) {
-      console.error('创建 API Key 失败:', err)
+      console.error(t('page.system.openApi.createFailed'), err)
     } finally {
       setCreateLoading(false)
     }
@@ -74,9 +76,9 @@ export default function OpenApiPage() {
     try {
       await deleteApiKey(id)
       setDataSource(prev => prev.filter(item => item.id !== id))
-      message.success('删除成功')
+      message.success(t('common.success'))
     } catch (err) {
-      console.error('删除 API Key 失败:', err)
+      console.error(t('page.system.openApi.deleteFailed'), err)
     }
   }
 
@@ -87,18 +89,18 @@ export default function OpenApiPage() {
       setDataSource(prev => prev.map(item => 
         item.id === id ? { ...item, isEnabled: checked } : item
       ))
-      message.success(checked ? '已启用' : '已禁用')
+      message.success(checked ? t('page.system.openApi.enabled') : t('page.system.openApi.disabled'))
     } catch (err) {
-      console.error('切换状态失败:', err)
+      console.error(t('page.system.openApi.toggleFailed'), err)
     }
   }
 
   // 复制到剪贴板
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text).then(() => {
-      message.success(`${label} 已复制到剪贴板`)
+      message.success(`${label} ${t('common.copySuccess')}`)
     }).catch(() => {
-      message.error('复制失败')
+      message.error(t('common.copyFailed'))
     })
   }
 
@@ -123,7 +125,7 @@ export default function OpenApiPage() {
 
   const columns: ColumnsType<ApiKey> = [
     {
-      title: 'Key',
+      title: t('page.system.openApi.key'),
       dataIndex: 'apiKey',
       key: 'apiKey',
       width: 200,
@@ -134,7 +136,7 @@ export default function OpenApiPage() {
         return (
           <Space>
             <span style={{ fontFamily: 'monospace' }}>{displayKey}</span>
-            <Tooltip title={isRevealed ? '隐藏' : '显示'}>
+            <Tooltip title={isRevealed ? t('page.system.openApi.hide') : t('page.system.openApi.show')}>
               <Button 
                 size="small" 
                 type="text" 
@@ -142,7 +144,7 @@ export default function OpenApiPage() {
                 onClick={() => toggleReveal(record.id!)}
               />
             </Tooltip>
-            <Tooltip title="复制">
+            <Tooltip title={t('page.system.openApi.copy')}>
               <Button 
                 size="small" 
                 type="text" 
@@ -154,12 +156,12 @@ export default function OpenApiPage() {
         )
       }
     },
-    { title: '名称', dataIndex: 'name', key: 'name', width: 150, ellipsis: true },
-    { title: '限流', dataIndex: 'rateLimit', key: 'rateLimit', width: 120, 
-      render: (v: number) => <Tag color="blue">{v || 100} 次/分钟</Tag>
+    { title: t('page.system.openApi.name'), dataIndex: 'name', key: 'name', width: 150, ellipsis: true },
+    { title: t('page.system.openApi.rateLimit'), dataIndex: 'rateLimit', key: 'rateLimit', width: 120, 
+      render: (v: number) => <Tag color="blue">{v || 100} {t('page.system.openApi.perMinute')}</Tag>
     },
     {
-      title: '状态',
+      title: t('page.system.openApi.status'),
       dataIndex: 'isEnabled',
       key: 'isEnabled',
       width: 100,
@@ -167,24 +169,24 @@ export default function OpenApiPage() {
         <Switch
           checked={isEnabled}
           onChange={(checked) => handleToggle(record.id!, checked)}
-          checkedChildren="启用"
-          unCheckedChildren="禁用"
+          checkedChildren={t('page.system.openApi.enable')}
+          unCheckedChildren={t('page.system.openApi.disable')}
         />
       ),
     },
-    { title: '创建时间', dataIndex: 'createdAt', key: 'createdAt', width: 180 },
+    { title: t('page.system.openApi.createdAt'), dataIndex: 'createdAt', key: 'createdAt', width: 180 },
     {
-      title: '操作',
+      title: t('common.operation'),
       key: 'actions',
       width: 100,
       render: (_, record) => (
         <Popconfirm
-          title="确认删除此 API Key？"
+          title={t('page.system.openApi.confirmDelete')}
           onConfirm={() => handleDelete(record.id!)}
-          okText="确认"
-          cancelText="取消"
+          okText={t('common.confirm')}
+          cancelText={t('common.cancel')}
         >
-          <Tooltip title="删除">
+          <Tooltip title={t('common.delete')}>
             <Button size="small" danger icon={<DeleteOutlined />} />
           </Tooltip>
         </Popconfirm>
@@ -195,10 +197,10 @@ export default function OpenApiPage() {
   return (
     <div style={{ padding: 16 }}>
       <Card 
-        title="Open API 管理"
+        title={t('page.system.openApi.title')}
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateModalOpen(true)}>
-            创建 Key
+            {t('page.system.openApi.createKey')}
           </Button>
         }
       >
@@ -214,7 +216,7 @@ export default function OpenApiPage() {
 
       {/* 创建 API Key 弹窗 */}
       <Modal
-        title="创建 API Key"
+        title={t('page.system.openApi.createApiKey')}
         open={createModalOpen}
         onOk={handleCreate}
         onCancel={() => {
@@ -222,42 +224,42 @@ export default function OpenApiPage() {
           setCreateName('')
         }}
         confirmLoading={createLoading}
-        okText="创建"
-        cancelText="取消"
+        okText={t('page.system.openApi.create')}
+        cancelText={t('common.cancel')}
       >
         <div style={{ padding: '16px 0' }}>
-          <label style={{ display: 'block', marginBottom: 8 }}>名称</label>
+          <label style={{ display: 'block', marginBottom: 8 }}>{t('page.system.openApi.name')}</label>
           <Input
-            placeholder="请输入 API Key 名称"
+            placeholder={t('page.system.openApi.pleaseInputName')}
             value={createName}
             onChange={(e) => setCreateName(e.target.value)}
             onPressEnter={handleCreate}
           />
           <p style={{ marginTop: 8, color: '#888', fontSize: 12 }}>
-            创建后将显示 Key 和 Secret，请妥善保存
+            {t('page.system.openApi.pleaseSave')}
           </p>
         </div>
       </Modal>
 
       {/* API Key 创建成功显示抽屉 */}
       <ConfirmSlideover
-        title="API Key 创建成功"
+        title={t('page.system.openApi.createSuccessTitle')}
         open={!!keyCreatedInfo}
         onOpenChange={(open) => !open && setKeyCreatedInfo(null)}
-        confirmText="关闭"
+        confirmText={t('common.close')}
         confirmLoading={false}
         onConfirm={() => setKeyCreatedInfo(null)}
         onCancel={() => setKeyCreatedInfo(null)}
         footer={
           <Button type="primary" block onClick={() => setKeyCreatedInfo(null)}>
-            关闭
+            {t('common.close')}
           </Button>
         }
       >
         {keyCreatedInfo && (
           <div>
             <p style={{ marginBottom: 12 }}>
-              <strong>Key:</strong>
+              <strong>{t('page.system.openApi.key')}:</strong>
             </p>
             <Typography.Paragraph
               copyable={{ text: keyCreatedInfo.apiKey }}
@@ -266,7 +268,7 @@ export default function OpenApiPage() {
               {keyCreatedInfo.apiKey}
             </Typography.Paragraph>
             <p style={{ marginBottom: 12 }}>
-              <strong>Secret:</strong>
+              <strong>{t('page.system.openApi.secret')}:</strong>
             </p>
             <Input.Password
               value={keyCreatedInfo.secret}
