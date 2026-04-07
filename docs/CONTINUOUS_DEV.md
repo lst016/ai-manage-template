@@ -1,15 +1,15 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V17.0 ✅ 全部完成
-- **下个版本:** V18.0 🚧 规划中
-- **上次执行:** 2026-04-07 18:12 - V17.0 验收测试完成
+- **当前版本:** V18.0 ✅ 全部完成
+- **下个版本:** V19.0 🚧 规划中
+- **上次执行:** 2026-04-07 19:13 - V18.0 验收测试完成
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
 - **检查结果:** V16.0 AI增强功能验收通过，后端/前端编译成功
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -638,3 +638,62 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Commit | 描述 | 时间 |
 |--------|------|------|
 | (见上方各版本 commit) | feat(V1.1→V16.0): AI 对话界面 + 条件推送 + 搜索/列动态化 | 2026-04-05~07 |
+
+---
+
+## ✅ V18.0 报告调度 + 数据导入 (2026-04-07 19:13)
+
+### 功能范围
+- 报告定时调度 - 定时生成 AI 报告并推送
+- CSV/Excel 智能导入 - AI 自动识别列映射
+- 导入预览 + 映射编辑器
+- 后端队列化处理（异步导入）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V18.0 规划 | ✅ |
+| Phase 2 | 报告定时调度后端 | ✅ |
+| Phase 3 | CSV/Excel 导入前端 | ✅ |
+| Phase 4 | 导入映射编辑器 | ✅ |
+| Phase 5 | 验收测试 | ✅ |
+
+### 已完成: 后端 (9个文件)
+- [x] `AsyncConfig.java` - 异步配置
+- [x] `ImportController.java` - 导入 REST API
+- [x] `ReportScheduleController.java` - 调度 REST API
+- [x] `ImportTask.java` - 导入任务实体
+- [x] `ReportSchedule.java` - 报告调度实体
+- [x] `ImportTaskRepository.java`
+- [x] `ReportScheduleRepository.java`
+- [x] `ImportService.java` - 文件解析 + 数据导入
+- [x] `ReportScheduleService.java` - 报告调度服务
+- [x] `sql/v18.0-import-schedule.sql` - 建表SQL
+
+### 已完成: 前端 (5个文件)
+- [x] `pages/tools/ImportPage.tsx` - 导入管理页面
+- [x] `pages/tools/ReportSchedulePage.tsx` - 报告调度页面
+- [x] `components/common/MappingEditor.tsx` - 映射编辑器
+- [x] `api/import.ts` - 导入 API
+- [x] `api/reportSchedule.ts` - 调度 API
+- [x] `routes/index.tsx` - 添加路由
+- [x] `Sidebar.tsx` - 添加菜单项
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 调度列表 | GET /api/report-schedule/list | ✅ [] |
+| 创建调度 | POST /api/report-schedule/create | ✅ 返回ID=1 |
+| 导入任务创建 | POST /api/import/create | ✅ 返回ID=1 |
+| 导入进度 | GET /api/import/progress/1 | ✅ PROCESSING |
+| 健康检查 | GET /api/health | ✅ UP |
+
+### 编译验收
+- [x] 后端 `mvn package` ✅ (JAR: ai-manage-backend-1.0.0-SNAPSHOT.jar)
+- [x] 前端 `pnpm run build` ✅ (9.79s)
+- [x] 数据库: sys_import_task + sys_report_schedule 表创建 ✅
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| ddb526f | feat(V18.0): 报告调度 + CSV/Excel智能导入 | 2026-04-07 19:13 |
