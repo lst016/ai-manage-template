@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS sys_import_task (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    task_name VARCHAR(255) NOT NULL COMMENT '任务名称',
+    table_name VARCHAR(128) NOT NULL COMMENT '目标表名',
+    file_name VARCHAR(255) COMMENT '原始文件名',
+    file_path VARCHAR(512) COMMENT '文件存储路径',
+    mapping_config TEXT COMMENT '列映射配置JSON',
+    status VARCHAR(32) DEFAULT 'PENDING' COMMENT 'PENDING/PROCESSING/COMPLETED/FAILED',
+    total_rows INT DEFAULT 0 COMMENT '总行数',
+    imported_rows INT DEFAULT 0 COMMENT '已导入行数',
+    error_message TEXT COMMENT '错误信息',
+    created_by BIGINT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sys_report_schedule (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    schedule_name VARCHAR(255) NOT NULL COMMENT '调度名称',
+    table_name VARCHAR(128) NOT NULL COMMENT '报告表名',
+    cron_expr VARCHAR(64) COMMENT 'Cron表达式',
+    enabled BOOLEAN DEFAULT TRUE,
+    notification_channel VARCHAR(32) DEFAULT 'SYSTEM' COMMENT 'SYSTEM/EMAIL/WECHAT',
+    created_by BIGINT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);

@@ -19,6 +19,8 @@ import TenantPage from '../pages/system/tenant'
 import RolePage from '../pages/system/role'
 import PermissionPage from '../pages/system/permission'
 import DashboardPage from '../pages/dashboard/DashboardPage'
+import ImportPage from '../pages/tools/ImportPage'
+import ReportSchedulePage from '../pages/tools/ReportSchedulePage'
 
 // 路由配置
 const routes = [
@@ -114,6 +116,18 @@ const routes = [
   {
     path: '/dashboard',
     component: DashboardPage,
+    layout: AppLayout
+  },
+  // 数据导入
+  {
+    path: '/tools/import',
+    component: ImportPage,
+    layout: AppLayout
+  },
+  // 报告调度
+  {
+    path: '/tools/report-schedule',
+    component: ReportSchedulePage,
     layout: AppLayout
   }
 ]

@@ -19,7 +19,8 @@ import {
   TeamOutlined,
   SafetyOutlined,
   LockOutlined,
-  DashboardOutlined
+  DashboardOutlined,
+  UploadOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -118,6 +119,16 @@ const menuItems = [
         key: '/system/permission',
         icon: <LockOutlined />,
         label: '权限管理'
+      },
+      {
+        key: '/tools/import',
+        icon: <UploadOutlined />,
+        label: '数据导入'
+      },
+      {
+        key: '/tools/report-schedule',
+        icon: <ScheduleOutlined />,
+        label: '报告调度'
       }
     ]
   }
