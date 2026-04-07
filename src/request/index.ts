@@ -47,6 +47,8 @@ request.interceptors.response.use(
     handleFetchError(url)
     if (err.response?.status === 401) {
       toWooLoginPage()
+      message.error(window.__USE_EN__ ? 'Unauthorized, redirecting...' : '无权限，跳转登录页')
+      window.location.href = '/login'
     }
     message.error(err.message ?? '请求错误')
     return Promise.reject(err)

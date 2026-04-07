@@ -71,7 +71,7 @@ function Header() {
 
   const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
     if (key === 'logout') {
-      console.log('logout')
+
     }
   }
 

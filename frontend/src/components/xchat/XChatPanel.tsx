@@ -264,7 +264,7 @@ export default function XChatPanel({
 
   // 处理反馈提交
   const handleFeedbackSubmit = (feedbackId: number) => {
-    console.log('反馈已提交，ID:', feedbackId)
+
   }
 
   // 处理反馈关闭

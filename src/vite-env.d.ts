@@ -1,5 +1,9 @@
 /// <reference types="vite/client" />
 
+interface Window {
+  __USE_EN__?: boolean;
+}
+
 interface ImportMetaEnv {
   readonly VITE_APP_ENV: 'dev' | 'test' | 'prod'
   readonly VITE_APP_API_BASE: string

@@ -5,6 +5,7 @@ import zhCN from 'antd/locale/zh_CN'
 import enUS from 'antd/locale/en_US'
 import { useTranslation } from 'react-i18next'
 import App from './App'
+import ErrorBoundary from '@/components/common/ErrorBoundary'
 import './i18n'
 import './index.css'
 import { useTheme } from '@/hooks/useTheme'
@@ -61,9 +62,11 @@ function AppWithLocale() {
   const { i18n } = useTranslation()
   const { antdTheme } = useTheme()
   return (
-    <ConfigProvider locale={antdLocales[i18n.language] ?? zhCN} theme={antdTheme}>
-      <App />
-    </ConfigProvider>
+    <ErrorBoundary>
+      <ConfigProvider locale={antdLocales[i18n.language] ?? zhCN} theme={antdTheme}>
+        <App />
+      </ConfigProvider>
+    </ErrorBoundary>
   )
 }
 
