@@ -1,3 +1,5 @@
+import DynamicTablePage from '../pages/aiDynamic'
+
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
 import BlankLayout from '../layouts/BlankLayout'
@@ -37,7 +39,7 @@ const routes = [
   },
   {
     path: '/aiDynamic',
-    component: () => <div>AI Dynamic Page</div>,
+    component: DynamicTablePage,
     layout: AppLayout
   },
   {
