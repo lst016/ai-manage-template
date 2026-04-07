@@ -32,9 +32,21 @@ const menuItems = [
     label: '首页'
   },
   {
-    key: '/dashboard',
+    key: 'dashboard',
     icon: <DashboardOutlined />,
-    label: '智能仪表盘'
+    label: '仪表盘',
+    children: [
+      {
+        key: '/dashboard',
+        icon: <DashboardOutlined />,
+        label: '概览'
+      },
+      {
+        key: '/dashboard/builder',
+        icon: <AppstoreAddOutlined />,
+        label: '构建仪表盘'
+      }
+    ]
   },
   {
     key: '/wizard',

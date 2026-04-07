@@ -19,6 +19,8 @@ import TenantPage from '../pages/system/tenant'
 import RolePage from '../pages/system/role'
 import PermissionPage from '../pages/system/permission'
 import DashboardPage from '../pages/dashboard/DashboardPage'
+import BuilderPage from '../pages/dashboard/BuilderPage'
+import ViewPage from '../pages/dashboard/ViewPage'
 import ImportPage from '../pages/tools/ImportPage'
 import ReportSchedulePage from '../pages/tools/ReportSchedulePage'
 
@@ -112,10 +114,22 @@ const routes = [
     component: PermissionPage,
     layout: AppLayout
   },
-  // AI 智能仪表盘
+  // AI 智能仪表盘 - 概览
   {
     path: '/dashboard',
     component: DashboardPage,
+    layout: AppLayout
+  },
+  // 仪表盘构建
+  {
+    path: '/dashboard/builder/:id?',
+    component: BuilderPage,
+    layout: AppLayout
+  },
+  // 仪表盘查看
+  {
+    path: '/dashboard/view/:id',
+    component: ViewPage,
     layout: AppLayout
   },
   // 数据导入
