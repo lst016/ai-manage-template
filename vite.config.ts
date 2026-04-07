@@ -27,11 +27,14 @@ export default defineConfig(() => {
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-            'vendor-antd': ['antd', '@ant-design/icons', '@ant-design/x', '@ant-design/pro-components'],
-            'vendor-echarts': ['echarts', 'echarts-for-react', 'zrender'],
-            'vendor-utils': ['axios', 'dayjs', 'zustand', 'i18next', 'react-i18next'],
+          manualChunks: (id) => {
+            if (id.includes('node_modules/@ant-design/pro-components')) return 'vendor-pro'
+            if (id.includes('node_modules/antd') && !id.includes('@ant-design/pro-components')) return 'vendor-antd-core'
+            if (id.includes('node_modules/@ant-design/icons')) return 'vendor-antd-icons'
+            if (id.includes('node_modules/@ant-design/x')) return 'vendor-antd-x'
+            if (id.includes('node_modules/echarts')) return 'vendor-echarts'
+            if (id.includes('node_modules/react')) return 'vendor-react'
+            if (id.includes('node_modules/zustand') || id.includes('node_modules/i18next') || id.includes('node_modules/axios') || id.includes('node_modules/dayjs')) return 'vendor-utils'
           }
         }
       }

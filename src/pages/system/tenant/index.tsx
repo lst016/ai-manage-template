@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { Table, Button, Space, Tag, Switch, Popconfirm, message, Tooltip } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
+import { useTranslation } from 'react-i18next'
 import FormDialog from '@/components/common/formDialog'
 import type { FormDialogRef } from '@/components/common/formDialog'
 import type { Form as FormTypes } from '@/types'
@@ -42,37 +43,38 @@ const mockList: Tenant[] = [
   },
 ]
 
-const tenantTypeMap: Record<number, string> = { 1: '自建', 2: 'SaaS' }
+const tenantTypeLabels: Record<number, string> = { 1: 'selfBuilt', 2: 'saas' }
 const tenantTypeColor: Record<number, string> = { 1: 'blue', 2: 'green' }
 
-const formColumns: FormTypes.BaseFormItemConfig[] = [
-  { title: '租户编码', field: 'tenantCode', type: 'input',
-    rules: [{ required: true, message: '请输入租户编码' }],
-    attrs: { placeholder: '请输入租户编码' } },
-  { title: '租户名称', field: 'tenantName', type: 'input',
-    rules: [{ required: true, message: '请输入租户名称' }],
-    attrs: { placeholder: '请输入租户名称' } },
-  { title: '租户类型', field: 'tenantType', type: 'select',
-    rules: [{ required: true, message: '请选择租户类型' }],
-    attrs: { extra: { type: 'constant', key: 'tenantType' }, placeholder: '请选择租户类型' } },
-  { title: '联系人', field: 'contactUser', type: 'input',
-    attrs: { placeholder: '请输入联系人' } },
-  { title: '联系电话', field: 'contactPhone', type: 'input',
-    attrs: { placeholder: '请输入联系电话' } },
-  { title: '联系邮箱', field: 'contactEmail', type: 'input',
-    attrs: { placeholder: '请输入联系邮箱' } },
-  { title: '到期时间', field: 'expireTime', type: 'dateTime' },
-  { title: '最大用户数', field: 'maxUsers', type: 'input',
-    attrs: { type: 'number', placeholder: '请输入最大用户数' } },
-  { title: '数据配额(GB)', field: 'dataQuota', type: 'input',
-    attrs: { type: 'number', placeholder: '请输入数据配额' } },
-]
-
 export default function TenantManagement() {
+  const { t } = useTranslation()
   const [dataSource, setDataSource] = useState<Tenant[]>(mockList)
   const [formOpen, setFormOpen] = useState(false)
   const [editingRecord, setEditingRecord] = useState<Tenant | null>(null)
   const formRef = useRef<FormDialogRef>(null)
+
+  const formColumns: FormTypes.BaseFormItemConfig[] = [
+    { title: t('page.system.tenant.tenantCode'), field: 'tenantCode', type: 'input',
+      rules: [{ required: true, message: t('formRules.fieldRequired') }],
+      attrs: { placeholder: t('page.system.tenant.tenantCode') } },
+    { title: t('page.system.tenant.tenantName'), field: 'tenantName', type: 'input',
+      rules: [{ required: true, message: t('formRules.fieldRequired') }],
+      attrs: { placeholder: t('page.system.tenant.tenantName') } },
+    { title: t('page.system.tenant.tenantType'), field: 'tenantType', type: 'select',
+      rules: [{ required: true, message: t('formRules.fieldRequired') }],
+      attrs: { extra: { type: 'constant', key: 'tenantType' }, placeholder: t('page.system.tenant.tenantType') } },
+    { title: t('page.system.tenant.contact'), field: 'contactUser', type: 'input',
+      attrs: { placeholder: t('page.system.tenant.contact') } },
+    { title: t('page.system.tenant.contactPhone'), field: 'contactPhone', type: 'input',
+      attrs: { placeholder: t('page.system.tenant.contactPhone') } },
+    { title: t('page.system.tenant.contactEmail'), field: 'contactEmail', type: 'input',
+      attrs: { placeholder: t('page.system.tenant.contactEmail') } },
+    { title: t('page.system.tenant.expireTime'), field: 'expireTime', type: 'dateTime' },
+    { title: t('page.system.tenant.maxUsers'), field: 'maxUsers', type: 'input',
+      attrs: { type: 'number', placeholder: t('page.system.tenant.maxUsers') } },
+    { title: t('page.system.tenant.dataQuota'), field: 'dataQuota', type: 'input',
+      attrs: { type: 'number', placeholder: t('page.system.tenant.dataQuota') } },
+  ]
 
   const handleOpenForm = (record?: Tenant) => {
     setEditingRecord(record ?? null)
@@ -85,12 +87,12 @@ export default function TenantManagement() {
         const updated = { ...editingRecord, ...data } as Tenant
         await updateTenant(updated)
         setDataSource((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
-        message.success('更新成功')
+        message.success(t('page.system.tenant.updateSuccess'))
       } else {
         const newItem = { ...data, id: Date.now() } as Tenant
         await updateTenant(newItem)
         setDataSource((prev) => [newItem, ...prev])
-        message.success('创建成功')
+        message.success(t('page.system.tenant.createSuccess'))
       }
       close()
       setFormOpen(false)
@@ -103,7 +105,7 @@ export default function TenantManagement() {
     try {
       await deleteTenant(id)
       setDataSource((prev) => prev.filter((item) => item.id !== id))
-      message.success('删除成功')
+      message.success(t('page.system.tenant.deleteSuccess'))
     } catch {
       // error handled by interceptor
     }
@@ -115,54 +117,54 @@ export default function TenantManagement() {
       setDataSource((prev) =>
         prev.map((item) => (item.id === id ? { ...item, status: checked ? 1 : 0 } : item))
       )
-      message.success('状态更新成功')
+      message.success(t('page.system.tenant.updateSuccess'))
     } catch {
       // error handled by interceptor
     }
   }
 
   const columns: ColumnsType<Tenant> = [
-    { title: '租户编码', dataIndex: 'tenantCode', width: 140, ellipsis: true },
-    { title: '租户名称', dataIndex: 'tenantName', width: 160, ellipsis: true },
+    { title: t('page.system.tenant.tenantCode'), dataIndex: 'tenantCode', width: 140, ellipsis: true },
+    { title: t('page.system.tenant.tenantName'), dataIndex: 'tenantName', width: 160, ellipsis: true },
     {
-      title: '租户类型', dataIndex: 'tenantType', width: 100,
+      title: t('page.system.tenant.tenantType'), dataIndex: 'tenantType', width: 100,
       render: (_, record) => (
         <Tag color={tenantTypeColor[record.tenantType]}>
-          {tenantTypeMap[record.tenantType] ?? record.tenantType}
+          {tenantTypeLabels[record.tenantType] ? t(`page.system.tenant.${tenantTypeLabels[record.tenantType]}`) : record.tenantType}
         </Tag>
       ),
     },
     {
-      title: '状态', dataIndex: 'status', width: 100,
+      title: t('page.system.tenant.status'), dataIndex: 'status', width: 100,
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
           onChange={(checked) => handleStatusChange(record.id!, checked)}
-          checkedChildren="启用"
-          unCheckedChildren="禁用"
+          checkedChildren={t('page.system.tenant.enable')}
+          unCheckedChildren={t('page.system.tenant.disable')}
         />
       ),
     },
-    { title: '联系人', dataIndex: 'contactUser', width: 120 },
-    { title: '联系电话', dataIndex: 'contactPhone', width: 140 },
-    { title: '联系邮箱', dataIndex: 'contactEmail', width: 180, ellipsis: true },
-    { title: '到期时间', dataIndex: 'expireTime', width: 120 },
-    { title: '最大用户', dataIndex: 'maxUsers', width: 100 },
-    { title: '数据配额(GB)', dataIndex: 'dataQuota', width: 110 },
+    { title: t('page.system.tenant.contact'), dataIndex: 'contactUser', width: 120 },
+    { title: t('page.system.tenant.contactPhone'), dataIndex: 'contactPhone', width: 140 },
+    { title: t('page.system.tenant.contactEmail'), dataIndex: 'contactEmail', width: 180, ellipsis: true },
+    { title: t('page.system.tenant.expireTime'), dataIndex: 'expireTime', width: 120 },
+    { title: t('page.system.tenant.maxUsers'), dataIndex: 'maxUsers', width: 100 },
+    { title: t('page.system.tenant.dataQuota'), dataIndex: 'dataQuota', width: 110 },
     {
-      title: '操作', width: 150, fixed: 'right',
+      title: t('common.operation') || '操作', width: 150, fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="编辑">
+          <Tooltip title={t('common.edit')}>
             <Button size="small" icon={<EditOutlined />} onClick={() => handleOpenForm(record)} />
           </Tooltip>
           <Popconfirm
-            title="确认删除此租户？"
+            title={t('page.system.tenant.confirmDelete')}
             onConfirm={() => handleDelete(record.id!)}
-            okText="确认"
-            cancelText="取消"
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
           >
-            <Tooltip title="删除">
+            <Tooltip title={t('common.delete')}>
               <Button size="small" danger icon={<DeleteOutlined />} />
             </Tooltip>
           </Popconfirm>
@@ -175,7 +177,7 @@ export default function TenantManagement() {
     <div style={{ height: '100%', padding: 16 }}>
       <div style={{ marginBottom: 12, textAlign: 'right' }}>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenForm()}>
-          新增租户
+          {t('page.system.tenant.addTenant')}
         </Button>
       </div>
       <Table<Tenant>
@@ -193,7 +195,7 @@ export default function TenantManagement() {
           setFormOpen(open)
           if (!open) setEditingRecord(null)
         }}
-        title={editingRecord ? '编辑租户' : '新增租户'}
+        title={editingRecord ? t('page.system.tenant.editTenant') : t('page.system.tenant.addTenant')}
         columns={formColumns}
         defaultValues={editingRecord as unknown as Record<string, unknown>}
         confirmCallback={handleFormConfirm}

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { Table, Button, Space, Tag, Switch, Popconfirm, message, Tooltip, Tree, Drawer } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined, EditOutlined, DeleteOutlined, SettingOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import FormDialog from '@/components/common/formDialog'
 import type { FormDialogRef } from '@/components/common/formDialog'
 import type { Form as FormTypes } from '@/types'
@@ -18,9 +19,9 @@ const mockRoles: Role[] = [
   { id: 3, roleCode: 'USER', roleName: '普通用户', roleType: 2, tenantId: 1, status: 0, roleSort: 3, dataScope: 3, description: '普通用户角色' },
 ]
 
-const roleTypeMap: Record<number, string> = { 1: '系统角色', 2: '租户角色' }
+const roleTypeLabels: Record<number, string> = { 1: 'systemRole', 2: 'tenantRole' }
 const roleTypeColor: Record<number, string> = { 1: 'red', 2: 'blue' }
-const dataScopeMap: Record<number, string> = { 1: '全部数据', 2: '本部门数据', 3: '仅本人数据' }
+const dataScopeLabels: Record<number, string> = { 1: 'allData', 2: 'deptData', 3: 'ownData' }
 
 // 模拟菜单树
 const mockMenuTree = [
@@ -39,26 +40,8 @@ const mockMenuTree = [
   ]},
 ]
 
-const formColumns: FormTypes.BaseFormItemConfig[] = [
-  { title: '角色编码', field: 'roleCode', type: 'input',
-    rules: [{ required: true, message: '请输入角色编码' }],
-    attrs: { placeholder: '请输入角色编码' } },
-  { title: '角色名称', field: 'roleName', type: 'input',
-    rules: [{ required: true, message: '请输入角色名称' }],
-    attrs: { placeholder: '请输入角色名称' } },
-  { title: '角色类型', field: 'roleType', type: 'select',
-    rules: [{ required: true, message: '请选择角色类型' }],
-    attrs: { extra: { type: 'constant', key: 'roleType' }, placeholder: '请选择角色类型' } },
-  { title: '数据范围', field: 'dataScope', type: 'select',
-    rules: [{ required: true, message: '请选择数据范围' }],
-    attrs: { extra: { type: 'constant', key: 'dataScope' }, placeholder: '请选择数据范围' } },
-  { title: '排序', field: 'roleSort', type: 'input',
-    attrs: { type: 'number', placeholder: '请输入排序号' } },
-  { title: '描述', field: 'description', type: 'input',
-    attrs: { type: 'textarea', placeholder: '请输入角色描述', rows: 3 } },
-]
-
 export default function RoleManagement() {
+  const { t } = useTranslation()
   const [dataSource, setDataSource] = useState<Role[]>(mockRoles)
   const [formOpen, setFormOpen] = useState(false)
   const [editingRecord, setEditingRecord] = useState<Role | null>(null)
@@ -66,6 +49,25 @@ export default function RoleManagement() {
   const [currentRoleId, setCurrentRoleId] = useState<number | null>(null)
   const [selectedPerms, setSelectedPerms] = useState<string[]>([])
   const formRef = useRef<FormDialogRef>(null)
+
+  const formColumns: FormTypes.BaseFormItemConfig[] = [
+    { title: t('page.system.role.roleCode'), field: 'roleCode', type: 'input',
+      rules: [{ required: true, message: t('formRules.fieldRequired') }],
+      attrs: { placeholder: t('page.system.role.roleCode') } },
+    { title: t('page.system.role.roleName'), field: 'roleName', type: 'input',
+      rules: [{ required: true, message: t('formRules.fieldRequired') }],
+      attrs: { placeholder: t('page.system.role.roleName') } },
+    { title: t('page.system.role.roleType'), field: 'roleType', type: 'select',
+      rules: [{ required: true, message: t('formRules.fieldRequired') }],
+      attrs: { extra: { type: 'constant', key: 'roleType' }, placeholder: t('page.system.role.roleType') } },
+    { title: t('page.system.role.dataScope'), field: 'dataScope', type: 'select',
+      rules: [{ required: true, message: t('formRules.fieldRequired') }],
+      attrs: { extra: { type: 'constant', key: 'dataScope' }, placeholder: t('page.system.role.dataScope') } },
+    { title: t('page.system.role.sort'), field: 'roleSort', type: 'input',
+      attrs: { type: 'number', placeholder: t('page.system.role.sort') } },
+    { title: t('page.system.role.description'), field: 'description', type: 'input',
+      attrs: { type: 'textarea', placeholder: t('page.system.role.description'), rows: 3 } },
+  ]
 
   const handleOpenForm = (record?: Role) => {
     setEditingRecord(record ?? null)
@@ -78,12 +80,12 @@ export default function RoleManagement() {
         const updated = { ...editingRecord, ...data } as Role
         await updateRole(updated)
         setDataSource((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
-        message.success('更新成功')
+        message.success(t('page.system.role.updateSuccess'))
       } else {
         const newItem = { ...data, id: Date.now() } as Role
         await updateRole(newItem)
         setDataSource((prev) => [newItem, ...prev])
-        message.success('创建成功')
+        message.success(t('page.system.role.createSuccess'))
       }
       close()
       setFormOpen(false)
@@ -96,7 +98,7 @@ export default function RoleManagement() {
     try {
       await deleteRole(id)
       setDataSource((prev) => prev.filter((item) => item.id !== id))
-      message.success('删除成功')
+      message.success(t('page.system.role.deleteSuccess'))
     } catch {
       // error handled by interceptor
     }
@@ -105,8 +107,6 @@ export default function RoleManagement() {
   const handleOpenPerm = (record: Role) => {
     setCurrentRoleId(record.id!)
     setPermDrawerOpen(true)
-    // TODO: 替换为真实 API 获取权限
-    // const mockPerms = record.roleCode === 'ADMIN' ? [...]: []
     const mockPerms = record.roleCode === 'ADMIN'
       ? ['dashboard:view', 'system:user:list', 'system:user:create', 'system:user:update', 'system:user:delete', 'system:role:list', 'system:role:create', 'system:role:update', 'system:role:delete', 'system:tenant:list', 'system:tenant:create', 'system:tenant:update', 'system:tenant:delete', 'system:audit', 'ai:model', 'ai:prompt']
       : ['dashboard:view', 'ai:model', 'ai:prompt']
@@ -116,9 +116,7 @@ export default function RoleManagement() {
   const handlePermSave = async () => {
     if (!currentRoleId) return
     try {
-      // TODO: 替换为真实 API
-      // await updateRolePermissions(currentRoleId, selectedPerms)
-      message.success('权限分配成功')
+      message.success(t('page.system.role.permAssigned'))
       setPermDrawerOpen(false)
     } catch {
       // error handled by interceptor
@@ -126,50 +124,50 @@ export default function RoleManagement() {
   }
 
   const columns: ColumnsType<Role> = [
-    { title: '角色编码', dataIndex: 'roleCode', width: 140 },
-    { title: '角色名称', dataIndex: 'roleName', width: 140 },
+    { title: t('page.system.role.roleCode'), dataIndex: 'roleCode', width: 140 },
+    { title: t('page.system.role.roleName'), dataIndex: 'roleName', width: 140 },
     {
-      title: '角色类型', dataIndex: 'roleType', width: 100,
+      title: t('page.system.role.roleType'), dataIndex: 'roleType', width: 100,
       render: (_, record) => (
         <Tag color={roleTypeColor[record.roleType]}>
-          {roleTypeMap[record.roleType] ?? record.roleType}
+          {roleTypeLabels[record.roleType] ? t(`page.system.role.${roleTypeLabels[record.roleType]}`) : record.roleType}
         </Tag>
       ),
     },
     {
-      title: '数据范围', dataIndex: 'dataScope', width: 120,
-      render: (_, record) => dataScopeMap[record.dataScope ?? 1] ?? record.dataScope,
+      title: t('page.system.role.dataScope'), dataIndex: 'dataScope', width: 120,
+      render: (_, record) => dataScopeLabels[record.dataScope ?? 1] ? t(`page.system.role.${dataScopeLabels[record.dataScope ?? 1]}`) : record.dataScope,
     },
-    { title: '描述', dataIndex: 'description', ellipsis: true },
-    { title: '排序', dataIndex: 'roleSort', width: 80, sorter: true },
+    { title: t('page.system.role.description'), dataIndex: 'description', ellipsis: true },
+    { title: t('page.system.role.sort'), dataIndex: 'roleSort', width: 80, sorter: true },
     {
-      title: '状态', dataIndex: 'status', width: 90,
+      title: t('page.system.role.status'), dataIndex: 'status', width: 90,
       render: (_, record) => (
         <Switch
           checked={record.status === 1}
-          checkedChildren="启用"
-          unCheckedChildren="禁用"
+          checkedChildren={t('page.system.role.enable')}
+          unCheckedChildren={t('page.system.role.disable')}
           disabled
         />
       ),
     },
     {
-      title: '操作', width: 220, fixed: 'right',
+      title: t('common.operation') || '操作', width: 220, fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="分配权限">
+          <Tooltip title={t('page.system.role.assignPerm')}>
             <Button size="small" type="link" icon={<SettingOutlined />} onClick={() => handleOpenPerm(record)} />
           </Tooltip>
-          <Tooltip title="编辑">
+          <Tooltip title={t('common.edit')}>
             <Button size="small" icon={<EditOutlined />} onClick={() => handleOpenForm(record)} />
           </Tooltip>
           <Popconfirm
-            title="确认删除此角色？"
+            title={t('page.system.role.confirmDelete')}
             onConfirm={() => handleDelete(record.id!)}
-            okText="确认"
-            cancelText="取消"
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
           >
-            <Tooltip title="删除">
+            <Tooltip title={t('common.delete')}>
               <Button size="small" danger icon={<DeleteOutlined />} />
             </Tooltip>
           </Popconfirm>
@@ -182,7 +180,7 @@ export default function RoleManagement() {
     <div style={{ height: '100%', padding: 16 }}>
       <div style={{ marginBottom: 12, textAlign: 'right' }}>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenForm()}>
-          新增角色
+          {t('page.system.role.addRole')}
         </Button>
       </div>
       <Table<Role>
@@ -200,21 +198,21 @@ export default function RoleManagement() {
           setFormOpen(open)
           if (!open) setEditingRecord(null)
         }}
-        title={editingRecord ? '编辑角色' : '新增角色'}
+        title={editingRecord ? t('page.system.role.editRole') : t('page.system.role.addRole')}
         columns={formColumns}
         defaultValues={editingRecord as unknown as Record<string, unknown>}
         confirmCallback={handleFormConfirm}
         attrs={{ style: { width: 520 } }}
       />
       <Drawer
-        title="分配权限"
+        title={t('page.system.role.assignPerm')}
         open={permDrawerOpen}
         onClose={() => setPermDrawerOpen(false)}
         width={400}
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <Button onClick={() => setPermDrawerOpen(false)}>取消</Button>
-            <Button type="primary" onClick={handlePermSave}>保存</Button>
+            <Button onClick={() => setPermDrawerOpen(false)}>{t('common.cancel')}</Button>
+            <Button type="primary" onClick={handlePermSave}>{t('common.save')}</Button>
           </div>
         }
       >
