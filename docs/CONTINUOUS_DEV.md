@@ -1,15 +1,15 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V18.0 ✅ 全部完成
-- **下个版本:** V19.0 🚧 规划中
-- **上次执行:** 2026-04-07 19:13 - V18.0 验收测试完成
+- **当前版本:** V19.0 ✅ 全部完成
+- **下个版本:** V20.0 🚧 规划中
+- **上次执行:** 2026-04-07 22:17 - V19.0 验收测试完成
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
-- **检查结果:** V16.0 AI增强功能验收通过，后端/前端编译成功
+- **检查结果:** V19.0 拖拽仪表盘验收通过，后端/前端编译成功
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -697,3 +697,93 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Commit | 描述 | 时间 |
 |--------|------|------|
 | ddb526f | feat(V18.0): 报告调度 + CSV/Excel智能导入 | 2026-04-07 19:13 |
+
+---
+
+## ✅ V19.0 拖拽仪表盘 + 多数据源 (2026-04-07 22:17)
+
+### 功能范围
+- 拖拽式仪表盘构建器 - 自由布局可视化组件
+- 多数据源支持 - 同时连接多个数据库/API
+- react-grid-layout 拖拽布局
+- ChartCard/MetricCard/DataTableCard 卡片组件
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V19.0 规划 | ✅ |
+| Phase 2 | 拖拽仪表盘后端 | ✅ |
+| Phase 3 | 拖拽仪表盘前端 | ✅ |
+| Phase 4 | 多数据源支持 | ✅ |
+| Phase 5 | 验收测试 | ✅ |
+
+### 已完成: 后端 (14个文件)
+- [x] `Dashboard.java` - 仪表盘实体
+- [x] `DashboardCard.java` - 仪表盘卡片实体
+- [x] `DataSource.java` - 数据源实体
+- [x] `DashboardDatasource.java` - 仪表盘-数据源关联实体
+- [x] `DashboardRepository.java` + `DashboardCardRepository.java` + `DashboardDatasourceRepository.java`
+- [x] `DataSourceRepository.java`
+- [x] `DashboardService.java` - 仪表盘 CRUD + 卡片管理
+- [x] `DashboardCardService.java` - 卡片 CRUD
+- [x] `DashboardDatasourceService.java` - 关联管理
+- [x] `DataSourceService.java` - 数据源查询
+- [x] `DashboardController.java` - 仪表盘 REST API
+- [x] `DataSourceController.java` - 数据源 REST API
+- [x] `sql/v19.0-dashboard.sql` - 建表SQL
+
+### 已完成: 前端 (14个文件)
+- [x] `api/dashboard.ts` - 仪表盘 API
+- [x] `api/datasource.ts` - 数据源 API
+- [x] `components/dashboard/ChartCard.tsx` - 图表卡片
+- [x] `components/dashboard/MetricCard.tsx` - 指标卡片
+- [x] `components/dashboard/DashboardGrid.tsx` - 拖拽网格
+- [x] `components/dashboard/DataSourceSelect.tsx` - 数据源选择
+- [x] `components/dashboard/DataTableCard.tsx` - 数据表格卡片
+- [x] `pages/dashboard/BuilderPage.tsx` - 拖拽仪表盘构建器
+- [x] `pages/dashboard/ViewPage.tsx` - 仪表盘展示页
+- [x] `pages/dashboard/ListPage.tsx` - 仪表盘列表页
+- [x] `routes/index.tsx` - 仪表盘路由
+- [x] `components/layout/Sidebar.tsx` - 仪表盘菜单
+
+### 后端 API (V19.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 仪表盘列表 | GET | /api/dashboard/list | 仪表盘列表 |
+| 仪表盘详情 | GET | /api/dashboard/{id} | 获取配置+卡片 |
+| 创建仪表盘 | POST | /api/dashboard/create | 创建 |
+| 更新仪表盘 | PUT | /api/dashboard/{id} | 更新 |
+| 删除仪表盘 | DELETE | /api/dashboard/{id} | 删除 |
+| 获取卡片 | GET | /api/dashboard/{id}/cards | 获取仪表盘卡片 |
+| 创建卡片 | POST | /api/dashboard/{id}/card | 添加卡片 |
+| 更新卡片 | PUT | /api/dashboard/card/{cardId} | 更新卡片 |
+| 删除卡片 | DELETE | /api/dashboard/card/{cardId} | 删除卡片 |
+| 数据源列表 | GET | /api/datasource/list | 数据源列表 |
+| 创建数据源 | POST | /api/datasource/create | 创建数据源 |
+| 更新数据源 | PUT | /api/datasource/{id} | 更新数据源 |
+| 删除数据源 | DELETE | /api/datasource/{id} | 删除数据源 |
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅ (BUILD SUCCESS)
+- [x] 前端 `pnpm run build` ✅ (9.98s)
+- [x] 数据库: sys_dashboard + sys_dashboard_card + sys_data_source 表创建 ✅
+- [x] 后端 `mvn package` ✅ (JAR 重新打包)
+- [x] 后端重启 ✅ (端口 8081)
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 健康检查 | GET /api/health | ✅ UP |
+| 仪表盘列表 | GET /api/dashboard/list | ✅ 返回仪表盘列表 |
+| 创建仪表盘 | POST /api/dashboard/create | ✅ 返回新仪表盘 (id=2) |
+| 创建卡片 | POST /api/dashboard/2/card | ✅ 返回新卡片 |
+| 数据源列表 | GET /api/datasource/list | ✅ 返回数据源列表 |
+| 创建数据源 | POST /api/datasource/create | ✅ 返回新数据源 |
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| a1096af | feat(V19.0): 拖拽仪表盘 + 多数据源 | 2026-04-07 22:17 |
+
+### 待处理
+- [ ] V20.0 规划（下一个版本）
