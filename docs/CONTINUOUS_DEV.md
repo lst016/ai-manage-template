@@ -1,15 +1,15 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V15.0 ✅ 全部完成
-- **下个版本:** V16.0 🚧 规划中
-- **上次执行:** 2026-04-07 12:38 - V15.0 Phase 4 验收测试完成
+- **当前版本:** V16.0 ✅ 全部完成
+- **下个版本:** V17.0 🚧 规划中
+- **上次执行:** 2026-04-07 14:40 - V16.0 验收测试完成
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
-- **检查结果:** V15.0 生产加固完成，全局异常处理 + ErrorBoundary 已部署
+- **检查结果:** V16.0 AI增强功能验收通过，后端/前端编译成功
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -603,3 +603,38 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Commit | 描述 | 时间 |
 |--------|------|------|
 | 5d12a8f | feat(V15.0): 全局异常处理 + ErrorBoundary | 2026-04-07 12:13 |
+
+---
+
+## ✅ V16.0 AI 增强 + 智能交互 (2026-04-07 14:40)
+
+### 功能范围
+- AI 对话界面完善 - StreamChatPanel 交互体验升级
+- AI 条件推送 - AI 生成的查询条件自动应用到表格
+- 搜索字段动态化 - 根据 DDL 自动生成搜索表单
+- 表格列动态化 - 根据 DDL 自动生成列配置
+
+### 已完成: 后端
+- [x] `DynamicController.java` - 表配置 API (GET /dynamic/config/{tableName})
+- [x] `AiChatService.java` - 自然语言解析服务
+- [x] `NaturalQueryRequest.java` + `NaturalQueryResponse.java` - DTO
+
+### 已完成: 前端
+- [x] `pages/aiDynamic/DynamicTablePage.tsx` - 表格页面（集成 AI 对话）
+- [x] `components/template/xChat/StreamChatPanel.tsx` - 流式 AI 对话面板
+- [x] `components/template/xChat/XChatPanel.tsx` - 基础模式 AI 对话
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 获取表配置 | GET /api/dynamic/config/{tableName} | ✅ 返回 searchColumns + tableColumns (中文列名) |
+| 健康检查 | GET /api/health | ✅ UP |
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅ BUILD SUCCESS
+- [x] 前端 `pnpm run build` ✅ (10.05s)
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| (见上方各版本 commit) | feat(V1.1→V16.0): AI 对话界面 + 条件推送 + 搜索/列动态化 | 2026-04-05~07 |
