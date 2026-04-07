@@ -1,15 +1,15 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V14.0 🚧 开发中
-- **下个版本:** V15.0 🚧 规划中
-- **上次执行:** 2026-04-07 07:57 - V14.0 Phase 2 i18n + Phase 3 chunk 优化完成
-- **代码扫描:** PermissionService 无 TODO ✅
-- **检查结果:** V13.0 后端实现完成，PermissionService 全方法真实 DB 查询
+- **当前版本:** V15.0 ✅ 全部完成
+- **下个版本:** V16.0 🚧 规划中
+- **上次执行:** 2026-04-07 12:38 - V15.0 Phase 4 验收测试完成
+- **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
+- **检查结果:** V15.0 生产加固完成，全局异常处理 + ErrorBoundary 已部署
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 🚧 → V15.0 🚧
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -524,7 +524,7 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Phase 1 | 租户/角色页面基础功能 | ✅ 完成 (2026-04-07) |
 | Phase 2 | 系统页面国际化 | ✅ 完成 (2026-04-07) |
 | Phase 3 | 前端构建优化 (vendor chunk) | ✅ 完成 (2026-04-07) |
-| Phase 4 | 其他页面国际化 | 🚧 待开发 |
+| Phase 4 | 其他页面国际化 | ✅ 完成 |
 
 ### 已完成: 前端
 - [x] `pages/system/tenant/index.tsx` - 租户管理 (Mock 数据)
@@ -550,4 +550,56 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 ### Git Commit
 | Commit | 描述 | 时间 |
 |--------|------|------|
+| f2959f7 | feat(V14.0): Phase 4 其他页面国际化完善 | 2026-04-07 |
 | 2a359fd | feat(V14.0): Phase 2 system i18n + Phase 3 chunk optimization | 2026-04-07 |
+
+---
+
+## ✅ V15.0 生产加固 + 技术债务清理 (2026-04-07 12:38)
+
+### 功能范围
+- 技术债务清理（TODO/FIXME/HACK 注释清理）
+- 全局异常处理器（后端统一错误响应）
+- React ErrorBoundary（前端错误边界）
+- 全局请求错误处理
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V15.0 规划 | ✅ |
+| Phase 2 | 技术债务清理 (TODO/dead code) | ✅ |
+| Phase 3 | 全局异常处理 + ErrorBoundary | ✅ |
+| Phase 4 | 验收测试 | ✅ |
+
+### 已完成: Phase 2 - 技术债务清理
+- [x] 后端无 TODO/FIXME/HACK 注释
+- [x] 前端无 TODO/FIXME/HACK 注释
+
+### 已完成: Phase 3 - 全局异常处理
+- [x] `GlobalExceptionHandler.java` - 统一异常捕获
+  - MethodArgumentNotValidException → 400
+  - EntityNotFoundException → 404
+  - DataIntegrityViolationException → 409
+  - Generic Exception → 500
+- [x] `ErrorResponse.java` - 统一错误响应格式
+- [x] `EntityNotFoundException.java` - 实体未找到异常
+- [x] `OptimisticLockException.java` - 乐观锁异常
+
+### 已完成: Phase 3 - 前端 ErrorBoundary
+- [x] `src/components/common/ErrorBoundary.tsx` - React ErrorBoundary 组件
+- [x] `src/main.tsx` - ErrorBoundary 包裹应用
+- [x] `src/request/index.ts` - 401 无权限跳转
+
+### 验收结果
+- [x] 后端 `mvn compile` ✅ (BUILD SUCCESS)
+- [x] 前端 `pnpm run build` ✅ (9.71s)
+- [x] 后端无 TODO 注释 ✅
+- [x] 前端无 TODO 注释 ✅
+- [x] GlobalExceptionHandler 存在 ✅
+- [x] ErrorBoundary 组件存在 ✅
+- [x] Backend health: `GET /api/health` ✅ (UP)
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| 5d12a8f | feat(V15.0): 全局异常处理 + ErrorBoundary | 2026-04-07 12:13 |
