@@ -1,4 +1,9 @@
 import DynamicTablePage from '../pages/aiDynamic'
+import WorkflowListPage from '../pages/workflow/ListPage'
+import WorkflowEditor from '../pages/workflow/WorkflowEditor'
+import WorkflowExecutionDetail from '../pages/workflow/WorkflowExecutionDetail'
+import WebhookPage from '../pages/tools/WebhookPage'
+import AiTaskPage from '../pages/tools/AiTaskPage'
 
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
@@ -142,6 +147,36 @@ const routes = [
   {
     path: '/tools/report-schedule',
     component: ReportSchedulePage,
+    layout: AppLayout
+  },
+  // 工作流
+  {
+    path: '/workflow',
+    component: WorkflowListPage,
+    layout: AppLayout
+  },
+  // 工作流编辑器
+  {
+    path: '/workflow/editor/:id?',
+    component: WorkflowEditor,
+    layout: AppLayout
+  },
+  // 工作流执行详情
+  {
+    path: '/workflow/execution/:id',
+    component: WorkflowExecutionDetail,
+    layout: AppLayout
+  },
+  // Webhook
+  {
+    path: '/webhook',
+    component: WebhookPage,
+    layout: AppLayout
+  },
+  // AI 任务
+  {
+    path: '/ai-task',
+    component: AiTaskPage,
     layout: AppLayout
   }
 ]

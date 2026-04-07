@@ -20,7 +20,9 @@ import {
   SafetyOutlined,
   LockOutlined,
   DashboardOutlined,
-  UploadOutlined
+  UploadOutlined,
+  ShareAltOutlined,
+  RobotOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -141,6 +143,35 @@ const menuItems = [
         key: '/tools/report-schedule',
         icon: <ScheduleOutlined />,
         label: '报告调度'
+      }
+    ]
+  },
+  {
+    key: 'workflow',
+    icon: <ShareAltOutlined />,
+    label: '工作流',
+    children: [
+      {
+        key: '/workflow',
+        icon: <ShareAltOutlined />,
+        label: '工作流列表'
+      }
+    ]
+  },
+  {
+    key: 'tools',
+    icon: <ToolOutlined />,
+    label: '工具',
+    children: [
+      {
+        key: '/webhook',
+        icon: <ApiOutlined />,
+        label: 'Webhook管理'
+      },
+      {
+        key: '/ai-task',
+        icon: <RobotOutlined />,
+        label: 'AI任务'
       }
     ]
   }

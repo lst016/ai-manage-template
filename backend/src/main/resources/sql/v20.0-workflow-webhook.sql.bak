@@ -1,0 +1,70 @@
+-- V20.0 Workflow & Webhook Tables
+-- Create workflow related tables
+
+-- 工作流定义表
+CREATE TABLE IF NOT EXISTS sys_workflow (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description VARCHAR(500),
+    trigger_type VARCHAR(50) DEFAULT 'MANUAL' COMMENT 'MANUAL / SCHEDULE / WEBHOOK',
+    is_enabled BOOLEAN DEFAULT TRUE,
+    config TEXT COMMENT 'JSON: {nodes: [], edges: []}',
+    created_by BIGINT,
+    created_at DATETIME,
+    updated_at DATETIME,
+    INDEX idx_created_by (created_by),
+    INDEX idx_trigger_type (trigger_type),
+    INDEX idx_is_enabled (is_enabled)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='工作流定义表';
+
+-- 工作流节点表
+CREATE TABLE IF NOT EXISTS sys_workflow_node (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    workflow_id BIGINT NOT NULL,
+    node_id VARCHAR(100) NOT NULL COMMENT 'UI node id (如 node-1)',
+    type VARCHAR(50) NOT NULL COMMENT 'ai_report / send_notification / update_data / condition / delay',
+    name VARCHAR(255),
+    config TEXT COMMENT 'JSON 配置',
+    order_index INT DEFAULT 0,
+    created_at DATETIME,
+    INDEX idx_workflow_id (workflow_id),
+    INDEX idx_type (type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='工作流节点表';
+
+-- 工作流执行记录表
+CREATE TABLE IF NOT EXISTS sys_workflow_execution (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    workflow_id BIGINT NOT NULL,
+    trigger_type VARCHAR(50) DEFAULT 'MANUAL' COMMENT 'MANUAL / SCHEDULE / WEBHOOK',
+    trigger_user BIGINT,
+    status VARCHAR(50) NOT NULL COMMENT 'PENDING / RUNNING / COMPLETED / FAILED / CANCELLED',
+    start_time DATETIME,
+    end_time DATETIME,
+    total_nodes INT,
+    completed_nodes INT,
+    error TEXT,
+    context TEXT COMMENT 'JSON: 执行上下文',
+    created_at DATETIME,
+    INDEX idx_workflow_id (workflow_id),
+    INDEX idx_status (status),
+    INDEX idx_trigger_user (trigger_user),
+    INDEX idx_start_time (start_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='工作流执行记录表';
+
+-- 工作流节点执行日志表
+CREATE TABLE IF NOT EXISTS sys_workflow_node_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    execution_id BIGINT NOT NULL,
+    node_id BIGINT NOT NULL,
+    status VARCHAR(50) NOT NULL COMMENT 'PENDING / RUNNING / SUCCESS / FAILED / SKIPPED',
+    input_data TEXT COMMENT 'JSON',
+    output_data TEXT COMMENT 'JSON',
+    start_time DATETIME,
+    end_time DATETIME,
+    duration INT COMMENT 'ms',
+    error TEXT,
+    created_at DATETIME,
+    INDEX idx_execution_id (execution_id),
+    INDEX idx_node_id (node_id),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='工作流节点执行日志表';
