@@ -18,7 +18,8 @@ import {
   ScheduleOutlined,
   TeamOutlined,
   SafetyOutlined,
-  LockOutlined
+  LockOutlined,
+  DashboardOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -28,6 +29,11 @@ const menuItems = [
     key: '/home',
     icon: <HomeOutlined />,
     label: '首页'
+  },
+  {
+    key: '/dashboard',
+    icon: <DashboardOutlined />,
+    label: '智能仪表盘'
   },
   {
     key: '/wizard',

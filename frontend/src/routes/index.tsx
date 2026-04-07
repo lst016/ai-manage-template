@@ -18,6 +18,7 @@ import PerformanceDashboard from '../pages/ops/PerformanceDashboard'
 import TenantPage from '../pages/system/tenant'
 import RolePage from '../pages/system/role'
 import PermissionPage from '../pages/system/permission'
+import DashboardPage from '../pages/dashboard/DashboardPage'
 
 // 路由配置
 const routes = [
@@ -107,6 +108,12 @@ const routes = [
   {
     path: '/system/permission',
     component: PermissionPage,
+    layout: AppLayout
+  },
+  // AI 智能仪表盘
+  {
+    path: '/dashboard',
+    component: DashboardPage,
     layout: AppLayout
   }
 ]
