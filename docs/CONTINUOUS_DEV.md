@@ -1,15 +1,15 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V13.0 ✅
-- **下个版本:** V14.0 🚧 规划中
-- **上次执行:** 2026-04-07 06:48 (cron) - V13.0 后端实现完成 + API 验收通过
+- **当前版本:** V14.0 🚧 开发中
+- **下个版本:** V15.0 🚧 规划中
+- **上次执行:** 2026-04-07 07:57 - V14.0 Phase 2 i18n + Phase 3 chunk 优化完成
 - **代码扫描:** PermissionService 无 TODO ✅
 - **检查结果:** V13.0 后端实现完成，PermissionService 全方法真实 DB 查询
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 🚧
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → M3.5 ✅ → M3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 🚧 → V15.0 🚧
 ```
 
 ## 🚀 服务状态
@@ -506,5 +506,48 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | 5ae02a2 | feat(V13.0): RBAC权限执行器 - PermissionService实现/数据范围过滤/字段脱敏/审计详情 | 2026-04-07 |
 
 ### 待处理
-- [ ] V14.0 规划与开发
-- [ ] 租户/角色/权限页面的国际化翻译
+- [ ] V14.0 Phase 4: 其他页面国际化
+
+---
+
+## 🚀 V14.0 系统管理完善 (2026-04-07)
+
+### 功能范围
+- 租户管理页面完整 CRUD
+- 角色管理页面 + 权限分配
+- 系统页面国际化 (zh/en)
+- 前端构建优化 (vendor chunk 拆分)
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | 租户/角色页面基础功能 | ✅ 完成 (2026-04-07) |
+| Phase 2 | 系统页面国际化 | ✅ 完成 (2026-04-07) |
+| Phase 3 | 前端构建优化 (vendor chunk) | ✅ 完成 (2026-04-07) |
+| Phase 4 | 其他页面国际化 | 🚧 待开发 |
+
+### 已完成: 前端
+- [x] `pages/system/tenant/index.tsx` - 租户管理 (Mock 数据)
+- [x] `pages/system/role/index.tsx` - 角色管理 + 权限分配 Drawer
+- [x] `src/locales/zh.ts` - page.system 命名空间 (tenant + role)
+- [x] `src/locales/en.ts` - page.system 命名空间 (tenant + role)
+- [x] `vite.config.ts` - manualChunks 优化
+
+### 构建优化结果 (Phase 3)
+| Chunk | 优化前 | 优化后 |
+|-------|--------|--------|
+| vendor-antd | 1,348 KB | 1,237 KB (core) + 44 KB (icons) |
+| vendor-react | - | 826 KB |
+| vendor-echarts | - | 1,140 KB |
+| vendor-utils | - | 110 KB |
+| 新增 vendor-pro | - | (已拆分，并入core或<4KB自动合并) |
+
+### 编译验收
+- [x] 前端 `pnpm run build` ✅ (9.75s)
+- [x] TypeScript 无错误
+- [x] i18n 翻译 key 完整
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| 2a359fd | feat(V14.0): Phase 2 system i18n + Phase 3 chunk optimization | 2026-04-07 |
