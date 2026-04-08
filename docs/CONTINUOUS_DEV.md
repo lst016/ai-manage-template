@@ -1,8 +1,8 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V21.0 ✅ 完成
-- **下个版本:** V22.0 🚧 规划中
+- **当前版本:** V22.0 🚧 进行中
+- **下个版本:** V22.1 🚧 规划中
 - **上次执行:** 2026-04-08 05:36 - V20.0 前端验收通过 ✅ | V1.1 已完成 ✅
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
 - **检查结果:** V20.0 全部完成 ✅ | 前端路由/组件/菜单验证通过 | 后端 API 全部正常
@@ -895,7 +895,7 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 
 ### 待处理
 - [ ] V21.0 Phase 2 开发
-- [ ] V22.0 规划
+- [x] V22.0 规划
 
 ---
 
@@ -945,6 +945,44 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 
 ---
 
-## 🚀 V22.0 规划中
-- AI 反馈学习系统
-- 智能推荐引擎
+## 🚀 V22.0 AI反馈 + 智能推荐 (2026-04-08)
+
+### 功能范围
+- AI 反馈学习系统（反馈收集、统计分析）
+- 智能推荐引擎（高频表推荐、使用习惯学习）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V22.0 规划 | ✅ |
+| Phase 2 | AI 反馈后端 | ✅ 完成 |
+| Phase 3 | 反馈看板前端 | ⏳ 待开发 |
+| Phase 4 | 智能推荐后端 | ⏳ 待开发 |
+| Phase 5 | 智能推荐前端 | ⏳ 待开发 |
+| Phase 6 | 验收测试 | ⏳ 待开发 |
+
+### 已完成: 后端 (11个文件)
+- [x] entity/AiFeedback.java - AI反馈实体
+- [x] entity/AiQueryLog.java - AI查询日志实体
+- [x] entity/UserRecommendation.java - 推荐记录实体
+- [x] repository/AiFeedbackRepository.java
+- [x] repository/AiQueryLogRepository.java
+- [x] repository/UserRecommendationRepository.java
+- [x] service/AiFeedbackService.java
+- [x] service/RecommendationService.java
+- [x] controller/AiFeedbackController.java
+- [x] controller/RecommendationController.java
+- [x] sql/v22.0-ai-feedback.sql (3张表DDL)
+
+### 后端 API (V22.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 提交反馈 | POST | /api/ai-feedback/submit | 提交AI反馈 |
+| 反馈列表 | GET | /api/ai-feedback/list | 分页查询反馈 |
+| 反馈统计 | GET | /api/ai-feedback/stats | 获取统计数据 |
+| 记录查询 | POST | /api/ai-feedback/log | 记录AI查询 |
+| 查询日志 | GET | /api/ai-feedback/query-logs | 分页查询日志 |
+| 推荐列表 | GET | /api/recommendation/list | 获取推荐列表 |
+| 记录点击 | POST | /api/recommendation/click | 记录推荐点击 |
+| 生成推荐 | POST | /api/recommendation/generate | 生成用户推荐 |
+| 推荐统计 | GET | /api/recommendation/stats | 获取推荐统计 |

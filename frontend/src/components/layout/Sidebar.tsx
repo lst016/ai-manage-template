@@ -22,7 +22,10 @@ import {
   DashboardOutlined,
   UploadOutlined,
   ShareAltOutlined,
-  RobotOutlined
+  RobotOutlined,
+  BarChartOutlined,
+  BulbOutlined,
+  LikeOutlined
 } from '@ant-design/icons'
 
 const { Sider } = Layout
@@ -187,6 +190,21 @@ const menuItems = [
         key: '/ai-task',
         icon: <RobotOutlined />,
         label: 'AI任务'
+      },
+      {
+        key: '/ai-feedback/stats',
+        icon: <LikeOutlined />,
+        label: '反馈分析'
+      },
+      {
+        key: '/ai/feedback-dashboard',
+        icon: <BarChartOutlined />,
+        label: 'AI 反馈分析'
+      },
+      {
+        key: '/ai/recommendations',
+        icon: <BulbOutlined />,
+        label: '智能推荐'
       },
       {
         key: '/tools/notification-template',

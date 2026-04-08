@@ -5,6 +5,7 @@ import CrudTable from '@/components/template/crudTable'
 import { XChatPanel, StreamChatPanel } from '@/components/template/xChat'
 import BatchToolbar from '@/components/common/BatchToolbar'
 import AdvancedFilterBuilder from '@/components/common/AdvancedFilterBuilder'
+import FeedbackButton from '@/components/common/FeedbackButton'
 import { getTableConfig, queryData, type QueryRequest, type SearchCondition, type OrderCondition } from '@/api/aiChat'
 import type { TableColumn } from '@/types'
 import type { Form as FormTypes } from '@/types'
@@ -30,6 +31,11 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
     const [filterVisible, setFilterVisible] = useState(false)
     const [advancedConditions, setAdvancedConditions] = useState<SearchCondition[]>([])
+    const [lastQueryResult, setLastQueryResult] = useState(false)
+    const [lastQueryText, setLastQueryText] = useState<string>()
+    const [lastGeneratedSql, setLastGeneratedSql] = useState<string>()
+    const [lastExecutionTime, setLastExecutionTime] = useState<number>()
+    const [lastResultCount, setLastResultCount] = useState<number>()
     const tableRef = useRef<any>(null)
 
     // 默认使用环境变量的 API key
@@ -53,10 +59,19 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
     }, [tableName])
 
     // 处理 AI 查询条件变化
-    const handleQueryChange = useCallback((newConditions: SearchCondition[], newOrders: OrderCondition[]) => {
+    const handleQueryChange = useCallback((newConditions: SearchCondition[], newOrders: OrderCondition[], queryInfo?: { queryText?: string; generatedSql?: string; executionTimeMs?: number; resultCount?: number }) => {
         setConditions(newConditions)
         setOrders(newOrders)
-        
+
+        // 记录查询信息用于反馈
+        if (queryInfo) {
+            setLastQueryText(queryInfo.queryText)
+            setLastGeneratedSql(queryInfo.generatedSql)
+            setLastExecutionTime(queryInfo.executionTimeMs)
+            setLastResultCount(queryInfo.resultCount)
+            setLastQueryResult(true)
+        }
+
         // 触发表格刷新
         if (tableRef.current) {
             tableRef.current.search()
@@ -172,6 +187,20 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
                     onSelectionChange={setSelectedRowKeys}
                 />
             </Card>
+
+            {/* AI 反馈按钮 - 显示在最近一次 AI 查询后 */}
+            {lastQueryResult && (
+                <Card size="small" style={{ marginTop: 16 }}>
+                    <FeedbackButton
+                        queryText={lastQueryText}
+                        generatedSql={lastGeneratedSql}
+                        tableName={tableName}
+                        executionTimeMs={lastExecutionTime}
+                        resultCount={lastResultCount}
+                        onFeedbackSent={() => setLastQueryResult(false)}
+                    />
+                </Card>
+            )}
 
             {/* 批量操作工具栏 - 当有选中记录时显示 */}
             {selectedRowKeys.length > 0 && (

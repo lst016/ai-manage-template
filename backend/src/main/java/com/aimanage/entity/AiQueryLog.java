@@ -1,0 +1,62 @@
+package com.aimanage.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "sys_ai_query_log")
+public class AiQueryLog {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(name = "query_text", nullable = false, length = 1000)
+    private String queryText;
+    
+    @Column(name = "generated_sql", columnDefinition = "TEXT")
+    private String generatedSql;
+    
+    @Column(name = "table_name", length = 100)
+    private String tableName;
+    
+    @Column(name = "execution_time_ms")
+    private Integer executionTimeMs;
+    
+    @Column(name = "result_count")
+    private Integer resultCount;
+    
+    @Column(name = "error_message", length = 500)
+    private String errorMessage;
+    
+    @Column(name = "user_id")
+    private Long userId = 0L;
+    
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+    
+    // Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getQueryText() { return queryText; }
+    public void setQueryText(String queryText) { this.queryText = queryText; }
+    public String getGeneratedSql() { return generatedSql; }
+    public void setGeneratedSql(String generatedSql) { this.generatedSql = generatedSql; }
+    public String getTableName() { return tableName; }
+    public void setTableName(String tableName) { this.tableName = tableName; }
+    public Integer getExecutionTimeMs() { return executionTimeMs; }
+    public void setExecutionTimeMs(Integer executionTimeMs) { this.executionTimeMs = executionTimeMs; }
+    public Integer getResultCount() { return resultCount; }
+    public void setResultCount(Integer resultCount) { this.resultCount = resultCount; }
+    public String getErrorMessage() { return errorMessage; }
+    public void setErrorMessage(String errorMessage) { this.errorMessage = errorMessage; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+}

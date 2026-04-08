@@ -1,11 +1,13 @@
 package com.aimanage.controller;
 
 import com.aimanage.entity.AiFeedback;
+import com.aimanage.entity.AiQueryLog;
 import com.aimanage.service.AiFeedbackService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.Map;
 
 @RestController
@@ -14,44 +16,38 @@ import java.util.Map;
 public class AiFeedbackController {
     
     @Autowired
-    private AiFeedbackService aiFeedbackService;
+    private AiFeedbackService feedbackService;
     
-    // 提交反馈
     @PostMapping("/submit")
-    public ResponseEntity<AiFeedback> submit(@RequestBody AiFeedback feedback) {
-        AiFeedback saved = aiFeedbackService.submitFeedback(feedback);
-        return ResponseEntity.ok(saved);
+    public Map<String, Object> submitFeedback(@RequestBody AiFeedback feedback) {
+        AiFeedback saved = feedbackService.submitFeedback(feedback);
+        return Map.of("success", true, "id", saved.getId());
     }
     
-    // 获取反馈列表（分页）
     @GetMapping("/list")
-    public ResponseEntity<Map<String, Object>> list(
-            @RequestParam(required = false) String tableName,
+    public Page<AiFeedback> getFeedbackList(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ResponseEntity.ok(aiFeedbackService.listFeedbacks(tableName, page, size));
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return feedbackService.getFeedbackList(pageRequest);
     }
     
-    // 获取反馈统计
     @GetMapping("/stats")
-    public ResponseEntity<Map<String, Object>> stats() {
-        return ResponseEntity.ok(aiFeedbackService.getStats());
+    public Map<String, Object> getStats() {
+        return feedbackService.getStats();
     }
     
-    // 获取单条反馈
-    @GetMapping("/{id}")
-    public ResponseEntity<AiFeedback> getById(@PathVariable Long id) {
-        AiFeedback feedback = aiFeedbackService.getById(id);
-        if (feedback == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(feedback);
+    @PostMapping("/log")
+    public Map<String, Object> logQuery(@RequestBody AiQueryLog queryLog) {
+        feedbackService.logQuery(queryLog);
+        return Map.of("success", true);
     }
     
-    // 删除反馈
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        aiFeedbackService.deleteById(id);
-        return ResponseEntity.ok().build();
+    @GetMapping("/query-logs")
+    public Page<AiQueryLog> getQueryLogs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return feedbackService.getQueryLogs(pageRequest);
     }
 }

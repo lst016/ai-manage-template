@@ -1,14 +1,13 @@
 package com.aimanage.service;
 
 import com.aimanage.entity.AiFeedback;
+import com.aimanage.entity.AiQueryLog;
 import com.aimanage.repository.AiFeedbackRepository;
+import com.aimanage.repository.AiQueryLogRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,72 +15,50 @@ import java.util.Map;
 public class AiFeedbackService {
     
     @Autowired
-    private AiFeedbackRepository aiFeedbackRepository;
+    private AiFeedbackRepository feedbackRepository;
     
-    // 提交反馈
-    @Transactional
+    @Autowired
+    private AiQueryLogRepository queryLogRepository;
+    
     public AiFeedback submitFeedback(AiFeedback feedback) {
-        return aiFeedbackRepository.save(feedback);
+        return feedbackRepository.save(feedback);
     }
     
-    // 获取反馈列表（分页）
-    public Map<String, Object> listFeedbacks(String tableName, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<AiFeedback> feedbackPage;
-        
-        if (tableName != null && !tableName.isEmpty()) {
-            feedbackPage = aiFeedbackRepository.findByTableName(tableName, pageRequest);
-        } else {
-            feedbackPage = aiFeedbackRepository.findAll(pageRequest);
-        }
-        
-        Map<String, Object> result = new HashMap<>();
-        result.put("data", feedbackPage.getContent());
-        result.put("total", feedbackPage.getTotalElements());
-        result.put("page", feedbackPage.getNumber());
-        result.put("size", feedbackPage.getSize());
-        result.put("pages", feedbackPage.getTotalPages());
-        return result;
+    public Page<AiFeedback> getFeedbackList(Pageable pageable) {
+        return feedbackRepository.findAll(pageable);
     }
     
-    // 获取反馈统计
+    public Page<AiFeedback> getFeedbackListByUser(Long userId, Pageable pageable) {
+        return feedbackRepository.findAll(pageable);
+    }
+    
     public Map<String, Object> getStats() {
         Map<String, Object> stats = new HashMap<>();
         
-        long total = aiFeedbackRepository.count();
-        stats.put("totalFeedbacks", total);
+        Double avgRating = feedbackRepository.findAverageRating();
+        Long thumbsUp = feedbackRepository.countByRating(5);
+        Long thumbsDown = feedbackRepository.countByRating(1);
+        Long total = feedbackRepository.count();
         
-        // 好评数（rating >= 4）
-        long thumbsUp = aiFeedbackRepository.countByRatingGreaterThanEqual(4);
-        stats.put("thumbsUp", thumbsUp);
+        stats.put("averageRating", avgRating != null ? avgRating : 0.0);
+        stats.put("thumbsUp", thumbsUp != null ? thumbsUp : 0);
+        stats.put("thumbsDown", thumbsDown != null ? thumbsDown : 0);
+        stats.put("totalFeedback", total);
         
-        // 差评数（rating <= 2）
-        long thumbsDown = aiFeedbackRepository.countByRatingLessThanEqual(2);
-        stats.put("thumbsDown", thumbsDown);
-        
-        // 中评数
-        long neutral = aiFeedbackRepository.countByRatingBetween(3, 3);
-        stats.put("neutral", neutral);
-        
-        // 好评率
-        double positiveRate = total > 0 ? (double) thumbsUp / total * 100 : 0.0;
-        stats.put("positiveRate", Math.round(positiveRate * 100.0) / 100.0);
-        
-        // 平均评分
-        Double avgRating = aiFeedbackRepository.findAverageRating();
-        stats.put("averageRating", avgRating != null ? Math.round(avgRating * 100.0) / 100.0 : 0.0);
+        if (total > 0 && thumbsUp != null) {
+            stats.put("positiveRate", (double) thumbsUp / total * 100);
+        } else {
+            stats.put("positiveRate", 0.0);
+        }
         
         return stats;
     }
     
-    // 根据ID获取
-    public AiFeedback getById(Long id) {
-        return aiFeedbackRepository.findById(id).orElse(null);
+    public void logQuery(AiQueryLog queryLog) {
+        queryLogRepository.save(queryLog);
     }
     
-    // 删除反馈
-    @Transactional
-    public void deleteById(Long id) {
-        aiFeedbackRepository.deleteById(id);
+    public Page<AiQueryLog> getQueryLogs(Pageable pageable) {
+        return queryLogRepository.findAll(pageable);
     }
 }

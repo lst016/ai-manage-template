@@ -4,6 +4,9 @@ import WorkflowEditor from '../pages/workflow/WorkflowEditor'
 import WorkflowExecutionDetail from '../pages/workflow/WorkflowExecutionDetail'
 import WebhookPage from '../pages/tools/WebhookPage'
 import AiTaskPage from '../pages/tools/AiTaskPage'
+import FeedbackStatsPage from '../pages/aiFeedback/FeedbackStatsPage'
+import FeedbackDashboard from '../pages/ai/FeedbackDashboard'
+import RecommendationPage from '../pages/ai/RecommendationPage'
 
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
@@ -201,6 +204,24 @@ const routes = [
   {
     path: '/ai-task',
     component: AiTaskPage,
+    layout: AppLayout
+  },
+  // AI 反馈统计
+  {
+    path: '/ai-feedback/stats',
+    component: FeedbackStatsPage,
+    layout: AppLayout
+  },
+  // AI 反馈分析看板
+  {
+    path: '/ai/feedback-dashboard',
+    component: FeedbackDashboard,
+    layout: AppLayout
+  },
+  // 智能推荐
+  {
+    path: '/ai/recommendations',
+    component: RecommendationPage,
     layout: AppLayout
   }
 ]
