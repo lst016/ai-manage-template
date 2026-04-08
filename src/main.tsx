@@ -6,6 +6,7 @@ import enUS from 'antd/locale/en_US'
 import { useTranslation } from 'react-i18next'
 import App from './App'
 import ErrorBoundary from '@/components/common/ErrorBoundary'
+import { PerformanceMonitor } from '@/components/performance/PerformanceMonitor'
 import './i18n'
 import './index.css'
 import { useTheme } from '@/hooks/useTheme'
@@ -63,9 +64,11 @@ function AppWithLocale() {
   const { antdTheme } = useTheme()
   return (
     <ErrorBoundary>
-      <ConfigProvider locale={antdLocales[i18n.language] ?? zhCN} theme={antdTheme}>
-        <App />
-      </ConfigProvider>
+      <PerformanceMonitor>
+        <ConfigProvider locale={antdLocales[i18n.language] ?? zhCN} theme={antdTheme}>
+          <App />
+        </ConfigProvider>
+      </PerformanceMonitor>
     </ErrorBoundary>
   )
 }
