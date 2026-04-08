@@ -53,8 +53,9 @@ public class WorkflowController {
     @PostMapping("/{id}/execute")
     public Map<String, Object> execute(
             @PathVariable Long id,
-            @RequestParam(required = false) Long triggeredBy) {
-        WorkflowExecution execution = workflowService.executeWorkflow(id, triggeredBy);
+            @RequestParam(required = false) Long triggeredBy,
+            @RequestBody(required = false) Map<String, Object> params) {
+        WorkflowExecution execution = workflowService.executeWorkflow(id, triggeredBy, params);
         return Map.of(
             "success", true,
             "executionId", execution.getId(),
@@ -80,5 +81,30 @@ public class WorkflowController {
     @GetMapping("/execution/{execId}/logs")
     public List<WorkflowNodeLog> getNodeLogs(@PathVariable Long execId) {
         return workflowService.getNodeLogs(execId);
+    }
+    
+    /**
+     * Get execution timeline with detailed node information
+     */
+    @GetMapping("/execution/{execId}/timeline")
+    public Map<String, Object> getExecutionTimeline(@PathVariable Long execId) {
+        return workflowService.getExecutionTimeline(execId);
+    }
+    
+    /**
+     * Retry a failed execution
+     */
+    @PostMapping("/execution/{execId}/retry")
+    public Map<String, Object> retryExecution(
+            @PathVariable Long execId,
+            @RequestParam(required = false) Long triggeredBy,
+            @RequestBody(required = false) Map<String, Object> params) {
+        WorkflowExecution execution = workflowService.retryWorkflow(execId, triggeredBy, params);
+        return Map.of(
+            "success", true,
+            "executionId", execution.getId(),
+            "status", execution.getStatus(),
+            "retryCount", execution.getRetryCount()
+        );
     }
 }

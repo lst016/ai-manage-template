@@ -1,7 +1,7 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V21.0 🚧 规划中
+- **当前版本:** V21.0 ✅ 完成
 - **下个版本:** V22.0 🚧 规划中
 - **上次执行:** 2026-04-08 05:36 - V20.0 前端验收通过 ✅ | V1.1 已完成 ✅
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
@@ -9,7 +9,7 @@
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -896,3 +896,55 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 ### 待处理
 - [ ] V21.0 Phase 2 开发
 - [ ] V22.0 规划
+
+---
+
+## ✅ V21.0 工作流优化 + 审计增强 + 通知模板 (2026-04-08 11:55)
+
+### 功能范围
+- F1: 工作流执行时间线视图（实时状态追踪）+ 节点失败自动重试
+- F2: 工作流模板库（CRUD + 一键创建）
+- F3: 工作流分析仪表盘（执行统计图表）
+- F4: 增强审计日志（多维筛选 + CSV导出）
+- F5: 通知模板系统（CRUD + 变量替换）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V21.0 规划 | ✅ |
+| Phase 2 | 工作流执行优化后端 | ✅ |
+| Phase 3 | 工作流模板库 | ✅ |
+| Phase 4 | 工作流分析仪表盘 | ✅ |
+| Phase 5 | 增强审计日志前端 | ✅ |
+| Phase 6 | 通知模板系统 | ✅ |
+| Phase 7 | 验收测试 | ✅ |
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 工作流时间线 | GET /api/workflow/execution/{id}/timeline | ✅ |
+| 工作流重试 | POST /api/workflow/execution/{id}/retry | ✅ |
+| 工作流模板列表 | GET /api/workflow-template/list | ✅ |
+| 审计日志统计 | GET /api/audit/stats | ✅ |
+| 审计日志导出 | GET /api/audit/log/export | ✅ |
+| 通知模板列表 | GET /api/notification-template/list | ✅ |
+
+### 数据库修复
+- [x] sys_workflow_template 表创建
+- [x] sys_workflow_execution 添加 created_at/max_retries/parent_execution_id 列
+- [x] sys_workflow_node_log 添加 node_name 列
+
+### 编译验收
+- [x] 后端 mvn compile ✅
+- [x] 后端 JAR rebuilt ✅
+- [x] 后端重启 ✅ (端口 8081)
+- [x] 前端 pnpm run build ✅ (10.27s)
+
+### Git Commit
+- (见下方) | feat(V21.0): 工作流优化 + 审计增强 + 通知模板 | 2026-04-08
+
+---
+
+## 🚀 V22.0 规划中
+- AI 反馈学习系统
+- 智能推荐引擎

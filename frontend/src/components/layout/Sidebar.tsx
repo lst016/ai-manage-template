@@ -155,8 +155,23 @@ const menuItems = [
         key: '/workflow',
         icon: <ShareAltOutlined />,
         label: '工作流列表'
+      },
+      {
+        key: '/workflow/templates',
+        icon: <AppstoreOutlined />,
+        label: '模板库'
+      },
+      {
+        key: '/workflow/analytics',
+        icon: <DashboardOutlined />,
+        label: '执行分析'
       }
     ]
+  },
+  {
+    key: '/audit/log',
+    icon: <FileTextOutlined />,
+    label: '审计日志'
   },
   {
     key: 'tools',
@@ -172,6 +187,11 @@ const menuItems = [
         key: '/ai-task',
         icon: <RobotOutlined />,
         label: 'AI任务'
+      },
+      {
+        key: '/tools/notification-template',
+        icon: <BellOutlined />,
+        label: '通知模板'
       }
     ]
   }

@@ -38,6 +38,7 @@ const WorkflowEditor: React.FC = () => {
   const [edges, setEdges] = useState<WorkflowEdge[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
+  const [status, setStatus] = useState<'DRAFT' | 'PUBLISHED'>('DRAFT');
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } })
@@ -140,7 +141,7 @@ const WorkflowEditor: React.FC = () => {
         name,
         description,
         nodeConfig: JSON.stringify({ nodes: definition, edges }),
-        status: workflow?.status || 'DRAFT',
+        status,
       };
 
       if (isEditMode && id) {
@@ -172,18 +173,40 @@ const WorkflowEditor: React.FC = () => {
     }
   };
 
+  const handleSaveAsDraft = async () => {
+    setStatus('DRAFT');
+    await handleSave();
+  };
+
   const handlePublish = async () => {
+    setStatus('PUBLISHED');
     if (!isEditMode || !id) {
-      message.warning('请先保存工作流');
+      // Save first then publish
+      await handleSave();
+      setSaving(true);
+      try {
+        const definition: WorkflowNode[] = nodes.map((n, idx) => ({ ...n, orderIndex: idx }));
+        await workflowApi.update(parseInt(id || '0'), {
+          name,
+          description,
+          nodeConfig: JSON.stringify({ nodes: definition, edges }),
+          status: 'PUBLISHED',
+        });
+        message.success('已发布');
+      } catch (e) {
+        message.error('发布失败');
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     try {
+      const definition: WorkflowNode[] = nodes.map((n, idx) => ({ ...n, orderIndex: idx }));
       await workflowApi.update(parseInt(id), {
-        ...workflow,
         name,
         description,
-        nodeConfig: JSON.stringify({ nodes, edges }),
-        status: 'ACTIVE',
+        nodeConfig: JSON.stringify({ nodes: definition, edges }),
+        status: 'PUBLISHED',
       });
       message.success('已发布');
     } catch (e) {
@@ -232,10 +255,17 @@ const WorkflowEditor: React.FC = () => {
           <Space>
             <Button
               icon={<SaveOutlined />}
-              onClick={handleSave}
+              onClick={handleSaveAsDraft}
               loading={saving}
             >
               保存
+            </Button>
+            <Button
+              type={status === 'PUBLISHED' ? 'primary' : 'default'}
+              icon={<CloudUploadOutlined />}
+              onClick={handlePublish}
+            >
+              {status === 'PUBLISHED' ? '已发布' : '发布'}
             </Button>
             <Button
               icon={<PlayCircleOutlined />}

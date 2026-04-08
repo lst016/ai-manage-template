@@ -66,6 +66,10 @@ public class AuditLogDTO {
     public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
     public LocalDateTime getEndTime() { return endTime; }
     public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
+    public LocalDateTime getStartDate() { return startTime; }
+    public void setStartDate(LocalDateTime startDate) { this.startTime = startDate; }
+    public LocalDateTime getEndDate() { return endTime; }
+    public void setEndDate(LocalDateTime endDate) { this.endTime = endDate; }
     public List<String> getOperationTypes() { return operationTypes; }
     public void setOperationTypes(List<String> operationTypes) { this.operationTypes = operationTypes; }
     public String getKeyword() { return keyword; }

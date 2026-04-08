@@ -167,6 +167,30 @@ const routes = [
     component: WorkflowExecutionDetail,
     layout: AppLayout
   },
+  // 工作流模板
+  {
+    path: '/workflow/templates',
+    component: () => import('../pages/workflow/TemplateListPage'),
+    layout: AppLayout
+  },
+  // 工作流分析
+  {
+    path: '/workflow/analytics',
+    component: () => import('../pages/workflow/AnalyticsPage'),
+    layout: AppLayout
+  },
+  // 审计日志
+  {
+    path: '/audit/log',
+    component: () => import('../pages/audit/AuditLogPage'),
+    layout: AppLayout
+  },
+  // 通知模板
+  {
+    path: '/tools/notification-template',
+    component: () => import('../pages/tools/NotificationTemplatePage'),
+    layout: AppLayout
+  },
   // Webhook
   {
     path: '/webhook',

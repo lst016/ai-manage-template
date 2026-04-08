@@ -37,6 +37,18 @@ public class WorkflowExecution {
     @Column(name = "execution_data", columnDefinition = "TEXT")
     private String executionData;
     
+    @Column(name = "input_params", columnDefinition = "TEXT")
+    private String inputParams;
+    
+    @Column(name = "retry_count")
+    private Integer retryCount;
+    
+    @Column(name = "max_retries")
+    private Integer maxRetries;
+    
+    @Column(name = "parent_execution_id")
+    private Long parentExecutionId;
+    
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
