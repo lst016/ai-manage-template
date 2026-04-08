@@ -1,8 +1,8 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V22.0 ✅ 完成
-- **下个版本:** V22.1 🚧 规划中
+- **当前版本:** V22.1 🚧 规划中
+- **下个版本:** V23.0 🚧 规划中
 - **上次执行:** 2026-04-08 19:51 - V22.0 前端验收通过 ✅ | AI反馈/推荐组件全部就位
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
 - **检查结果:** V20.0 全部完成 ✅ | 前端路由/组件/菜单验证通过 | 后端 API 全部正常
@@ -1005,3 +1005,21 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | 记录点击 | POST | /api/recommendation/click | 记录推荐点击 |
 | 生成推荐 | POST | /api/recommendation/generate | 生成用户推荐 |
 | 推荐统计 | GET | /api/recommendation/stats | 获取推荐统计 |
+
+## 🚀 V22.1 测试框架 + 性能优化 (规划中)
+
+### 功能范围
+- Playwright E2E 测试框架（关键业务流程自动化）
+- 性能监控增强（Web Vitals + Lighthouse）
+- 错误追踪集成（Sentry 前端）
+- 代码质量检查（ESLint/Prettier）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V22.1 规划 | ✅ |
+| Phase 2 | Playwright E2E 测试框架 | ⏳ 待开发 |
+| Phase 3 | 性能监控前端 | ⏳ 待开发 |
+| Phase 4 | 错误追踪 | ⏳ 待开发 |
+| Phase 5 | 代码质量规则 | ⏳ 待开发 |
+| Phase 6 | 验收测试 | ⏳ 待开发 |
