@@ -178,6 +178,11 @@ const menuItems = [
     label: '审计日志'
   },
   {
+    key: '/analytics/audit',
+    icon: <BarChartOutlined />,
+    label: '审计分析'
+  },
+  {
     key: 'tools',
     icon: <ToolOutlined />,
     label: '工具',
@@ -211,6 +216,16 @@ const menuItems = [
         key: '/tools/notification-template',
         icon: <BellOutlined />,
         label: '通知模板'
+      },
+      {
+        key: '/tools/pipeline',
+        icon: <ShareAltOutlined />,
+        label: 'Data Pipeline'
+      },
+      {
+        key: '/tools/report-template',
+        icon: <FileTextOutlined />,
+        label: '报告模板'
       }
     ]
   }

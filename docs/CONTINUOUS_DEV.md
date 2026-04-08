@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V22.1 ✅ 完成
-- **当前执行:** V23.0 🚧 开发中 (子代理运行中)
-- **下个版本:** V24.0 规划中
-- **上次执行:** 2026-04-08 21:25 - V22.1 测试框架+性能优化全部完成 ✅
+- **当前版本:** V24.0 ✅ 完成 (2026-04-09 01:59)
+- **当前执行:** V24.0 开发完成
+- **下个版本:** V25.0 待开发
+- **上次执行:** 2026-04-09 01:59 - V24.0 Data Pipeline + 报告模板 + 审计分析全部完成 ✅
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
 - **检查结果:** V20.0 全部完成 ✅ | 前端路由/组件/菜单验证通过 | 后端 API 全部正常
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -1057,7 +1057,130 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 
 ---
 
-## 🚀 V23.0 规划中
+## ✅ V23.0 移动端增强 + PWA离线支持 + App Shell骨架屏 (2026-04-09 00:52)
 
 ### 功能范围
-- [ ] 待定义
+- 移动端组件库增强（MobileNavBar/MobileSidebar/MobileTable/MobileModal）
+- PWA 配置（vite-plugin-pwa + workbox 离线缓存）
+- App Shell 骨架屏（SkeletonLoader + LoadingFallback）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | 移动端组件开发 | ✅ |
+| Phase 2 | PWA 配置 | ✅ |
+| Phase 3 | App Shell 骨架屏 | ✅ |
+| Phase 4 | 检查并更新布局 | ✅ |
+| Phase 5 | 验证 | ✅ |
+| Phase 6 | Git 提交 | ✅ |
+
+### 已完成: 新增文件 (37 files, 7260+ lines)
+- [x] `MobileNavBar.tsx` - 48px顶部导航 + 汉堡菜单
+- [x] `MobileSidebar.tsx` - Drawer 抽屉式侧边栏
+- [x] `MobileTable.tsx` - 卡片/表格双视图
+- [x] `MobileModal.tsx` - 底部弹出 drawer 模式
+- [x] `OfflineIndicator.tsx` - 离线状态指示器
+- [x] `SkeletonLoader.tsx` - 骨架屏加载（page/card/table/list）
+- [x] `LoadingFallback.tsx` - 全屏 Spin 加载
+- [x] `manifest.json` - PWA 清单文件
+- [x] `icons/icon-192.svg` + `icon-512.svg` - PWA 图标
+- [x] `vite.config.ts` - VitePWA 插件配置
+
+### PWA 配置
+- [x] `vite-plugin-pwa` + `workbox-window` 依赖安装
+- [x] `maximumFileSizeToCacheInBytes` 设为 15MB（支持 ace-editor）
+- [x] Service Worker 生成 ✅
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅ (BUILD SUCCESS)
+- [x] 前端 `pnpm run build` ✅ (生成 PWA Service Worker)
+- [x] 健康检查 `GET /api/health` ✅ ({"status":"UP"})
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| <new> | feat(V23.0): 移动端增强 + PWA离线支持 + App Shell骨架屏 | 2026-04-09 |
+
+---
+
+## ✅ V24.0 Advanced Analytics + Data Pipeline (2026-04-09 01:59)
+
+### 功能范围
+- F1: Data Pipeline 可视化构建器（ETL Lite）- SOURCE/TRANSFORM/TARGET 节点
+- F2: 报告模板系统（CRUD + 预览）
+- F3: 审计日志聚合分析（按用户/操作/表/时间趋势 + 异常高亮）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V24.0 规划 | ✅ |
+| Phase 2 | Data Pipeline 后端 | ✅ |
+| Phase 3 | Data Pipeline 前端 | ✅ |
+| Phase 4 | 报告模板 | ✅ |
+| Phase 5 | 审计分析增强 | ✅ |
+| Phase 6 | 验收测试 | ✅ |
+
+### 已完成: 后端 (11个文件)
+- [x] `entity/DataPipeline.java` - Pipeline 实体
+- [x] `entity/PipelineNode.java` - Pipeline 节点实体
+- [x] `entity/ReportTemplate.java` - 报告模板实体
+- [x] `repository/DataPipelineRepository.java`
+- [x] `repository/PipelineNodeRepository.java`
+- [x] `repository/ReportTemplateRepository.java`
+- [x] `service/DataPipelineService.java` - Pipeline CRUD + 执行引擎
+- [x] `service/ReportTemplateService.java` - 模板 CRUD + 预览
+- [x] `controller/DataPipelineController.java` - REST API
+- [x] `controller/ReportTemplateController.java` - REST API
+- [x] `sql/v24.0-pipeline-analytics.sql` - 建表SQL
+
+### 已完成: 前端 (7个文件)
+- [x] `api/pipeline.ts` - Pipeline API 封装
+- [x] `api/reportTemplate.ts` - ReportTemplate API 封装
+- [x] `pages/tools/PipelineBuilderPage.tsx` - Pipeline 可视化构建器
+- [x] `pages/tools/ReportTemplatePage.tsx` - 报告模板管理页面
+- [x] `pages/analytics/AuditAnalyticsPage.tsx` - 审计日志聚合分析
+- [x] `routes/index.tsx` - 添加 /tools/pipeline, /tools/report-template, /analytics/audit
+- [x] `components/layout/Sidebar.tsx` - 添加菜单项
+
+### 后端 API (V24.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| Pipeline列表 | GET | /api/pipeline/list | Pipeline 列表 |
+| 创建Pipeline | POST | /api/pipeline/create | 创建 Pipeline |
+| 更新Pipeline | PUT | /api/pipeline/{id} | 更新 Pipeline |
+| 删除Pipeline | DELETE | /api/pipeline/{id} | 删除 Pipeline |
+| 执行Pipeline | POST | /api/pipeline/{id}/execute | 执行 Pipeline |
+| 获取节点 | GET | /api/pipeline/{id}/nodes | 获取节点列表 |
+| 添加节点 | POST | /api/pipeline/{id}/node | 添加节点 |
+| 更新节点 | PUT | /api/pipeline/node/{nodeId} | 更新节点 |
+| 删除节点 | DELETE | /api/pipeline/node/{nodeId} | 删除节点 |
+| 模板列表 | GET | /api/report-template/list | 模板列表 |
+| 创建模板 | POST | /api/report-template/create | 创建模板 |
+| 更新模板 | PUT | /api/report-template/{id} | 更新模板 |
+| 删除模板 | DELETE | /api/report-template/{id} | 删除模板 |
+| 预览报告 | GET | /api/report-template/{id}/preview | 预览报告 |
+
+### 数据库表
+- [x] `sys_data_pipeline` ✅
+- [x] `sys_pipeline_node` ✅
+- [x] `sys_report_template` ✅
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| Pipeline列表 | GET /api/pipeline/list | ✅ [] |
+| 创建Pipeline | POST /api/pipeline/create | ✅ id=1 created |
+| 模板列表 | GET /api/report-template/list | ✅ [] |
+| 创建模板 | POST /api/report-template/create | ✅ id=1 created |
+| 健康检查 | GET /api/health | ✅ UP |
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅ (BUILD SUCCESS)
+- [x] 后端 `mvn package -DskipTests` ✅
+- [x] 前端 `pnpm run build` ✅ (10.57s)
+- [x] 后端重启 ✅ (端口 8081)
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| <new> | feat(V24.0): Advanced Analytics + Data Pipeline | 2026-04-09 |

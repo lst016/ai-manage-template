@@ -34,6 +34,9 @@ import BuilderPage from '../pages/dashboard/BuilderPage'
 import ViewPage from '../pages/dashboard/ViewPage'
 import ImportPage from '../pages/tools/ImportPage'
 import ReportSchedulePage from '../pages/tools/ReportSchedulePage'
+import PipelineBuilderPage from '../pages/tools/PipelineBuilderPage'
+import ReportTemplatePage from '../pages/tools/ReportTemplatePage'
+import AuditAnalyticsPage from '../pages/analytics/AuditAnalyticsPage'
 
 // 懒加载的页面组件 - 减少首屏加载体积
 const LazyTemplateListPage = lazy(() => import('../pages/workflow/TemplateListPage'))
@@ -194,6 +197,20 @@ const routes = [
     layout: AppLayout,
     skeletonType: 'table' as const
   },
+  // Data Pipeline 构建器
+  {
+    path: '/tools/pipeline',
+    component: PipelineBuilderPage,
+    layout: AppLayout,
+    skeletonType: 'form' as const
+  },
+  // 报告模板
+  {
+    path: '/tools/report-template',
+    component: ReportTemplatePage,
+    layout: AppLayout,
+    skeletonType: 'table' as const
+  },
   // 工作流
   {
     path: '/workflow',
@@ -238,6 +255,13 @@ const routes = [
     layout: AppLayout,
     lazy: true,
     skeletonType: 'table' as const
+  },
+  // 审计分析
+  {
+    path: '/analytics/audit',
+    component: AuditAnalyticsPage,
+    layout: AppLayout,
+    skeletonType: 'dashboard' as const
   },
   // 通知模板 - 懒加载
   {
