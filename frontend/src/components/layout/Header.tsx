@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { Layout as AntLayout, Space, Avatar, Dropdown, Button, Badge, List, Typography, Card } from 'antd'
-import { UserOutlined, LogoutOutlined, BellOutlined } from '@ant-design/icons'
+import { UserOutlined, LogoutOutlined, BellOutlined, MenuOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { getNotificationList, SysNotification } from '../../api/ops'
+import { useMobileMenu } from '../../hooks/useMobileMenu'
 
 const { Header: AntHeader } = AntLayout
 const { Text } = Typography
@@ -16,8 +17,14 @@ const userMenuItems: MenuProps['items'] = [
   }
 ]
 
-function Header() {
+interface HeaderProps {
+  /** 移动端菜单切换回调 */
+  onMenuToggle?: () => void
+}
+
+function Header({ onMenuToggle }: HeaderProps) {
   const navigate = useNavigate()
+  const { isMobileMode } = useMobileMenu()
   const [notifications, setNotifications] = useState<SysNotification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
 
@@ -71,21 +78,35 @@ function Header() {
 
   const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
     if (key === 'logout') {
-
+      // 退出登录逻辑
     }
+  }
+
+  const handleMenuToggle = () => {
+    onMenuToggle?.()
   }
 
   return (
     <AntHeader
       style={{
         background: '#fff',
-        padding: '0 24px',
+        padding: isMobileMode ? '0 12px' : '0 24px',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'flex-end',
-        borderBottom: '1px solid #f0f0f0'
+        justifyContent: isMobileMode ? 'space-between' : 'flex-end',
+        borderBottom: '1px solid #f0f0f0',
       }}
     >
+      {/* 移动端汉堡菜单按钮 */}
+      {isMobileMode && (
+        <Button
+          type="text"
+          icon={<MenuOutlined style={{ fontSize: 18 }} />}
+          onClick={handleMenuToggle}
+          aria-label="打开菜单"
+        />
+      )}
+
       <Space size={16}>
         <Dropdown
           dropdownRender={() => notificationContent}
@@ -102,7 +123,7 @@ function Header() {
         >
           <Button type="text" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Avatar size="small" icon={<UserOutlined />} />
-            <span>管理员</span>
+            {!isMobileMode && <span>管理员</span>}
           </Button>
         </Dropdown>
       </Space>

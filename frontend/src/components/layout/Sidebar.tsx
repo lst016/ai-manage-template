@@ -1,5 +1,5 @@
 import React from 'react'
-import { Layout, Menu } from 'antd'
+import { Layout, Menu, Drawer } from 'antd'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   HomeOutlined,
@@ -27,6 +27,7 @@ import {
   BulbOutlined,
   LikeOutlined
 } from '@ant-design/icons'
+import { useMobileMenu } from '../../hooks/useMobileMenu'
 
 const { Sider } = Layout
 
@@ -215,44 +216,97 @@ const menuItems = [
   }
 ]
 
-function Sidebar() {
+interface SidebarProps {
+  /** 移动端 Drawer 是否打开 */
+  mobileMenuOpen?: boolean
+  /** 移动端 Drawer 关闭回调 */
+  onMobileMenuClose?: () => void
+}
+
+function Sidebar({ mobileMenuOpen, onMobileMenuClose }: SidebarProps) {
   const navigate = useNavigate()
   const location = useLocation()
+  const { isMobileMode } = useMobileMenu()
 
   const handleMenuClick = ({ key }: { key: string }) => {
+    // 移动端点击菜单项后关闭 Drawer
+    if (isMobileMode && onMobileMenuClose) {
+      onMobileMenuClose()
+    }
     navigate(key)
   }
 
+  const handleMobileMenuClose = () => {
+    onMobileMenuClose?.()
+  }
+
+  // Logo 区域
+  const logoContent = (
+    <div
+      style={{
+        height: 64,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#1890ff',
+        borderBottom: '1px solid #f0f0f0'
+      }}
+    >
+      AI 管理平台
+    </div>
+  )
+
+  // 菜单内容
+  const menuContent = (
+    <Menu
+      mode="inline"
+      selectedKeys={[location.pathname]}
+      items={menuItems}
+      onClick={handleMenuClick}
+      style={{ borderRight: 0 }}
+    />
+  )
+
+  // 移动端：渲染为 Drawer
+  if (isMobileMode) {
+    return (
+      <Drawer
+        title={logoContent}
+        placement="left"
+        width={280}
+        open={mobileMenuOpen}
+        onClose={handleMobileMenuClose}
+        closable={false}
+        styles={{
+          header: { padding: 0, borderBottom: '1px solid #f0f0f0' },
+          body: { padding: 0 }
+        }}
+        className="mobile-sidebar-drawer"
+      >
+        {menuContent}
+      </Drawer>
+    )
+  }
+
+  // 桌面端：渲染为 Sider
   return (
     <Sider
       breakpoint="lg"
       collapsedWidth="0"
       style={{
         background: '#fff',
-        borderRight: '1px solid #f0f0f0'
+        borderRight: '1px solid #f0f0f0',
+        overflow: 'auto',
+        height: '100vh',
+        position: 'sticky',
+        top: 0,
+        left: 0,
       }}
     >
-      <div
-        style={{
-          height: 64,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 18,
-          fontWeight: 'bold',
-          color: '#1890ff',
-          borderBottom: '1px solid #f0f0f0'
-        }}
-      >
-        AI 管理平台
-      </div>
-      <Menu
-        mode="inline"
-        selectedKeys={[location.pathname]}
-        items={menuItems}
-        onClick={handleMenuClick}
-        style={{ borderRight: 0 }}
-      />
+      {logoContent}
+      {menuContent}
     </Sider>
   )
 }

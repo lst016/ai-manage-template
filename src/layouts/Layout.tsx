@@ -1,20 +1,21 @@
 import KeepAlive from '@/components/layout/KeepAlive'
-import {Avatar, Button, Dropdown, Layout as AntLayout} from 'antd'
-import {MenuFoldOutlined, MenuUnfoldOutlined} from '@ant-design/icons'
-import {useTranslation as t} from '@/hooks/useTranslation'
-import {useAppStore} from '@/store/useAppStore'
-import SideMenu from '@/components/layout/SideMenu'
-import {SettingModal, SettingModalRef} from '@/components/layout'
-import {useEffect, useRef} from 'react'
+import { Avatar, Button, Dropdown, Layout as AntLayout, Drawer } from 'antd'
+import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
+import { useTranslation as t } from '@/hooks/useTranslation'
+import { useAppStore } from '@/store/useAppStore'
+import SideMenu, { MobileMenuButton } from '@/components/layout/SideMenu'
+import { SettingModal, SettingModalRef } from '@/components/layout'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import PageTabs from '@/components/layout/PageTabs'
-import {useLocation, useSearchParams} from 'react-router-dom'
-import {usePageStore} from '@/store/usePageStore'
-const {Header, Sider, Content} = AntLayout
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { usePageStore } from '@/store/usePageStore'
+import { useResponsive } from '@/hooks/useResponsive'
+const { Header, Sider, Content } = AntLayout
 
 function useIframeTab() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  const {metas, addTab} = usePageStore()
+  const { metas, addTab } = usePageStore()
   useEffect(() => {
     const path = location.pathname.replace(/^\//, '')
     const meta = metas[path]
@@ -35,7 +36,7 @@ function useIframeTab() {
 function IframeLayout() {
   useIframeTab()
   return (
-    <AntLayout style={{height: '100vh', minHeight: 0, overflow: 'hidden'}}>
+    <AntLayout style={{ height: '100vh', minHeight: 0, overflow: 'hidden' }}>
       <AntLayout.Content
         style={{
           padding: 12,
@@ -46,8 +47,8 @@ function IframeLayout() {
           flexDirection: 'column'
         }}
       >
-        <div style={{height: '100%', width: '100%', overflow: 'hidden'}}>
-          <KeepAlive/>
+        <div style={{ height: '100%', width: '100%', overflow: 'hidden' }}>
+          <KeepAlive />
         </div>
       </AntLayout.Content>
     </AntLayout>
@@ -57,8 +58,8 @@ function IframeLayout() {
 function IframeTabLayout() {
   useIframeTab()
   return (
-    <AntLayout style={{height: '100vh', minHeight: 0, overflow: 'hidden', flexDirection: 'column'}}>
-      <PageTabs/>
+    <AntLayout style={{ height: '100vh', minHeight: 0, overflow: 'hidden', flexDirection: 'column' }}>
+      <PageTabs />
       <AntLayout.Content
         style={{
           margin: '0 16px 16px',
@@ -71,8 +72,8 @@ function IframeTabLayout() {
           overflow: 'hidden'
         }}
       >
-        <div style={{height: '100%', width: '100%', overflow: 'hidden'}}>
-          <KeepAlive/>
+        <div style={{ height: '100%', width: '100%', overflow: 'hidden' }}>
+          <KeepAlive />
         </div>
       </AntLayout.Content>
     </AntLayout>
@@ -85,7 +86,7 @@ function CollapseTrigger() {
   return (
     <Button
       type="text"
-      icon={collapsed ? <MenuUnfoldOutlined/> : <MenuFoldOutlined/>}
+      icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
       onClick={toggleCollapsed}
     />
   )
@@ -100,7 +101,7 @@ function AppSider() {
       collapsed={collapsed}
       width={220}
       collapsedWidth={64}
-      style={{overflow: 'hidden', flexShrink: 0}}
+      style={{ overflow: 'hidden', flexShrink: 0 }}
     >
       <div
         style={{
@@ -110,8 +111,8 @@ function AppSider() {
           overflow: 'hidden'
         }}
       >
-        <div style={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
-          <SideMenu/>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <SideMenu />
         </div>
       </div>
     </Sider>
@@ -119,9 +120,7 @@ function AppSider() {
 }
 
 export default function Layout() {
-  // 临时跳过认证，直接显示主页面
-  // TODO: 后续添加真实登录逻辑
-  return <LayoutInner/>
+  return <LayoutInner />
 }
 
 function LayoutInner() {
@@ -129,59 +128,99 @@ function LayoutInner() {
   const settingModalRef = useRef<SettingModalRef>(null)
   const [searchParams] = useSearchParams()
 
+  const { isMobile } = useResponsive()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const openMobileMenu = useCallback(() => setMobileMenuOpen(true), [])
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [])
 
   const isIframe = searchParams.get('isIframe') === 'true'
   const isIframeTabPage = searchParams.get('isIframeTabPage') === 'true'
-  if (isIframeTabPage) return <IframeTabLayout/>
-  if (isIframe) return <IframeLayout/>
+  if (isIframeTabPage) return <IframeTabLayout />
+  if (isIframe) return <IframeLayout />
 
   return (
-    <AntLayout style={{height: '100vh', minHeight: 0, overflow: 'hidden', flexDirection: 'column'}}>
+    <AntLayout style={{ height: '100vh', minHeight: 0, overflow: 'hidden', flexDirection: 'column' }}>
+      {/* 移动端：使用 Drawer 侧边栏 */}
+      {isMobile && (
+        <Drawer
+          title={t('layout.title')}
+          placement="left"
+          width={280}
+          open={mobileMenuOpen}
+          onClose={closeMobileMenu}
+          styles={{
+            header: { padding: '12px 16px' },
+            body: { padding: 0 }
+          }}
+          className="mobile-sidebar-drawer"
+        >
+          <SideMenu
+            isMobileMode={true}
+            mobileMenuOpen={mobileMenuOpen}
+            onMobileMenuClose={closeMobileMenu}
+          />
+        </Drawer>
+      )}
+
       <Header
         style={{
           flexShrink: 0,
-          padding: '0 16px',
+          padding: isMobile ? '0 12px' : '0 16px',
           background: '#fff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
         }}
       >
-        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-          <CollapseTrigger/>
-          <span style={{fontSize: 16, fontWeight: 600}}>{t('layout.title')}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {isMobile ? (
+            // 移动端：汉堡菜单按钮
+            <MobileMenuButton onClick={openMobileMenu} />
+          ) : (
+            // 桌面端：折叠按钮 + 标题
+            <>
+              <CollapseTrigger />
+              <span style={{ fontSize: 16, fontWeight: 600 }}>{t('layout.title')}</span>
+            </>
+          )}
+          {/* 移动端显示标题 */}
+          {isMobile && (
+            <span style={{ fontSize: 16, fontWeight: 600 }}>{t('layout.title')}</span>
+          )}
         </div>
         <Dropdown menu={{
           items: [
-            {key: '1', label: '设置', onClick: () => settingModalRef.current?.open()}
+            { key: '1', label: '设置', onClick: () => settingModalRef.current?.open() }
           ]
         }}>
-          <Avatar src="https://picsum.photos/300/300" size={36}/>
+          <Avatar src="https://picsum.photos/300/300" size={36} />
         </Dropdown>
       </Header>
-      <AntLayout style={{flex: 1, minHeight: 0, overflow: 'hidden'}}>
-        <AppSider/>
-        <AntLayout style={{flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: 'column'}}>
-          <PageTabs/>
+      <AntLayout style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        {/* 桌面端：Sider */}
+        {!isMobile && <AppSider />}
+        <AntLayout style={{ flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: 'column' }}>
+          <PageTabs />
           <Content
             style={{
-              margin: '0 16px 16px',
-              padding: 12,
+              margin: isMobile ? '8px' : '0 16px 16px',
+              padding: isMobile ? 8 : 12,
               background: '#fff',
-              borderRadius: '0 0 8px 8px',
+              borderRadius: isMobile ? 4 : '0 0 8px 8px',
               display: 'flex',
               flexDirection: 'column',
               minHeight: 0,
               overflow: 'hidden'
             }}
           >
-            <div style={{height: '100%', width: '100%', overflow: 'hidden'}}>
-              <KeepAlive/>
+            <div style={{ height: '100%', width: '100%', overflow: 'hidden' }}>
+              <KeepAlive />
             </div>
           </Content>
         </AntLayout>
       </AntLayout>
-      <SettingModal ref={settingModalRef}/>
+      <SettingModal ref={settingModalRef} />
     </AntLayout>
   )
 }

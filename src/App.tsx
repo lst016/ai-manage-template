@@ -4,6 +4,7 @@ import { routes } from './routes'
 import { useEffect } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
 import { Spin } from 'antd'
+import { OfflineBanner } from '@/components/common/OfflineBanner'
 
 export const router = createHashRouter(routes as any)
 
@@ -20,6 +21,7 @@ function App() {
 // Lazy-loaded App wrapper with Suspense
 const AppWithSuspense = () => (
   <Suspense fallback={<Spin fullscreen />}>
+    <OfflineBanner />
     <App />
   </Suspense>
 )

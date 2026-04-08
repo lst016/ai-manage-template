@@ -1,3 +1,6 @@
+// 移动端断点
+@mobile-breakpoint: 768px;
+
 .crud-table {
   .search-card {
     margin-bottom: 16px;
@@ -19,6 +22,54 @@
   .ant-table {
     .ant-table-thead > tr > th {
       background-color: #fafafa;
+    }
+  }
+
+  // 移动端适配
+  @media (max-width: @mobile-breakpoint) {
+    .search-card {
+      margin-bottom: 12px;
+      
+      .search-form {
+        flex-direction: column;
+        align-items: stretch;
+        
+        .ant-form-item {
+          margin-bottom: 8px;
+          min-width: unset;
+          width: 100%;
+          
+          .ant-form-item-control {
+            width: 100%;
+          }
+          
+          .ant-form-item-control-input {
+            width: 100%;
+          }
+        }
+        
+        .ant-form-item:last-child {
+          display: flex;
+          justify-content: flex-end;
+          margin-top: 8px;
+        }
+      }
+    }
+
+    // 表格横向滚动优化
+    .ant-table {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      
+      .ant-table-container {
+        min-width: 600px;
+      }
+    }
+
+    // 隐藏次要列
+    .ant-table-tbody > tr > td.hide-on-mobile,
+    .ant-table-thead > tr > th.hide-on-mobile {
+      display: none;
     }
   }
 }

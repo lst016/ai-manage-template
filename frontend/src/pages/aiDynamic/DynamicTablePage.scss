@@ -1,3 +1,6 @@
+// 移动端断点
+@mobile-breakpoint: 768px;
+
 .dynamic-table-page {
     height: 100%;
     padding: 16px;
@@ -11,11 +14,72 @@
             padding: 12px;
         }
     }
+
+    // 移动端适配
+    @media (max-width: @mobile-breakpoint) {
+        padding: 8px;
+        
+        .ant-card {
+            .ant-card-head {
+                padding: 8px 12px;
+                min-height: unset;
+                
+                .ant-card-head-title {
+                    padding: 0;
+                    font-size: 14px;
+                }
+                
+                .ant-card-extra {
+                    padding: 0;
+                }
+            }
+            
+            .ant-card-body {
+                padding: 8px;
+                height: calc(100% - 40px);
+            }
+        }
+    }
 }
 
 .ai-chat-drawer {
     .ant-drawer-body {
         padding: 0;
         height: 100%;
+    }
+
+    // 移动端全屏
+    @media (max-width: @mobile-breakpoint) {
+        &.ant-drawer-bottom {
+            height: 100% !important;
+            
+            .ant-drawer-content {
+                height: 100%;
+            }
+        }
+    }
+}
+
+// 移动端搜索抽屉
+.mobile-search-drawer {
+    // 移动端全屏
+    @media (max-width: @mobile-breakpoint) {
+        &.ant-drawer-bottom {
+            height: 100% !important;
+            
+            .ant-drawer-content {
+                height: 100%;
+            }
+            
+            .ant-drawer-body {
+                padding: 12px;
+                
+                .ant-form {
+                    .ant-form-item {
+                        margin-bottom: 12px;
+                    }
+                }
+            }
+        }
     }
 }

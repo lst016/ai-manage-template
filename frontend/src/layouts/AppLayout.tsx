@@ -4,12 +4,16 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Header from '../components/layout/Header'
 import { XChatContainer, PageConfig } from '../components/xchat'
+import { useMobileMenu } from '../hooks/useMobileMenu'
 
 const { Content } = Layout
 
 function AppLayout() {
   // 全局页面配置状态
   const [currentPageConfig, setCurrentPageConfig] = useState<Partial<PageConfig>>({})
+
+  // 移动端菜单状态
+  const { mobileMenuOpen, openMobileMenu, closeMobileMenu, isMobileMode } = useMobileMenu()
 
   // 配置变更处理
   const handleConfigChange = (config: Partial<PageConfig>) => {
@@ -19,12 +23,33 @@ function AppLayout() {
     }))
   }
 
+  // 移动端菜单切换
+  const handleMenuToggle = () => {
+    if (mobileMenuOpen) {
+      closeMobileMenu()
+    } else {
+      openMobileMenu()
+    }
+  }
+
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Sidebar />
+      {/* 侧边栏 - 桌面端 Sider / 移动端 Drawer */}
+      <Sidebar
+        mobileMenuOpen={isMobileMode ? mobileMenuOpen : undefined}
+        onMobileMenuClose={isMobileMode ? closeMobileMenu : undefined}
+      />
+
       <Layout>
-        <Header />
-        <Content style={{ margin: '16px' }}>
+        {/* 头部 - 移动端包含汉堡菜单按钮 */}
+        <Header onMenuToggle={isMobileMode ? handleMenuToggle : undefined} />
+
+        <Content style={{ 
+          margin: isMobileMode ? '8px' : '16px',
+          padding: isMobileMode ? '8px' : '16px',
+          background: '#fff',
+          borderRadius: isMobileMode ? 4 : 8,
+        }}>
           <Outlet />
         </Content>
       </Layout>
@@ -39,34 +64,3 @@ function AppLayout() {
 }
 
 export default AppLayout
-
-// 表格列配置
-export interface TableColumn {
-  title: string
-  dataIndex: string
-  dataType: 'input' | 'number' | 'date' | 'dateTime' | 'select' | 'textarea'
-  width?: number
-  render?: (value: any, record: any, index: number) => React.ReactNode
-}
-
-// 表单配置
-export namespace Form {
-  export interface BaseFormItemConfig {
-    title: string
-    field: string
-    type: 'input' | 'number' | 'date' | 'dateTime' | 'dateRange' | 'select' | 'textarea'
-    attrs?: {
-      placeholder?: string
-      options?: Array<{ label: string; value: any }>
-      [key: string]: any
-    }
-    rules?: Array<{
-      required?: boolean
-      message?: string
-      [key: string]: any
-    }>
-  }
-}
-
-export { default as XChatPanel } from '../components/template/xChat/XChatPanel'
-export { default as StreamChatPanel } from '../components/template/xChat/StreamChatPanel'

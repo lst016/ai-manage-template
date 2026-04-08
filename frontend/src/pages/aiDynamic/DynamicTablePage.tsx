@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Card, Button, Drawer, Tabs, Space, Collapse } from 'antd'
-import { RobotOutlined, FilterOutlined } from '@ant-design/icons'
+import { Card, Button, Drawer, Tabs, Space, Collapse, Form, Input, Select, DatePicker, Row, Col } from 'antd'
+import { RobotOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons'
 import CrudTable from '@/components/template/crudTable'
 import { XChatPanel, StreamChatPanel } from '@/components/template/xChat'
 import BatchToolbar from '@/components/common/BatchToolbar'
@@ -9,7 +9,10 @@ import FeedbackButton from '@/components/common/FeedbackButton'
 import { getTableConfig, queryData, type QueryRequest, type SearchCondition, type OrderCondition } from '@/api/aiChat'
 import type { TableColumn } from '@/types'
 import type { Form as FormTypes } from '@/types'
+import { useResponsive } from '@/hooks/useResponsive'
 import './DynamicTablePage.scss'
+
+const { RangePicker } = DatePicker
 
 export interface DynamicTablePageProps {
     /** 表名 */
@@ -21,6 +24,7 @@ export interface DynamicTablePageProps {
 }
 
 export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTablePageProps) {
+    const { isMobile } = useResponsive()
     const [searchColumns, setSearchColumns] = useState<FormTypes.BaseFormItemConfig[]>([])
     const [tableColumns, setTableColumns] = useState<TableColumn[]>([])
     const [conditions, setConditions] = useState<SearchCondition[]>([])
@@ -36,7 +40,10 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
     const [lastGeneratedSql, setLastGeneratedSql] = useState<string>()
     const [lastExecutionTime, setLastExecutionTime] = useState<number>()
     const [lastResultCount, setLastResultCount] = useState<number>()
+    // 移动端搜索抽屉
+    const [mobileSearchVisible, setMobileSearchVisible] = useState(false)
     const tableRef = useRef<any>(null)
+    const [searchForm] = Form.useForm()
 
     // 默认使用环境变量的 API key
     const effectiveApiKey = apiKey || import.meta.env.VITE_NEW_API_KEY
@@ -122,6 +129,44 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
         }
     }, [])
 
+    // 移动端搜索表单提交
+    const handleMobileSearch = useCallback((values: Record<string, any>) => {
+        // 将表单数据转换为搜索条件
+        Object.entries(values).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                if (Array.isArray(value) && value.length === 2) {
+                    // 日期范围
+                    setConditions(prev => [...prev, { field: key, operator: 'between', value }])
+                } else {
+                    setConditions(prev => [...prev, { field: key, operator: 'like', value }])
+                }
+            }
+        })
+        
+        // 触发表格刷新
+        if (tableRef.current) {
+            tableRef.current.search()
+        }
+        
+        // 关闭抽屉
+        setMobileSearchVisible(false)
+    }, [])
+
+    // 移动端搜索重置
+    const handleMobileSearchReset = useCallback(() => {
+        searchForm.resetFields()
+        setConditions([])
+        setAdvancedConditions([])
+        
+        // 触发表格刷新
+        if (tableRef.current) {
+            tableRef.current.search()
+        }
+        
+        // 关闭抽屉
+        setMobileSearchVisible(false)
+    }, [searchForm])
+
     // 构建查询参数
     const buildQueryParams = useCallback((searchData: Record<string, any>) => {
         const queryConditions = [...conditions]
@@ -161,11 +206,93 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
         }))
     }
 
+    // 渲染移动端搜索表单
+    const renderMobileSearchForm = () => {
+        return searchColumns.map(config => {
+            const commonProps = {
+                placeholder: config.attrs?.placeholder || `请输入${config.title}`,
+            }
+
+            switch (config.type) {
+                case 'input':
+                case 'text':
+                    return (
+                        <Form.Item key={config.field} name={config.field} label={config.title}>
+                            <Input {...commonProps} />
+                        </Form.Item>
+                    )
+                case 'number':
+                    return (
+                        <Form.Item key={config.field} name={config.field} label={config.title}>
+                            <Input type="number" {...commonProps} />
+                        </Form.Item>
+                    )
+                case 'date':
+                    return (
+                        <Form.Item key={config.field} name={config.field} label={config.title}>
+                            <DatePicker style={{ width: '100%' }} {...commonProps} />
+                        </Form.Item>
+                    )
+                case 'dateTime':
+                    return (
+                        <Form.Item key={config.field} name={config.field} label={config.title}>
+                            <DatePicker showTime style={{ width: '100%' }} {...commonProps} />
+                        </Form.Item>
+                    )
+                case 'dateRange':
+                    return (
+                        <Form.Item key={config.field} name={config.field} label={config.title}>
+                            <RangePicker style={{ width: '100%' }} {...commonProps} />
+                        </Form.Item>
+                    )
+                case 'select':
+                    return (
+                        <Form.Item key={config.field} name={config.field} label={config.title}>
+                            <Select {...commonProps}>
+                                {config.attrs?.options?.map((opt: any) => (
+                                    <Select.Option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </Select.Option>
+                                ))}
+                            </Select>
+                        </Form.Item>
+                    )
+                default:
+                    return (
+                        <Form.Item key={config.field} name={config.field} label={config.title}>
+                            <Input {...commonProps} />
+                        </Form.Item>
+                    )
+            }
+        })
+    }
+
+    // 移动端工具栏按钮
+    const renderMobileExtra = () => (
+        <Space>
+            <Button
+                size="small"
+                icon={<SearchOutlined />}
+                onClick={() => setMobileSearchVisible(true)}
+            >
+                搜索
+            </Button>
+            <Button 
+                size="small"
+                icon={<RobotOutlined />}
+                type="primary"
+                onClick={() => setChatVisible(true)}
+            >
+                AI
+            </Button>
+        </Space>
+    )
+
     return (
         <div className="dynamic-table-page">
             <Card 
                 title={title || tableName}
-                extra={
+                extra={isMobile ? renderMobileExtra() : (
                     <Button 
                         icon={<RobotOutlined />}
                         type="primary"
@@ -173,19 +300,23 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
                     >
                         AI 助手
                     </Button>
-                }
-                loading={loading}
+                )}
+                loading={false}
             >
-                <CrudTable
-                    ref={tableRef}
-                    searchColumns={searchColumns}
-                    tableColumns={renderConfig()}
-                    requestPath={`/dynamic/query`}
-                    initQuery={true}
-                    processSearchData={buildQueryParams}
-                    enableBatchOperation={true}
-                    onSelectionChange={setSelectedRowKeys}
-                />
+                {loading ? (
+                    <TableSkeleton rows={8} columns={tableColumns.length || 5} showCheckbox showAction />
+                ) : (
+                    <CrudTable
+                        ref={tableRef}
+                        searchColumns={searchColumns}
+                        tableColumns={renderConfig()}
+                        requestPath={`/dynamic/query`}
+                        initQuery={true}
+                        processSearchData={buildQueryParams}
+                        enableBatchOperation={true}
+                        onSelectionChange={setSelectedRowKeys}
+                    />
+                )}
             </Card>
 
             {/* AI 反馈按钮 - 显示在最近一次 AI 查询后 */}
@@ -238,6 +369,33 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
                 }]}
             />
 
+            {/* 移动端搜索抽屉 */}
+            <Drawer
+                title="搜索"
+                placement="bottom"
+                height="70%"
+                open={mobileSearchVisible}
+                onClose={() => setMobileSearchVisible(false)}
+                className="mobile-search-drawer"
+                styles={{
+                    body: { padding: 16 }
+                }}
+                extra={
+                    <Space>
+                        <Button onClick={handleMobileSearchReset}>重置</Button>
+                        <Button type="primary" onClick={() => searchForm.submit()}>搜索</Button>
+                    </Space>
+                }
+            >
+                <Form
+                    form={searchForm}
+                    layout="vertical"
+                    onFinish={handleMobileSearch}
+                >
+                    {renderMobileSearchForm()}
+                </Form>
+            </Drawer>
+
             {/* AI 聊天抽屉 */}
             <Drawer
                 title={
@@ -251,8 +409,9 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
                         style={{ marginBottom: 0 }}
                     />
                 }
-                placement="right"
-                width={400}
+                placement={isMobile ? 'bottom' : 'right'}
+                width={isMobile ? '100%' : 400}
+                height={isMobile ? '80%' : undefined}
                 open={chatVisible}
                 onClose={() => setChatVisible(false)}
                 className="ai-chat-drawer"

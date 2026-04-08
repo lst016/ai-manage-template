@@ -3,10 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>后台管理</title>
+    <title>AI 管理平台</title>
+    
+    <!-- DNS 预解析 -->
+    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="//api.minimaxi.com" />
+    
+    <!-- 预连接 - 关键域名 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    
+    <!-- 预加载关键字体 (如果有的话) -->
+    <!-- <link rel="preload" href="/assets/fonts/iconfont.woff2" as="font" type="font/woff2" crossorigin /> -->
+    
+    <!-- 预加载关键 CSS (Vite 会自动处理) -->
+    
+    <!-- 预加载主入口 JS -->
+    <link rel="modulepreload" href="/src/main.tsx" />
+    
+    <!-- 移动端优化 -->
+    <meta name="theme-color" content="#1890ff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    
+    <!-- 图标 -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- App Shell - 立即渲染骨架屏 -->
+      <style>
+        /* 初始化加载样式 - 防止页面抖动 */
+        #root:empty {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 100vh;
+          background: #f5f5f5;
+        }
+        #root:empty::after {
+          content: '';
+          width: 32px;
+          height: 32px;
+          border: 3px solid #1890ff;
+          border-top-color: transparent;
+          border-radius: 50%;
+          animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      </style>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
