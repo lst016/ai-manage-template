@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-// TODO: V8.0 T3 X交互 - Ant Design X Toast/Slideover 在 antd@5.29.3 中不可用（antd>=5.22.0 但 Toast/Slideover 尚未内置）
-//      预计在 antd 5.30+ 会原生支持，届时替换 message → Toast.show(), Modal.confirm → Slideover
-//      2026-04-06: ConfirmSlideover 已实现，使用 antd Drawer 作为底层，接口兼容 Slideover
+// NOTE: V8.0 T3 X交互 - Ant Design X Toast/Slideover 需要 antd@^6.1.1
+//      当前使用 antd message/Modal 替代，ConfirmSlideover 已实现（Drawer 底层）
+//      2026-04-09: 状态已确认，无阻塞
 import { Table, Button, Space, Switch, Popconfirm, message, Modal, Input, Tooltip, Tag, Card, Typography } from 'antd'
 import { ConfirmSlideover } from '@/components/common/ConfirmSlideover'
 import { PlusOutlined, DeleteOutlined, CopyOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'

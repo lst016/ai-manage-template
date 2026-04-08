@@ -5,6 +5,7 @@ import { EyeOutlined, ExportOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { definePageMeta } from '@/hooks'
 import type { AuditLog } from '@/types/models'
+import { exportAuditLogs } from '@/api/system'
 
 definePageMeta({ path: 'system/auditLog', title: '审计日志', parent: 'system', isMenu: true })
 
@@ -65,7 +66,7 @@ export default function AuditLogPage() {
   const handleExport = async () => {
     setExportLoading(true)
     try {
-      // TODO: 替换为真实导出 API
+      await exportAuditLogs()
       message.success(t('crudTable.exportSuccess', { count: mockAuditLogs.length }))
     } finally {
       setExportLoading(false)

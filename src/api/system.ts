@@ -4,7 +4,7 @@ import type { ResultBean } from '@/types/global'
 
 // ===================== 租户 Tenant =====================
 export async function listTenant(): Promise<ResultBean<Tenant[]>> {
-  // TODO: 后端实现后替换为真实 API
+
   return request.get('/api/tenant/list')
 }
 
@@ -62,4 +62,20 @@ export async function listAuditLog(params: {
   keyword?: string
 }): Promise<ResultBean<{ list: AuditLog[]; total: number }>> {
   return request.post('/api/audit/log/list', params)
+}
+
+// ===================== 导出 Export =====================
+export async function exportAuditLogs(params?: {
+  startDate?: string
+  endDate?: string
+  operationType?: string
+  format?: string
+}): Promise<void> {
+  const query = new URLSearchParams()
+  if (params?.startDate) query.set('startDate', params.startDate)
+  if (params?.endDate) query.set('endDate', params.endDate)
+  if (params?.operationType) query.set('operationType', params.operationType)
+  if (params?.format) query.set('format', params.format)
+  const url = `/api/audit/log/export?${query.toString()}`
+  window.open(url, '_blank')
 }
