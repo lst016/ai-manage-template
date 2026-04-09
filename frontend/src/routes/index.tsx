@@ -16,6 +16,10 @@ import DepartmentPage from '../pages/system/department';
 import UserManagementPage from '../pages/system/user/UserManagementPage';
 import AuditAnalyticsPage from '../pages/analytics/AuditAnalyticsPage'
 import AuditLogPage from '../pages/audit/AuditLogPage'
+import TenantConfigPage from '../pages/system/TenantConfigPage'
+import SsoSettingsPage from '../pages/system/SsoSettingsPage'
+import ComplianceExportPage from '../pages/compliance/ComplianceExportPage'
+import AuditArchivePage from '../pages/audit/AuditArchivePage'
 import ConfigManagement from '../pages/config/ConfigManagement'
 import DataSourcePage from '../pages/config/DataSourcePage'
 import PluginManagement from '../pages/config/PluginManagement'
@@ -103,6 +107,10 @@ const appRoutes: RouteConfig[] = [
   { path: '/workflow/templates', component: TemplateListPage, skeletonType: 'card' },
   { path: '/workflow/analytics', component: AnalyticsPage, skeletonType: 'dashboard' },
   { path: '/audit/log', component: AuditLogPage, skeletonType: 'table' },
+  { path: '/system/tenant-config', component: TenantConfigPage, skeletonType: 'table' },
+  { path: '/system/sso-settings', component: SsoSettingsPage, skeletonType: 'table' },
+  { path: '/compliance/export', component: ComplianceExportPage, skeletonType: 'table' },
+  { path: '/audit/archive', component: AuditArchivePage, skeletonType: 'table' },
   { path: '/analytics/lineage', component: DataLineagePage, skeletonType: 'table' },
   { path: '/audit/field-history', component: FieldHistoryPage, skeletonType: 'table' },
   { path: '/ops/api-analytics', component: ApiAnalyticsPage, skeletonType: 'dashboard' },

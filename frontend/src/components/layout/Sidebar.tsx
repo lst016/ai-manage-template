@@ -33,7 +33,10 @@ import {
   SaveOutlined,
   NodeIndexOutlined,
   HistoryOutlined,
-  ConsoleSqlOutlined
+  ConsoleSqlOutlined,
+  SafetyCertificateOutlined,
+  FileProtectOutlined,
+  AuditOutlined
 } from '@ant-design/icons'
 import { useMobileMenu } from '../../hooks/useMobileMenu'
 
@@ -172,6 +175,16 @@ const menuItems = [
         label: '插件市场'
       },
       {
+        key: '/system/tenant-config',
+        icon: <SettingOutlined />,
+        label: '租户配置'
+      },
+      {
+        key: '/system/sso-settings',
+        icon: <SafetyCertificateOutlined />,
+        label: 'SSO 设置'
+      },
+      {
         key: '/tools/import',
         icon: <UploadOutlined />,
         label: '数据导入'
@@ -214,6 +227,16 @@ const menuItems = [
     key: '/audit/log',
     icon: <FileTextOutlined />,
     label: '审计日志'
+  },
+  {
+    key: '/audit/archive',
+    icon: <AuditOutlined />,
+    label: '审计归档'
+  },
+  {
+    key: '/compliance/export',
+    icon: <FileProtectOutlined />,
+    label: '合规导出'
   },
   {
     key: '/analytics/lineage',

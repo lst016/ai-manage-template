@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface SysAuditLogRepository extends JpaRepository<SysAuditLog, Long>, JpaSpecificationExecutor<SysAuditLog> {
@@ -18,6 +19,12 @@ public interface SysAuditLogRepository extends JpaRepository<SysAuditLog, Long>,
         LocalDateTime start, LocalDateTime end);
     
     List<SysAuditLog> findByOperationTypeOrderByCreateTimeDesc(String operationType);
+    
+    List<SysAuditLog> findByCreateTimeBeforeOrderByCreateTimeDesc(LocalDateTime date);
+    
+    List<SysAuditLog> findByCreateTimeAfterOrderByCreateTimeDesc(LocalDateTime date);
+    
+    Optional<SysAuditLog> findFirstByOrderByCreateTimeAsc();
     
     long countByTenantIdAndStatus(Long tenantId, Integer status);
     
