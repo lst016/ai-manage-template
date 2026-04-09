@@ -1,4 +1,4 @@
-import { useBreakpoint } from 'antd'
+import { Grid } from 'antd'
 
 /**
  * 响应式断点 Hook
@@ -13,7 +13,7 @@ import { useBreakpoint } from 'antd'
  * - xxl: ≥ 1600px
  */
 export function useResponsive() {
-  const screens = useBreakpoint()
+  const screens = Grid.useBreakpoint()
 
   return {
     // 极小屏幕（手机）

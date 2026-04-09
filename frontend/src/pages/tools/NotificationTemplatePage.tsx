@@ -262,7 +262,7 @@ const NotificationTemplatePage: React.FC = () => {
           <Form.Item
             name="variables"
             label="变量列表"
-            extra="JSON 数组格式，如：["userName", "date"]"
+            extra={'JSON 数组格式，如：["userName", "date"]'}
           >
             <Input placeholder='["userName", "date"]' />
           </Form.Item>

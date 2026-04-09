@@ -13,7 +13,7 @@ import {
   ShopOutlined,
   ToolOutlined,
   BellOutlined,
-  HealthOutlined,
+  HeartOutlined,
   ExportOutlined,
   ScheduleOutlined,
   TeamOutlined,
@@ -25,7 +25,8 @@ import {
   RobotOutlined,
   BarChartOutlined,
   BulbOutlined,
-  LikeOutlined
+  LikeOutlined,
+  ThunderboltOutlined
 } from '@ant-design/icons'
 import { useMobileMenu } from '../../hooks/useMobileMenu'
 
@@ -33,7 +34,7 @@ const { Sider } = Layout
 
 const menuItems = [
   {
-    key: '/home',
+    key: '/',
     icon: <HomeOutlined />,
     label: '首页'
   },
@@ -98,7 +99,7 @@ const menuItems = [
     children: [
       {
         key: '/ops/health',
-        icon: <HealthOutlined />,
+        icon: <HeartOutlined />,
         label: '系统健康'
       },
       {
@@ -115,6 +116,11 @@ const menuItems = [
         key: '/ops/notification',
         icon: <BellOutlined />,
         label: '通知中心'
+      },
+      {
+        key: '/notification/hub',
+        icon: <BellOutlined />,
+        label: '通知聚合中心'
       }
     ]
   },
@@ -166,6 +172,11 @@ const menuItems = [
         label: '模板库'
       },
       {
+        key: '/workflow/trigger',
+        icon: <ThunderboltOutlined />,
+        label: '自动化触发'
+      },
+      {
         key: '/workflow/analytics',
         icon: <DashboardOutlined />,
         label: '执行分析'
@@ -211,6 +222,11 @@ const menuItems = [
         key: '/ai/recommendations',
         icon: <BulbOutlined />,
         label: '智能推荐'
+      },
+      {
+        key: '/ai/analytics',
+        icon: <DashboardOutlined />,
+        label: 'AI 分析助手'
       },
       {
         key: '/tools/notification-template',
