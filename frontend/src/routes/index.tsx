@@ -24,6 +24,7 @@ import JobManagement from '../pages/ops/JobManagement'
 import NotificationCenter from '../pages/ops/NotificationCenter'
 import PerformanceDashboard from '../pages/ops/PerformanceDashboard'
 import PermissionPage from '../pages/system/permission'
+import PluginMarketPage from '../pages/system/PluginMarketPage'
 import RolePage from '../pages/system/role'
 import TenantPage from '../pages/system/tenant'
 import AiTaskPage from '../pages/tools/AiTaskPage'
@@ -78,6 +79,7 @@ const appRoutes: RouteConfig[] = [
   { path: '/system/tenant', component: TenantPage, skeletonType: 'table' },
   { path: '/system/role', component: RolePage, skeletonType: 'table' },
   { path: '/system/permission', component: PermissionPage, skeletonType: 'table' },
+  { path: '/system/plugin-market', component: PluginMarketPage, skeletonType: 'card' },
   { path: '/dashboard', component: DashboardPage, skeletonType: 'dashboard' },
   { path: '/dashboard/builder/:id?', component: BuilderPage, skeletonType: 'form' },
   { path: '/dashboard/view/:id', component: ViewPage, skeletonType: 'dashboard' },

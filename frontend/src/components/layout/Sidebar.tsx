@@ -145,6 +145,11 @@ const menuItems = [
         label: '权限管理'
       },
       {
+        key: '/system/plugin-market',
+        icon: <AppstoreOutlined />,
+        label: '插件市场'
+      },
+      {
         key: '/tools/import',
         icon: <UploadOutlined />,
         label: '数据导入'
