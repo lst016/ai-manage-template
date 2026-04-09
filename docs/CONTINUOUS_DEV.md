@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V24.0 ✅ 完成 (2026-04-09 01:59)
-- **当前执行:** V24.0 开发完成
-- **下个版本:** V25.0 待开发
-- **上次执行:** 2026-04-09 04:02 - V1.1 审查 ✅ (全部功能 V16.0 已完成) + 清理 TODO 注释 3处 + 前端构建 ✅
+- **当前版本:** V25.0 ✅ 完成 (2026-04-09 09:57)
+- **当前执行:** V25.0 Phase 2-7 完成 (AI Analytics + Workflow Trigger + Notification Hub)
+- **下个版本:** V26.0 待规划
+- **上次执行:** 2026-04-09 09:57 - V25.0 Phase 2-7 完成 ✅ (数据库表修复 + 前端 API 对齐 + 后端 API 验证)
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
 - **检查结果:** V20.0 全部完成 ✅ | 前端路由/组件/菜单验证通过 | 后端 API 全部正常
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -1184,3 +1184,93 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Commit | 描述 | 时间 |
 |--------|------|------|
 | <new> | feat(V24.0): Advanced Analytics + Data Pipeline | 2026-04-09 |
+
+---
+
+## ✅ V25.0 Advanced AI Analytics + Workflow Intelligence (2026-04-09 09:57)
+
+### 功能范围
+- F1: AI 智能分析助手 (AI Analytics Copilot) - 表数据分析 + 洞察生成
+- F2: 智能工作流推荐 (Workflow Trigger) - 自动化触发规则
+- F3: 通知聚合中心 (Notification Hub) - 多渠道通知 + 免打扰设置
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V25.0 规划 | ✅ |
+| Phase 2 | AI 智能分析后端 | ✅ |
+| Phase 3 | AI 智能分析前端 | ✅ |
+| Phase 4 | 工作流触发后端 | ✅ |
+| Phase 5 | 工作流触发前端 | ✅ |
+| Phase 6 | 通知聚合后端 | ✅ |
+| Phase 7 | 通知聚合前端 | ✅ |
+| Phase 8 | 验收测试 | ✅ |
+
+### 已完成: 后端 (21个文件)
+- [x] entity/AiInsight.java - AI 洞察实体
+- [x] entity/AnalysisJob.java - 分析任务实体
+- [x] entity/WorkflowTrigger.java - 工作流触发器实体
+- [x] entity/WorkflowTriggerLog.java - 触发日志实体
+- [x] entity/NotificationItem.java - 通知项实体
+- [x] entity/NotificationPreference.java - 通知偏好实体
+- [x] service/AiAnalyticsService.java - AI 分析服务
+- [x] service/WorkflowTriggerService.java - 触发器 CRUD + 评估
+- [x] service/NotificationAggregatorService.java - 通知聚合服务
+- [x] controller/AiAnalyticsController.java - REST API
+- [x] controller/WorkflowTriggerController.java - REST API
+- [x] controller/NotificationHubController.java - REST API
+- [x] sql/v25.0-ai-analytics.sql - AI 洞察表
+- [x] sql/v25.0-workflow-trigger.sql - 触发器表
+- [x] sql/v25.0-notification-hub.sql - 通知聚合表
+
+### 已完成: 前端 (6个文件)
+- [x] pages/ai/AnalyticsCopilotPage.tsx - AI 分析助手页面
+- [x] pages/workflow/TriggerPage.tsx - 工作流触发管理页面
+- [x] pages/notification/NotificationHubPage.tsx - 通知聚合中心页面
+- [x] api/aiAnalytics.ts - AI 分析 API
+- [x] api/workflowTrigger.ts - 工作流触发 API
+- [x] api/notificationHub.ts - 通知聚合 API
+
+### 数据库表
+- [x] `sys_ai_insight` ✅
+- [x] `sys_workflow_trigger` ✅
+- [x] `sys_workflow_trigger_log` ✅
+- [x] `sys_notification_item` ✅
+- [x] `sys_notification_preference` ✅
+
+### 后端 API (V25.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| AI洞察列表 | GET | /api/ai-analytics/insights | 获取洞察列表 |
+| AI表分析 | GET | /api/ai-analytics/analyze/{tableName} | 分析数据表 |
+| AI报告生成 | GET | /api/ai-analytics/report/{tableName} | 生成分析报告 |
+| 触发器列表 | GET | /api/workflow-trigger/list | 触发器列表 |
+| 创建触发器 | POST | /api/workflow-trigger/create | 创建触发器 |
+| 通知列表 | GET | /api/notification-hub/list | 通知列表 |
+| 发送通知 | POST | /api/notification-hub/send | 发送通知 |
+| 未读计数 | GET | /api/notification-hub/unread-count | 未读计数 |
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| AI洞察列表 | GET /api/ai-analytics/insights?userId=0 | ✅ |
+| AI表分析 | GET /api/ai-analytics/analyze/test_table | ✅ 生成4条洞察 |
+| 通知发送 | POST /api/notification-hub/send | ✅ id=1 created |
+| 工作流触发创建 | POST /api/workflow-trigger/create | ✅ id=1 created |
+| 健康检查 | GET /api/health | ✅ UP |
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅
+- [x] 后端 `mvn package -DskipTests` ✅
+- [x] 前端 `pnpm run build` ✅ (10.03s)
+- [x] 后端重启 ✅ (端口 8081)
+
+### 本次修复内容
+- 数据库表字段与实体对齐（sys_ai_insight, sys_workflow_trigger, sys_workflow_trigger_log）
+- 前端 API 文件字段对齐后端实体（aiAnalytics.ts, workflowTrigger.ts, notificationHub.ts）
+- 数据库名称修复（aimanage 而非 ai_manage）
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| 379c80e | feat(V25.0): Advanced AI Analytics + Workflow Intelligence | 2026-04-09 |
