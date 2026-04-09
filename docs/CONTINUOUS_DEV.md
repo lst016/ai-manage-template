@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V26.0 ✅ 完成 (2026-04-09 13:15)
-- **当前执行:** V27.0 Phase 2 开发中 (灾备与恢复后端)
-- **下个版本:** V27.0 开发中
-- **上次执行:** 2026-04-09 13:15 - V26.0 完成 ✅ (后端JAR重建 + 插件钩子API验证 + 前端构建验证)
+- **当前版本:** V27.0 ✅ 完成 (2026-04-09 19:15)
+- **当前执行:** V27.0 Phase 3-8 开发完成
+- **下个版本:** V28.0 规划中
+- **上次执行:** 2026-04-09 19:15 - V27.0 完成 ✅ (流量治理 + 企业管理 + 前端优化)
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
-- **检查结果:** V26.0 全部完成 ✅ | 后端编译通过 | 前端构建通过(10.13s) | API验证通过 | K8s YAML已创建
+- **检查结果:** V27.0 全部完成 ✅ | 后端编译通过 | 前端构建通过(10.28s) | API验证通过 | Git commit: 17345cb
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -1346,3 +1346,55 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 |--------|------|------|
 | 023c3b8 | feat(V26.0): 前端性能优化 - 虚拟滚动/lazyLoad + K8s部署配置 | 2026-04-09 |
 | 950705c | feat(V26.0): 插件市场前端增强 - 评分/版本历史/安装量 | 2026-04-09 |
+
+---
+
+## ✅ V27.0 流量治理 + 企业管理 + 前端优化 (2026-04-09 19:15)
+
+### 功能范围
+- 流量治理：限流 + 熔断器
+- 企业管理：部门 + 用户
+- 前端优化：命令面板 + 引导教程
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | 备份与恢复后端 | ✅ 完成 |
+| Phase 2 | 灾备与恢复后端 | ✅ 完成 |
+| Phase 3 | 流量治理后端完善 | ✅ 完成 |
+| Phase 4 | 企业管理前端验证 | ✅ 完成 |
+| Phase 5 | 操作日志聚合前端 | ✅ 完成 |
+| Phase 6 | 前端体验优化 | ✅ 完成 |
+| Phase 7 | 验收测试 | ✅ 完成 |
+| Phase 8 | Git 提交 | ✅ 完成 |
+
+### 已完成: 后端 (新增 4 个控制器)
+- [x] controller/RateLimitController.java - 限流配置 + 状态监控
+- [x] controller/CircuitBreakerController.java - 熔断器管理
+- [x] controller/DepartmentController.java - 部门 CRUD
+- [x] controller/SystemController.java - 增强健康检查
+
+### 已完成: 前端 (新增 3 个组件)
+- [x] components/common/OnboardingTour.tsx - 首次访问引导
+- [x] components/common/CommandPalette.tsx - 命令面板 (Ctrl+K)
+- [x] pages/system/department/index.tsx - 部门管理页面
+- [x] pages/system/user/UserManagementPage.tsx - 用户管理页面
+
+### 后端 API (V27.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 限流配置 | GET | /api/system/rate-limit/config | 获取限流配置 |
+| 限流配置 | PUT | /api/system/rate-limit/config | 更新限流配置 |
+| 限流状态 | GET | /api/system/rate-limit/status | 获取各端点限流状态 |
+| 熔断器列表 | GET | /api/system/circuit-breaker/list | 获取所有熔断器状态 |
+| 熔断器详情 | GET | /api/system/circuit-breaker/{serviceName} | 获取指定服务熔断器 |
+| 熔断器重置 | POST | /api/system/circuit-breaker/{serviceName}/reset | 重置熔断器 |
+| 健康检查 | GET | /api/system/health | 增强版健康检查(MySQL/Redis/AI API) |
+| 部门列表 | GET | /api/department/list | 获取部门列表 |
+| 部门树 | GET | /api/department/tree | 获取部门树 |
+
+### 新增 SQL
+- sql/v27.0-circuit-breaker.sql - 熔断器状态表
+
+### Git Commit
+- `17345cb` - feat(V27.0): 流量治理 + 企业管理 + 前端优化
