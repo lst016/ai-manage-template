@@ -7,6 +7,10 @@ import FeedbackDashboard from '../pages/ai/FeedbackDashboard'
 import RecommendationPage from '../pages/ai/RecommendationPage'
 import DynamicTablePage from '../pages/aiDynamic'
 import FeedbackStatsPage from '../pages/aiFeedback/FeedbackStatsPage'
+import DataLineagePage from '../pages/analytics/DataLineagePage'
+import FieldHistoryPage from '../pages/audit/FieldHistoryPage'
+import ApiAnalyticsPage from '../pages/ops/ApiAnalyticsPage'
+import GraphQLPlayground from '../pages/tools/GraphQLPlayground'
 import BackupPage from '../pages/ops/BackupPage';
 import DepartmentPage from '../pages/system/department';
 import UserManagementPage from '../pages/system/user/UserManagementPage';
@@ -99,6 +103,10 @@ const appRoutes: RouteConfig[] = [
   { path: '/workflow/templates', component: TemplateListPage, skeletonType: 'card' },
   { path: '/workflow/analytics', component: AnalyticsPage, skeletonType: 'dashboard' },
   { path: '/audit/log', component: AuditLogPage, skeletonType: 'table' },
+  { path: '/analytics/lineage', component: DataLineagePage, skeletonType: 'table' },
+  { path: '/audit/field-history', component: FieldHistoryPage, skeletonType: 'table' },
+  { path: '/ops/api-analytics', component: ApiAnalyticsPage, skeletonType: 'dashboard' },
+  { path: '/tools/graphql', component: GraphQLPlayground, skeletonType: 'form' },
   { path: '/analytics/audit', component: AuditAnalyticsPage, skeletonType: 'dashboard' },
   { path: '/tools/notification-template', component: NotificationTemplatePage, skeletonType: 'table' },
   { path: '/webhook', component: WebhookPage, skeletonType: 'table' },

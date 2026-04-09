@@ -1,0 +1,42 @@
+type Query {
+  tables: [TableInfo!]!
+  table(name: String!): TableInfo
+  dynamicTable(name: String!, page: Int, size: Int): TableData!
+  health: HealthStatus!
+}
+
+type Mutation {
+  executeQuery(tableName: String!, sql: String!): QueryResult!
+}
+
+type TableInfo {
+  name: String!
+  columns: [ColumnInfo!]!
+  rowCount: Int!
+}
+
+type ColumnInfo {
+  name: String!
+  type: String!
+  comment: String
+  nullable: Boolean!
+}
+
+type TableData {
+  columns: [ColumnInfo!]!
+  rows: [[String!]!]!
+  total: Int!
+}
+
+type QueryResult {
+  success: Boolean!
+  affectedRows: Int
+  message: String
+}
+
+type HealthStatus {
+  status: String!
+  mysql: String!
+  redis: String!
+  timestamp: String!
+}

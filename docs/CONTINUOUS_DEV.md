@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V27.0 ✅ 完成 (2026-04-09 19:15)
-- **当前执行:** V27.0 Phase 3-8 开发完成
-- **下个版本:** V28.0 规划中
-- **上次执行:** 2026-04-09 19:15 - V27.0 完成 ✅ (流量治理 + 企业管理 + 前端优化)
+- **当前版本:** V28.0 ✅ 完成 (2026-04-09 20:04)
+- **当前执行:** V28.0 Phase 7-8 验收测试完成
+- **下个版本:** V29.0 规划中
+- **上次执行:** 2026-04-09 20:04 - V28.0 完成 ✅ (GraphQL API + Data Lineage + Field History + API Analytics)
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
-- **检查结果:** V27.0 全部完成 ✅ | 后端编译通过 | 前端构建通过(10.28s) | API验证通过 | Git commit: 17345cb
+- **检查结果:** V28.0 全部完成 ✅ | 后端编译通过 | 前端构建通过(10.33s) | API验证通过
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅ → V28.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -1398,3 +1398,61 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 
 ### Git Commit
 - `17345cb` - feat(V27.0): 流量治理 + 企业管理 + 前端优化
+
+---
+
+## ✅ V28.0 GraphQL API + Data Lineage + Field Versioning (2026-04-09 20:04)
+
+### 功能范围
+- F1: GraphQL API - 灵活的数据查询接口，支持嵌套查询和字段筛选
+- F2: Data Lineage - 表级/字段级数据血缘追踪
+- F3: Field History - 字段变更历史记录（审计增强）
+- F4: API Analytics - API 使用统计仪表盘（调用量/错误率/响应时间）
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V28.0 规划 | ✅ |
+| Phase 2 | GraphQL 后端 | ✅ |
+| Phase 3 | Data Lineage 后端 | ✅ |
+| Phase 4 | Field History 后端 | ✅ |
+| Phase 5 | API Analytics 后端 | ✅ |
+| Phase 6 | 前端页面 | ✅ |
+| Phase 7 | 验收测试 | ✅ |
+| Phase 8 | Git 提交 | ✅ |
+
+### 已完成: 后端
+- [x] GraphQL schema + resolver (`schema.graphqls`, `GraphQLController.java`, `GraphQLConfig.java`)
+- [x] Lineage GraphQL API (`DataLineage.java`, `DataLineageRepository.java`, `DataLineageService.java`, `DataLineageController.java`)
+- [x] Field history service + entity (`FieldHistory.java`, `FieldHistoryRepository.java`, `FieldHistoryService.java`, `FieldHistoryController.java`)
+- [x] API Analytics entity + service + aspect (`ApiAnalytics.java`, `ApiAnalyticsRepository.java`, `ApiAnalyticsService.java`, `ApiAnalyticsController.java`, `ApiAnalyticsAspect.java`)
+
+### 已完成: 前端
+- [x] GraphQL Playground 页面 (`src/pages/tools/GraphQLPlayground.tsx`)
+- [x] Lineage 可视化页面 (`src/pages/analytics/DataLineagePage.tsx`)
+- [x] Field History 页面 (`src/pages/audit/FieldHistoryPage.tsx`)
+- [x] API Analytics 仪表盘 (`src/pages/ops/ApiAnalyticsPage.tsx`)
+
+### 数据库表
+- [x] `sys_data_lineage` - 数据血缘表
+- [x] `sys_field_history` - 字段历史表
+- [x] `sys_api_analytics` - API 统计表
+
+### 后端 API (V28.0 新增)
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| GraphQL | POST | /graphql | GraphQL 查询端点 |
+| GraphQL IDE | GET | /graphiql | GraphQL Playground |
+| Lineage列表 | GET | /api/lineage/list | 数据血缘列表 |
+| Field History | GET | /api/field-history/list | 字段历史列表 |
+| API Analytics | GET | /api/analytics/overview | API 统计概览 |
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅
+- [x] 前端 `pnpm run build` ✅ (10.33s)
+
+### API 验收
+- [x] `/api/health` ✅ (UP)
+- [x] `/api/lineage/list` ✅
+- [x] `/api/analytics/overview` ✅
+- [x] `/api/field-history/list` ✅

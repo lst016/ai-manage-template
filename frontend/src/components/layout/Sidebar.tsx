@@ -30,7 +30,10 @@ import {
   CloudUploadOutlined,
   UserOutlined,
   ClusterOutlined,
-  SaveOutlined
+  SaveOutlined,
+  NodeIndexOutlined,
+  HistoryOutlined,
+  ConsoleSqlOutlined
 } from '@ant-design/icons'
 import { useMobileMenu } from '../../hooks/useMobileMenu'
 
@@ -213,9 +216,24 @@ const menuItems = [
     label: '审计日志'
   },
   {
+    key: '/analytics/lineage',
+    icon: <NodeIndexOutlined />,
+    label: '数据血缘'
+  },
+  {
+    key: '/audit/field-history',
+    icon: <HistoryOutlined />,
+    label: '字段历史'
+  },
+  {
     key: '/analytics/audit',
     icon: <BarChartOutlined />,
     label: '审计分析'
+  },
+  {
+    key: '/ops/api-analytics',
+    icon: <BarChartOutlined />,
+    label: 'API 统计'
   },
   {
     key: 'tools',
@@ -266,6 +284,11 @@ const menuItems = [
         key: '/tools/report-template',
         icon: <FileTextOutlined />,
         label: '报告模板'
+      },
+      {
+        key: '/tools/graphql',
+        icon: <ConsoleSqlOutlined />,
+        label: 'GraphQL'
       }
     ]
   }
