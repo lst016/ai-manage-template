@@ -7,6 +7,9 @@ import FeedbackDashboard from '../pages/ai/FeedbackDashboard'
 import RecommendationPage from '../pages/ai/RecommendationPage'
 import DynamicTablePage from '../pages/aiDynamic'
 import FeedbackStatsPage from '../pages/aiFeedback/FeedbackStatsPage'
+import BackupPage from '../pages/ops/BackupPage';
+import DepartmentPage from '../pages/system/department';
+import UserManagementPage from '../pages/system/user/UserManagementPage';
 import AuditAnalyticsPage from '../pages/analytics/AuditAnalyticsPage'
 import AuditLogPage from '../pages/audit/AuditLogPage'
 import ConfigManagement from '../pages/config/ConfigManagement'
@@ -74,11 +77,14 @@ const appRoutes: RouteConfig[] = [
   { path: '/ops/job', component: JobManagement, skeletonType: 'table' },
   { path: '/ops/export', component: ExportManagement, skeletonType: 'table' },
   { path: '/ops/notification', component: NotificationCenter, skeletonType: 'list' },
+  { path: '/ops/backup', component: BackupPage, skeletonType: 'table' },
   { path: '/ops/health', component: HealthDashboard, skeletonType: 'dashboard' },
   { path: '/ops/performance', component: PerformanceDashboard, skeletonType: 'dashboard' },
   { path: '/system/tenant', component: TenantPage, skeletonType: 'table' },
   { path: '/system/role', component: RolePage, skeletonType: 'table' },
   { path: '/system/permission', component: PermissionPage, skeletonType: 'table' },
+  { path: '/system/department', component: DepartmentPage, skeletonType: 'table' },
+  { path: '/system/user', component: UserManagementPage, skeletonType: 'table' },
   { path: '/system/plugin-market', component: PluginMarketPage, skeletonType: 'card' },
   { path: '/dashboard', component: DashboardPage, skeletonType: 'dashboard' },
   { path: '/dashboard/builder/:id?', component: BuilderPage, skeletonType: 'form' },

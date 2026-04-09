@@ -26,7 +26,11 @@ import {
   BarChartOutlined,
   BulbOutlined,
   LikeOutlined,
-  ThunderboltOutlined
+  ThunderboltOutlined,
+  CloudUploadOutlined,
+  UserOutlined,
+  ClusterOutlined,
+  SaveOutlined
 } from '@ant-design/icons'
 import { useMobileMenu } from '../../hooks/useMobileMenu'
 
@@ -103,6 +107,11 @@ const menuItems = [
         label: '系统健康'
       },
       {
+        key: '/ops/backup',
+        icon: <SaveOutlined />,
+        label: '备份管理'
+      },
+      {
         key: '/ops/job',
         icon: <ScheduleOutlined />,
         label: '定时任务'
@@ -138,6 +147,16 @@ const menuItems = [
         key: '/system/role',
         icon: <SafetyOutlined />,
         label: '角色管理'
+      },
+      {
+        key: '/system/department',
+        icon: <ClusterOutlined />,
+        label: '部门管理'
+      },
+      {
+        key: '/system/user',
+        icon: <UserOutlined />,
+        label: '用户管理'
       },
       {
         key: '/system/permission',
