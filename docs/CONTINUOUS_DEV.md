@@ -1,16 +1,16 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V25.0 ✅ 完成 (2026-04-09 09:57)
-- **当前执行:** V25.0 Phase 2-7 完成 (AI Analytics + Workflow Trigger + Notification Hub)
-- **下个版本:** V26.0 待规划
-- **上次执行:** 2026-04-09 09:57 - V25.0 Phase 2-7 完成 ✅ (数据库表修复 + 前端 API 对齐 + 后端 API 验证)
+- **当前版本:** V26.0 ✅ 完成 (2026-04-09 13:15)
+- **当前执行:** V26.0 Phase 2-8 完成 (插件钩子后端 + 插件市场前端 + 性能优化 + K8s部署)
+- **下个版本:** V27.0 待规划
+- **上次执行:** 2026-04-09 13:15 - V26.0 完成 ✅ (后端JAR重建 + 插件钩子API验证 + 前端构建验证)
 - **代码扫描:** 无 TODO/FIXME/HACK 注释 ✅
-- **检查结果:** V20.0 全部完成 ✅ | 前端路由/组件/菜单验证通过 | 后端 API 全部正常
+- **检查结果:** V26.0 全部完成 ✅ | 后端编译通过 | 前端构建通过(10.13s) | API验证通过 | K8s YAML已创建
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅
+V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅
 ```
 
 ## 🚀 服务状态
@@ -1274,3 +1274,75 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Commit | 描述 | 时间 |
 |--------|------|------|
 | 379c80e | feat(V25.0): Advanced AI Analytics + Workflow Intelligence | 2026-04-09 |
+
+# ✅ V26.0 插件机制2.0 + 部署增强 + 可观测性 (2026-04-09 13:15)
+
+### 功能范围
+- F1: 插件钩子后端（Pre/Post CRUD 钩子 + 插件版本管理）
+- F2: 配置加密（AES/GCM 对称加密）
+- F3: OpenTelemetry 链路追踪配置
+- F4: 插件市场前端增强（评分/评论/版本历史）
+- F5: 前端性能优化（虚拟滚动 + 懒加载）
+- F6: K8s 部署配置
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | V26.0 规划 | ✅ |
+| Phase 2 | 插件钩子后端 + 配置加密 + OTEL | ✅ |
+| Phase 3 | 插件市场前端增强 | ✅ |
+| Phase 4 | 前端性能优化 + K8s | ✅ |
+| Phase 5 | 后端编译验证 | ✅ |
+| Phase 6 | 前端构建验证 | ✅ |
+| Phase 7 | API 验收测试 | ✅ |
+| Phase 8 | Git 提交 + 更新文档 | ✅ |
+
+### 已完成: 后端 (11个文件)
+- [x] `entity/PluginHook.java` - 插件钩子实体
+- [x] `entity/PluginVersion.java` - 插件版本实体
+- [x] `entity/EncryptedConfig.java` - 加密配置实体
+- [x] `repository/PluginHookRepository.java`
+- [x] `repository/PluginVersionRepository.java`
+- [x] `repository/EncryptedConfigRepository.java`
+- [x] `service/PluginHookService.java` - CRUD + 钩子链执行
+- [x] `service/ConfigEncryptionService.java` - AES/GCM 加密
+- [x] `config/OpenTelemetryConfig.java` - OTEL 配置
+- [x] `controller/PluginHookController.java` - REST API
+- [x] `sql/v26.0-plugin-observability.sql`
+
+### 已完成: 前端 (4个文件)
+- [x] `pages/system/PluginMarketPage.tsx` - 增强版插件市场
+- [x] `hooks/useLazyLoad.ts` - 懒加载 Hook
+- [x] `components/performance/VirtualTable.tsx` - 虚拟滚动表格
+- [x] `vite.config.ts` - lodash 分包优化
+
+### 已完成: K8s 部署 (6个文件)
+- [x] `k8s/backend-deployment.yaml` - 后端 Deployment + Service
+- [x] `k8s/frontend-deployment.yaml` - 前端 Deployment + Service
+- [x] `k8s/mysql-service.yaml` - MySQL Deployment + Service + ConfigMap
+- [x] `k8s/redis-service.yaml` - Redis Deployment + Service
+- [x] `k8s/ingress.yaml` - Ingress 配置
+- [x] `docker-compose.prod.yml` - 生产环境编排
+
+### 数据库表
+- [x] `sys_plugin_hook` ✅
+- [x] `sys_plugin_version` ✅
+- [x] `sys_encrypted_config` ✅
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 插件钩子列表 | GET /api/plugin-hook/list | ✅ [] |
+| 创建钩子 | POST /api/plugin-hook/create | ✅ id=1 created |
+| 健康检查 | GET /api/health | ✅ UP |
+
+### 编译验收
+- [x] 后端 `mvn package -DskipTests` ✅ (JAR rebuilt)
+- [x] 前端 `pnpm run build` ✅ (10.13s, PWA generated)
+- [x] 后端重启 ✅ (端口 8081, uptime: 0h0m)
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| 023c3b8 | feat(V26.0): 前端性能优化 - 虚拟滚动/lazyLoad + K8s部署配置 | 2026-04-09 |
+| 950705c | feat(V26.0): 插件市场前端增强 - 评分/版本历史/安装量 | 2026-04-09 |
