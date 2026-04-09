@@ -88,7 +88,8 @@ export default defineConfig(() => {
                 id.includes('node_modules/i18next') || 
                 id.includes('node_modules/axios') || 
                 id.includes('node_modules/dayjs') ||
-                id.includes('node_modules/clipboard')) return 'vendor-utils'
+                id.includes('node_modules/clipboard') ||
+                id.includes('node_modules/lodash')) return 'vendor-utils'
             // 编辑器相关 - 拆分处理
             if (id.includes('node_modules/@wangeditor')) return 'vendor-wangeditor'
             if (id.includes('node_modules/ace-builds')) return 'vendor-ace'
