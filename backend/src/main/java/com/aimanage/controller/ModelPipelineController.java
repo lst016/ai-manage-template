@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/pipeline")
+@RequestMapping("/api/model-pipeline")
 @CrossOrigin(origins = "*")
 public class ModelPipelineController {
 

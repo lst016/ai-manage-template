@@ -12,8 +12,8 @@ public class EvaluationController {
     @Autowired
     private EvaluationService service;
 
-    @PostMapping("/create")
-    public AgentEvaluation create(@RequestBody AgentEvaluation eval) {
+    @PostMapping("/create-new")
+    public AgentEvaluation createNew(@RequestBody AgentEvaluation eval) {
         return service.createEvaluation(eval);
     }
 
@@ -22,8 +22,8 @@ public class EvaluationController {
         return service.startEvaluation(id);
     }
 
-    @GetMapping("/list")
-    public List<AgentEvaluation> list(@RequestParam(required = false) Long agentId) {
+    @GetMapping("/list-all")
+    public List<AgentEvaluation> listAll(@RequestParam(required = false) Long agentId) {
         return service.listEvaluations(agentId);
     }
 

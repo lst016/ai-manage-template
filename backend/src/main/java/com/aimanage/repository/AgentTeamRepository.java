@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface AgentTeamRepository extends JpaRepository<AgentTeam, Long> {
     List<AgentTeam> findByCreatedBy(Long createdBy);
-    List<AgentTeam> findByStatus(String status);
+    List<AgentTeam> findByStatus(AgentTeam.TeamStatus status);
 }

@@ -1,69 +1,97 @@
 package com.aimanage.controller;
 
-import com.aimanage.entity.*;
+import com.aimanage.entity.AgentTeam;
+import com.aimanage.entity.AgentTeamExecution;
+import com.aimanage.entity.AgentTeamMember;
 import com.aimanage.service.AgentTeamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/agent-team")
 public class AgentTeamController {
+    
     @Autowired
-    private AgentTeamService teamService;
-
-    @GetMapping("/list")
-    public List<AgentTeam> list() {
-        return teamService.listTeams();
-    }
-
-    @GetMapping("/{id}")
-    public AgentTeam get(@PathVariable Long id) {
-        return teamService.getTeam(id).orElse(null);
-    }
-
+    private AgentTeamService agentTeamService;
+    
+    // Team CRUD
     @PostMapping("/create")
-    public AgentTeam create(@RequestBody AgentTeam team) {
-        return teamService.createTeam(team);
+    public AgentTeam createTeam(@RequestBody AgentTeam team) {
+        return agentTeamService.createTeam(team);
     }
-
+    
     @PutMapping("/{id}")
-    public AgentTeam update(@PathVariable Long id, @RequestBody AgentTeam team) {
-        return teamService.updateTeam(id, team);
+    public AgentTeam updateTeam(@PathVariable Long id, @RequestBody AgentTeam team) {
+        return agentTeamService.updateTeam(id, team);
     }
-
+    
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        teamService.deleteTeam(id);
+    public void deleteTeam(@PathVariable Long id) {
+        agentTeamService.deleteTeam(id);
     }
-
-    @GetMapping("/{teamId}/members")
-    public List<AgentTeamMember> getMembers(@PathVariable Long teamId) {
-        return teamService.getTeamMembers(teamId);
+    
+    @GetMapping("/{id}")
+    public AgentTeam getTeam(@PathVariable Long id) {
+        return agentTeamService.getTeam(id);
     }
-
+    
+    @GetMapping("/list")
+    public List<AgentTeam> listTeams() {
+        return agentTeamService.listTeams();
+    }
+    
+    // Team Members
     @PostMapping("/{teamId}/member")
     public AgentTeamMember addMember(@PathVariable Long teamId, @RequestBody AgentTeamMember member) {
-        return teamService.addMember(teamId, member);
+        return agentTeamService.addMember(teamId, member);
     }
-
+    
     @DeleteMapping("/member/{memberId}")
     public void removeMember(@PathVariable Long memberId) {
-        teamService.removeMember(memberId);
+        agentTeamService.removeMember(memberId);
     }
-
+    
+    @GetMapping("/{teamId}/members")
+    public List<AgentTeamMember> getTeamMembers(@PathVariable Long teamId) {
+        return agentTeamService.getTeamMembers(teamId);
+    }
+    
+    @PutMapping("/member/{memberId}")
+    public AgentTeamMember updateMember(@PathVariable Long memberId, @RequestBody AgentTeamMember member) {
+        return agentTeamService.updateMember(memberId, member);
+    }
+    
+    // Team Execution
     @PostMapping("/{teamId}/execute")
-    public AgentTeamExecution startExecution(@PathVariable Long teamId) {
-        return teamService.startExecution(teamId);
+    public AgentTeamExecution executeTeam(@PathVariable Long teamId, @RequestParam(required = false) Long triggeredBy) {
+        return agentTeamService.executeTeam(teamId, triggeredBy);
     }
-
-    @PutMapping("/execution/{execId}/complete")
-    public AgentTeamExecution completeExecution(@PathVariable Long execId, @RequestBody java.util.Map<String, String> body) {
-        return teamService.completeExecution(execId, body.get("result"));
-    }
-
+    
     @GetMapping("/{teamId}/executions")
-    public List<AgentTeamExecution> getExecutions(@PathVariable Long teamId) {
-        return teamService.getExecutionHistory(teamId);
+    public List<AgentTeamExecution> getTeamExecutions(@PathVariable Long teamId) {
+        return agentTeamService.getTeamExecutions(teamId);
+    }
+    
+    @GetMapping("/execution/{executionId}")
+    public AgentTeamExecution getExecution(@PathVariable Long executionId) {
+        return agentTeamService.getExecution(executionId);
+    }
+    
+    @PostMapping("/execution/{executionId}/pause")
+    public AgentTeamExecution pauseExecution(@PathVariable Long executionId) {
+        return agentTeamService.pauseExecution(executionId);
+    }
+    
+    @PostMapping("/execution/{executionId}/resume")
+    public AgentTeamExecution resumeExecution(@PathVariable Long executionId) {
+        return agentTeamService.resumeExecution(executionId);
+    }
+    
+    @GetMapping("/{teamId}/stats")
+    public Map<String, Object> getTeamStats(@PathVariable Long teamId) {
+        return agentTeamService.getTeamStats(teamId);
     }
 }
