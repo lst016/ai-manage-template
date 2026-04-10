@@ -1,11 +1,11 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V32.0 Phase 3 & 4 ✅ 完成 (2026-04-10 19:10)
-- **当前执行:** V32.0 Phase 3 & 4 - Model Registry + RAG Knowledge Base 后端完成
-- **下个版本:** V32.0 Phase 5 (前端 Model Registry UI + RAG Knowledge Base UI)
-- **上次执行:** 2026-04-10 19:10 - V32.0 Phase 3 & 4 完成 ✅ (ModelRegistry + RagKnowledge 后端)
-- **检查结果:** V32.0 Phase 3 & 4 后端编译通过（10个Java文件，编译错误均来自预存文件，新文件无错）
+- **当前版本:** V32.0 Phase 6 ✅ 完成 (2026-04-11 00:08)
+- **当前执行:** V32.0 Phase 6 - 前后端集成 + 数据库迁移
+- **下个版本:** V32.0 Phase 7 (前端集成验收 + Git 提交)
+- **上次执行:** 2026-04-11 00:08 - V32.0 Phase 6 完成 ✅ (SQL迁移+API验收+前端构建)
+- **检查结果:** V32.0 Phase 6 后端 API 全部正常（Prompt/Model/KB/Agent）
 
 ## 🚀 V32.0 AI Lifecycle Platform (2026-04-10)
 
@@ -22,9 +22,9 @@
 | Phase 2 | 后端 PromptTemplate + SQL | ✅ 完成 |
 | Phase 3 | 后端 Model Registry | ✅ 完成 |
 | Phase 4 | 后端 RAG Knowledge Base | ✅ 完成 |
-| Phase 5 | 前端 Model Registry UI | ⏳ 待开始 |
-| Phase 6 | 前端 RAG Knowledge Base UI | ⏳ 待开始 |
-| Phase 7 | 前后端集成 + 验收 | ⏳ 待开始 |
+| Phase 5 | 前端页面 + 路由/侧边栏 | ✅ 完成 |
+| Phase 6 | 前后端集成 + 数据库迁移 | ✅ 完成 |
+| Phase 7 | 前后端验收 + Git 提交 | ⏳ 进行中 |
 
 ### 已完成: Phase 2 后端 (5个文件)
 - [x] entity/PromptTemplate.java - 提示词模板实体（含 setters/getters）
@@ -46,6 +46,41 @@
 - [x] repository/KnowledgeDocumentRepository.java - JPA Repository（按 KBId/Status 查询）
 - [x] service/RagKnowledgeService.java - 业务逻辑（CRUD + 关键词搜索 + 统计更新）
 - [x] controller/RagKnowledgeController.java - REST API（/api/rag-knowledge/*）
+
+## ✅ V32.0 Phase 5 & 6 - 前端页面 + 集成 (2026-04-11 00:08)
+
+### 已完成: Phase 5 - 前端页面 + 路由/侧边栏
+- [x] `pages/ai/PromptManagementPage.tsx` (733行) - 提示词模板管理页面
+- [x] `pages/ai/ModelRegistryPage.tsx` (809行) - 模型注册中心页面
+- [x] `pages/ai/KnowledgeBasePage.tsx` (545行) - RAG 知识库页面
+- [x] `pages/ai/AgentStudioPage.tsx` (721行) - Agent 工作室页面
+- [x] `api/promptTemplate.ts` - Prompt API
+- [x] `api/modelRegistry.ts` - Model Registry API
+- [x] `api/ragKnowledge.ts` - RAG Knowledge API
+- [x] `api/agentStudio.ts` - Agent Studio API
+- [x] `routes/index.tsx` - 添加 4 个 AI Lifecycle 路由
+- [x] `Sidebar.tsx` - 添加 AI Lifecycle 菜单项
+
+### 已完成: Phase 6 - 前后端集成 + 数据库迁移
+- [x] 执行 v32.0-ai-lifecycle.sql（6张表 + 种子数据）
+- [x] 修复 sys_model_registry 列名（cost_per_1k_input → cost_per1k_input）
+- [x] 重新插入种子数据（正确 UTF-8 编码）
+- [x] API 验收全部通过 ✅
+- [x] 前端 pnpm run build ✅ (10.81s, PWA generated)
+
+### API 验收 (V32.0)
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 提示词列表 | GET /api/prompt-template/list | ✅ 3条记录 |
+| 提示词渲染 | POST /api/prompt-template/1/render | ✅ Token估算正常 |
+| 模型列表 | GET /api/model-registry/list | ✅ 3条记录 |
+| 活跃模型 | GET /api/model-registry/active | ✅ 返回活跃模型 |
+| 知识库列表 | GET /api/rag-knowledge/kb/list | ✅ [] |
+| 创建知识库 | POST /api/rag-knowledge/kb/create | ✅ id=1 created |
+| Agent列表 | GET /api/agent-studio/agent/list | ✅ [] |
+| 创建Agent | POST /api/agent-studio/agent/create | ✅ id=1 created |
+| 健康检查 | GET /api/health | ✅ UP |
+
 
 ## 版本计划
 ```
