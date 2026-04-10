@@ -9,6 +9,8 @@ import ModelRegistryPage from '../pages/ai/ModelRegistryPage'
 import KnowledgeBasePage from '../pages/ai/KnowledgeBasePage'
 import PromptManagementPage from '../pages/ai/PromptManagementPage'
 import AgentStudioPage from '../pages/ai/AgentStudioPage'
+import ChatbotBuilderPage from '../pages/ai/ChatbotBuilderPage'
+import ChatbotSimulatorPage from '../pages/ai/ChatbotSimulatorPage'
 import DynamicTablePage from '../pages/aiDynamic'
 import FeedbackStatsPage from '../pages/aiFeedback/FeedbackStatsPage'
 import DataLineagePage from '../pages/analytics/DataLineagePage'
@@ -64,6 +66,8 @@ import AlertCenter from '../pages/ops/AlertCenter'
 
 // V31.0 新增页面
 import DataClassificationPage from '../pages/governance/DataClassificationPage'
+import DataCatalogPage from '../pages/governance/DataCatalogPage'
+import DataQualityPage from '../pages/governance/DataQualityPage'
 import BackupManagementPage from '../pages/ops/BackupManagementPage'
 import ApiLifecyclePage from '../pages/system/ApiLifecyclePage'
 import EsSearchPage from '../pages/tools/EsSearchPage'
@@ -157,6 +161,8 @@ const appRoutes: RouteConfig[] = [
   { path: '/ai/knowledge-base', component: KnowledgeBasePage, skeletonType: 'table' },
   { path: '/ai/prompt-management', component: PromptManagementPage, skeletonType: 'table' },
   { path: '/ai/agent-studio', component: AgentStudioPage, skeletonType: 'table' },
+  { path: '/ai/chatbot-builder', component: ChatbotBuilderPage, skeletonType: 'table' },
+  { path: '/ai/chatbot-simulator', component: ChatbotSimulatorPage, skeletonType: 'table' },
   {
     path: '/ai/analytics',
     component: LazyAnalyticsCopilotPage,
@@ -194,6 +200,8 @@ const appRoutes: RouteConfig[] = [
   { path: '/ops/api-changelog', component: ApiChangeLogPage, skeletonType: 'table' },
   // V31.0 新增路由
   { path: '/governance/data-classification', component: DataClassificationPage, skeletonType: 'table' },
+  { path: '/governance/data-catalog', component: DataCatalogPage, skeletonType: 'table' },
+  { path: '/governance/data-quality', component: DataQualityPage, skeletonType: 'table' },
   { path: '/ops/backup-management', component: BackupManagementPage, skeletonType: 'table' },
   { path: '/system/api-lifecycle', component: ApiLifecyclePage, skeletonType: 'table' },
   { path: '/tools/es-search', component: EsSearchPage, skeletonType: 'table' }

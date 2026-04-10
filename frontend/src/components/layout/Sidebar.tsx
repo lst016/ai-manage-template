@@ -221,6 +221,16 @@ const menuItems = [
         key: '/governance/data-classification',
         icon: <SafetyOutlined />,
         label: '数据分类管理'
+      },
+      {
+        key: '/governance/data-catalog',
+        icon: <DatabaseOutlined />,
+        label: '数据目录'
+      },
+      {
+        key: '/governance/data-quality',
+        icon: <BarChartOutlined />,
+        label: '数据质量'
       }
     ]
   },
@@ -409,6 +419,16 @@ const menuItems = [
         key: '/ai/agent-studio',
         icon: <RobotOutlined />,
         label: 'Agent 工作室'
+      },
+      {
+        key: '/ai/chatbot-builder',
+        icon: <RobotOutlined />,
+        label: '对话机器人构建器'
+      },
+      {
+        key: '/ai/chatbot-simulator',
+        icon: <SendOutlined />,
+        label: '对话模拟器'
       },
       {
         key: '/tools/notification-template',
