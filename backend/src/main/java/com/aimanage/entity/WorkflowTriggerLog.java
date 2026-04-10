@@ -1,12 +1,8 @@
 package com.aimanage.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
 @Entity
 @Table(name = "sys_workflow_trigger_log")
 public class WorkflowTriggerLog {
@@ -28,4 +24,23 @@ public class WorkflowTriggerLog {
 
     @Column(columnDefinition = "TEXT")
     private String error;
+
+    // Explicit getters and setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    
+    public Long getTriggerId() { return triggerId; }
+    public void setTriggerId(Long triggerId) { this.triggerId = triggerId; }
+    
+    public Long getExecutionId() { return executionId; }
+    public void setExecutionId(Long executionId) { this.executionId = executionId; }
+    
+    public LocalDateTime getTriggeredAt() { return triggeredAt; }
+    public void setTriggeredAt(LocalDateTime triggeredAt) { this.triggeredAt = triggeredAt; }
+    
+    public String getResult() { return result; }
+    public void setResult(String result) { this.result = result; }
+    
+    public String getError() { return error; }
+    public void setError(String error) { this.error = error; }
 }

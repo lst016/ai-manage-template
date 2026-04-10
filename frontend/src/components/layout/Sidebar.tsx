@@ -391,6 +391,26 @@ const menuItems = [
         label: 'AI 分析助手'
       },
       {
+        key: '/ai/model-registry',
+        icon: <ApiOutlined />,
+        label: '模型注册中心'
+      },
+      {
+        key: '/ai/knowledge-base',
+        icon: <DatabaseOutlined />,
+        label: '知识库'
+      },
+      {
+        key: '/ai/prompt-management',
+        icon: <FileTextOutlined />,
+        label: '提示词模板'
+      },
+      {
+        key: '/ai/agent-studio',
+        icon: <RobotOutlined />,
+        label: 'Agent 工作室'
+      },
+      {
         key: '/tools/notification-template',
         icon: <BellOutlined />,
         label: '通知模板'

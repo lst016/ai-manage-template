@@ -2,7 +2,8 @@ package com.aimanage.service;
 
 import com.aimanage.entity.AlertEvent;
 import com.aimanage.repository.AlertEventRepository;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,9 +14,10 @@ import java.util.List;
 /**
  * 告警事件服务 - 告警事件管理
  */
-@Slf4j
 @Service
 public class AlertEventService {
+    private static final Logger log = LoggerFactory.getLogger(AlertEventService.class);
+
     
     @Autowired
     private AlertEventRepository eventRepository;

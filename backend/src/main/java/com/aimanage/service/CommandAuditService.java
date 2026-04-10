@@ -2,7 +2,8 @@ package com.aimanage.service;
 
 import com.aimanage.entity.CommandAudit;
 import com.aimanage.repository.CommandAuditRepository;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,9 +12,10 @@ import org.springframework.stereotype.Service;
 import java.security.MessageDigest;
 import java.util.Map;
 
-@Slf4j
 @Service
 public class CommandAuditService {
+    private static final Logger log = LoggerFactory.getLogger(CommandAuditService.class);
+
     
     @Autowired
     private CommandAuditRepository auditRepository;

@@ -6,7 +6,8 @@ import com.aimanage.entity.FlagTarget;
 import com.aimanage.repository.FeatureFlagRepository;
 import com.aimanage.repository.FlagMetricsRepository;
 import com.aimanage.repository.FlagTargetRepository;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,9 +21,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Slf4j
 @Service
 public class FeatureFlagService {
+    private static final Logger log = LoggerFactory.getLogger(FeatureFlagService.class);
+
     
     @Autowired
     private FeatureFlagRepository flagRepository;

@@ -48,4 +48,16 @@ public class WorkflowTrigger {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    // Explicit getters for Lombok compatibility
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public String getDescription() { return description; }
+    public Long getWorkflowId() { return workflowId; }
+    public String getTriggerCondition() { return triggerCondition; }
+    public Boolean getIsEnabled() { return isEnabled; }
+    public LocalDateTime getLastTriggeredAt() { return lastTriggeredAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setLastTriggeredAt(LocalDateTime lastTriggeredAt) { this.lastTriggeredAt = lastTriggeredAt; }
 }

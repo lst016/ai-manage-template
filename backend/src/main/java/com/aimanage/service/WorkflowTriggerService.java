@@ -5,7 +5,8 @@ import com.aimanage.entity.WorkflowTriggerLog;
 import com.aimanage.repository.WorkflowTriggerRepository;
 import com.aimanage.repository.WorkflowTriggerLogRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,10 +15,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WorkflowTriggerService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowTriggerService.class);
 
     private final WorkflowTriggerRepository triggerRepository;
     private final WorkflowTriggerLogRepository logRepository;

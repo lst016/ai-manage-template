@@ -5,6 +5,10 @@ import AppLayout from '../layouts/AppLayout'
 import BlankLayout from '../layouts/BlankLayout'
 import FeedbackDashboard from '../pages/ai/FeedbackDashboard'
 import RecommendationPage from '../pages/ai/RecommendationPage'
+import ModelRegistryPage from '../pages/ai/ModelRegistryPage'
+import KnowledgeBasePage from '../pages/ai/KnowledgeBasePage'
+import PromptManagementPage from '../pages/ai/PromptManagementPage'
+import AgentStudioPage from '../pages/ai/AgentStudioPage'
 import DynamicTablePage from '../pages/aiDynamic'
 import FeedbackStatsPage from '../pages/aiFeedback/FeedbackStatsPage'
 import DataLineagePage from '../pages/analytics/DataLineagePage'
@@ -149,6 +153,10 @@ const appRoutes: RouteConfig[] = [
   { path: '/ai-feedback/stats', component: FeedbackStatsPage, skeletonType: 'dashboard' },
   { path: '/ai/feedback-dashboard', component: FeedbackDashboard, skeletonType: 'dashboard' },
   { path: '/ai/recommendations', component: RecommendationPage, skeletonType: 'list' },
+  { path: '/ai/model-registry', component: ModelRegistryPage, skeletonType: 'table' },
+  { path: '/ai/knowledge-base', component: KnowledgeBasePage, skeletonType: 'table' },
+  { path: '/ai/prompt-management', component: PromptManagementPage, skeletonType: 'table' },
+  { path: '/ai/agent-studio', component: AgentStudioPage, skeletonType: 'table' },
   {
     path: '/ai/analytics',
     component: LazyAnalyticsCopilotPage,

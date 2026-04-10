@@ -5,7 +5,8 @@ import com.aimanage.entity.AlertEvent;
 
 import com.aimanage.entity.enums.ChannelType;
 import com.aimanage.repository.AlertChannelRepository;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,9 +16,10 @@ import java.util.Map;
 /**
  * 告警渠道服务 - 渠道管理 + 消息发送
  */
-@Slf4j
 @Service
 public class AlertChannelService {
+    private static final Logger log = LoggerFactory.getLogger(AlertChannelService.class);
+
     
     @Autowired
     private AlertChannelRepository channelRepository;

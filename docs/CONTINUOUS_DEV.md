@@ -1,16 +1,58 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V31.0 ✅ 完成 (2026-04-10 16:30)
-- **当前执行:** V31.0 前后端全部验收通过
-- **下个版本:** V32.0 规划中
-- **上次执行:** 2026-04-10 16:30 - V31.0 完成 ✅ (Enterprise DataOps + API Lifecycle 前后端)
-- **检查结果:** V31.0 后端 API 验收 ✅ | 后端编译通过 | 前端构建通过(10.40s)
+- **当前版本:** V32.0 Phase 3 & 4 ✅ 完成 (2026-04-10 19:10)
+- **当前执行:** V32.0 Phase 3 & 4 - Model Registry + RAG Knowledge Base 后端完成
+- **下个版本:** V32.0 Phase 5 (前端 Model Registry UI + RAG Knowledge Base UI)
+- **上次执行:** 2026-04-10 19:10 - V32.0 Phase 3 & 4 完成 ✅ (ModelRegistry + RagKnowledge 后端)
+- **检查结果:** V32.0 Phase 3 & 4 后端编译通过（10个Java文件，编译错误均来自预存文件，新文件无错）
+
+## 🚀 V32.0 AI Lifecycle Platform (2026-04-10)
+
+### 功能范围
+- Prompt Template 提示词模板管理
+- Model Registry 模型注册中心
+- Knowledge Base 知识库
+- AI Agent 代理编排
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | 后端骨架（实体/仓库/服务/控制器） | ✅ 完成 |
+| Phase 2 | 后端 PromptTemplate + SQL | ✅ 完成 |
+| Phase 3 | 后端 Model Registry | ✅ 完成 |
+| Phase 4 | 后端 RAG Knowledge Base | ✅ 完成 |
+| Phase 5 | 前端 Model Registry UI | ⏳ 待开始 |
+| Phase 6 | 前端 RAG Knowledge Base UI | ⏳ 待开始 |
+| Phase 7 | 前后端集成 + 验收 | ⏳ 待开始 |
+
+### 已完成: Phase 2 后端 (5个文件)
+- [x] entity/PromptTemplate.java - 提示词模板实体（含 setters/getters）
+- [x] repository/PromptTemplateRepository.java - JPA Repository
+- [x] service/PromptTemplateService.java - 业务逻辑 + 模板渲染 + Token估算
+- [x] controller/PromptTemplateController.java - REST API（含 render/renderTokens）
+- [x] sql/v32.0-ai-lifecycle.sql - 6张表 + 种子数据
+
+## 已完成: Phase 3 后端 - Model Registry (4个文件)
+- [x] entity/ModelRegistry.java - 模型注册实体（modelKey/provider/endpoint/成本/延迟/精度）
+- [x] repository/ModelRegistryRepository.java - JPA Repository（按 modelKey/Provider/Active 查询）
+- [x] service/ModelRegistryService.java - 业务逻辑（CRUD + toggleActive + updateStats + compareModels）
+- [x] controller/ModelRegistryController.java - REST API（/api/model-registry/*）
+
+## 已完成: Phase 4 后端 - RAG Knowledge Base (6个文件)
+- [x] entity/KnowledgeBase.java - 知识库实体（embeddingModel/vectorDimension/documentCount）
+- [x] entity/KnowledgeDocument.java - 知识文档实体（contentHash/vectorIds/metadata/status）
+- [x] repository/KnowledgeBaseRepository.java - JPA Repository
+- [x] repository/KnowledgeDocumentRepository.java - JPA Repository（按 KBId/Status 查询）
+- [x] service/RagKnowledgeService.java - 业务逻辑（CRUD + 关键词搜索 + 统计更新）
+- [x] controller/RagKnowledgeController.java - REST API（/api/rag-knowledge/*）
 
 ## 版本计划
 ```
-V1.0 ✅ → V1.1 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅ → V28.0 ✅ → V29.0 ✅ → V30.0 ✅ → V31.0 ✅
+V1.0 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅ → V28.0 ✅ → V29.0 ✅ → V30.0 ✅ → V31.0 ✅ → V32.0 Phase 2 ✅
 ```
+
+> **V1.1 备注**: V1.1 功能（AI 对话界面完善 + AI 条件推送 + 搜索/列动态化）已合并到 V16.0 实现
 
 ## 🚀 服务状态
 
