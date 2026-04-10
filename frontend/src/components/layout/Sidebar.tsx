@@ -42,7 +42,8 @@ import {
   FlagOutlined,
   SecurityScanOutlined,
   UnorderedListOutlined,
-  SwapOutlined
+  SwapOutlined,
+  SearchOutlined
 } from '@ant-design/icons'
 import { useMobileMenu } from '../../hooks/useMobileMenu'
 
@@ -208,6 +209,30 @@ const menuItems = [
         key: '/ops/api-changelog',
         icon: <HistoryOutlined />,
         label: 'API变更记录'
+      }
+    ]
+  },
+  {
+    key: 'governance',
+    icon: <SafetyOutlined />,
+    label: '数据治理',
+    children: [
+      {
+        key: '/governance/data-classification',
+        icon: <SafetyOutlined />,
+        label: '数据分类管理'
+      }
+    ]
+  },
+  {
+    key: 'backup-management',
+    icon: <SaveOutlined />,
+    label: '备份管理',
+    children: [
+      {
+        key: '/ops/backup-management',
+        icon: <SaveOutlined />,
+        label: '快照管理'
       }
     ]
   },
@@ -384,8 +409,18 @@ const menuItems = [
         key: '/tools/graphql',
         icon: <ConsoleSqlOutlined />,
         label: 'GraphQL'
+      },
+      {
+        key: '/tools/es-search',
+        icon: <SearchOutlined />,
+        label: 'ES 搜索'
       }
     ]
+  },
+  {
+    key: '/system/api-lifecycle',
+    icon: <ApiOutlined />,
+    label: 'API 生命周期'
   }
 ]
 

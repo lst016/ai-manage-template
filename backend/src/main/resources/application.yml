@@ -25,12 +25,26 @@ spring:
         max-idle: 8
         min-idle: 0
 
+  # 禁用ES健康检查自动配置（当elasticsearch.enabled=false时）
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.elasticsearch.ElasticsearchRestHealthContributorAutoConfiguration
+
 # AI 配置
 ai:
   api:
     base-url: http://localhost:5337/v1
     key: sk-3eQOilDNxUQs5oZ14hGOZa9914OeXBPYhvr70gQrfXjhrtv0
     model: MiniMax-M2.7-highspeed
+
+# Elasticsearch 配置
+elasticsearch:
+  enabled: false
+  host: localhost
+  port: 9200
+  username:
+  password:
 
 # Actuator 配置
 management:

@@ -2,83 +2,78 @@ import request from './request';
 import type { Result } from './request';
 
 // ============== 类型定义 ==============
-export interface BackupDTO {
+export interface SnapshotDTO {
   id?: number;
-  backupName: string;
-  backupType: 'full' | 'incremental' | 'config' | 'data';
-  status?: 'pending' | 'running' | 'completed' | 'failed';
-  filePath?: string;
+  snapshotName: string;
+  snapshotType: 'full' | 'incremental' | 'differential';
+  status: 'pending' | 'running' | 'completed' | 'failed';
+  sourceCluster?: string;
+  targetCluster?: string;
+  indexPatterns?: string[];
   fileSize?: number;
+  docCount?: number;
   createdBy?: string;
   createdAt?: string;
   completedAt?: string;
-  description?: string;
   errorMessage?: string;
 }
 
-export interface BackupListParams {
+export interface SnapshotListParams {
   page: number;
   size: number;
   status?: string;
-  backupType?: string;
+  snapshotType?: string;
   keyword?: string;
 }
 
-export interface BackupListResult {
-  list: BackupDTO[];
+export interface SnapshotListResult {
+  list: SnapshotDTO[];
   total: number;
   page: number;
   size: number;
 }
 
-export interface MigrationExportResult {
-  fileName: string;
-  filePath: string;
-  recordCount: number;
-  exportedAt: string;
+export interface SnapshotCreateParams {
+  snapshotName: string;
+  snapshotType: 'full' | 'incremental' | 'differential';
+  sourceCluster?: string;
+  indexPatterns?: string[];
+  description?: string;
 }
 
-export interface MigrationImportParams {
-  data: any;
-  strategy: 'upsert' | 'replace' | 'skip';
+export interface ReplicateParams {
+  snapshotId: number;
+  targetCluster: string;
+  indices?: string[];
 }
 
 // ============== API 方法 ==============
 export const backupApi = {
-  // 分页列表
-  list: (params: BackupListParams) =>
-    request.get<Result<BackupListResult>>('/api/backup/list', { params }),
+  // 快照列表
+  listSnapshots: (params: SnapshotListParams) =>
+    request.get<Result<SnapshotListResult>>('/api/backup/snapshot/list', { params }),
 
-  // 获取详情
-  get: (id: number) =>
-    request.get<Result<BackupDTO>>(`/api/backup/${id}`),
+  // 创建快照
+  createSnapshot: (data: SnapshotCreateParams) =>
+    request.post<Result<SnapshotDTO>>('/api/backup/snapshot/create', data),
 
-  // 创建备份
-  create: (data: { backupType: string; createdBy?: string; backupName?: string; description?: string }) =>
-    request.post<Result<BackupDTO>>('/api/backup/create', data),
+  // 获取快照详情
+  getSnapshot: (id: number) =>
+    request.get<Result<SnapshotDTO>>(`/api/backup/snapshot/${id}`),
 
-  // 删除备份
-  delete: (id: number) =>
-    request.delete<Result<void>>(`/api/backup/${id}`),
+  // 删除快照
+  deleteSnapshot: (id: number) =>
+    request.delete<Result<void>>(`/api/backup/snapshot/${id}`),
 
-  // 执行备份
-  execute: (id: number) =>
-    request.post<Result<BackupDTO>>(`/api/backup/${id}/execute`),
+  // 执行快照
+  executeSnapshot: (id: number) =>
+    request.post<Result<SnapshotDTO>>(`/api/backup/snapshot/${id}/execute`),
 
-  // 最近备份
-  recent: () =>
-    request.get<Result<BackupDTO[]>>('/api/backup/recent'),
-};
+  // 跨集群复制
+  replicate: (data: ReplicateParams) =>
+    request.post<Result<void>>('/api/backup/replicate', data),
 
-// ============== 数据迁移 API ==============
-export const migrationApi = {
-  // 导出全量数据
-  export: () =>
-    request.get<Result<MigrationExportResult>>('/api/migration/export', {
-      responseType: 'blob',
-    }),
-
-  // 导入数据
-  import: (data: MigrationImportParams) =>
-    request.post<Result<{ imported: number; skipped: number; errors: number }>>('/api/migration/import', data),
+  // 获取快照状态
+  getSnapshotStatus: (id: number) =>
+    request.get<Result<{ status: string; progress?: number }>>(`/api/backup/snapshot/${id}/status`),
 };

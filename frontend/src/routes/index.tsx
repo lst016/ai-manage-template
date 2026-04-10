@@ -58,6 +58,12 @@ import AlertRulePage from '../pages/ops/AlertRulePage'
 import AlertChannelPage from '../pages/ops/AlertChannelPage'
 import AlertCenter from '../pages/ops/AlertCenter'
 
+// V31.0 新增页面
+import DataClassificationPage from '../pages/governance/DataClassificationPage'
+import BackupManagementPage from '../pages/ops/BackupManagementPage'
+import ApiLifecyclePage from '../pages/system/ApiLifecyclePage'
+import EsSearchPage from '../pages/tools/EsSearchPage'
+
 // V30.0 事件管理
 import IncidentPage from '../pages/ops/IncidentPage'
 import IncidentDetailPage from '../pages/ops/IncidentDetailPage'
@@ -177,7 +183,12 @@ const appRoutes: RouteConfig[] = [
   // V30.0 运维增强
   { path: '/ops/command-audit', component: CommandAuditPage, skeletonType: 'table' },
   { path: '/ops/session', component: SessionManagementPage, skeletonType: 'table' },
-  { path: '/ops/api-changelog', component: ApiChangeLogPage, skeletonType: 'table' }
+  { path: '/ops/api-changelog', component: ApiChangeLogPage, skeletonType: 'table' },
+  // V31.0 新增路由
+  { path: '/governance/data-classification', component: DataClassificationPage, skeletonType: 'table' },
+  { path: '/ops/backup-management', component: BackupManagementPage, skeletonType: 'table' },
+  { path: '/system/api-lifecycle', component: ApiLifecyclePage, skeletonType: 'table' },
+  { path: '/tools/es-search', component: EsSearchPage, skeletonType: 'table' }
 ]
 
 function PageElement({
