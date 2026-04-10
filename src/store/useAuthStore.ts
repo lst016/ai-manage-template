@@ -1,6 +1,7 @@
 import {create} from 'zustand'
 import {persist} from 'zustand/middleware'
 import request from '@/request'
+import {usePageStore} from '@/store/usePageStore'
 
 export interface UserInfo {
   userName?: string
@@ -34,7 +35,15 @@ const initialState: AuthState = {
   timeZone: 8,
   permissionPaths: [],
   onlineTime: 'Not connected',
-  lastLoginTime: null
+  lastLoginTime: null,
+}
+
+function collectOpsPermissionPaths() {
+  return Object.keys(usePageStore.getState().metas).filter((path) => path === 'ops' || path.startsWith('ops/'))
+}
+
+function normalizePath(path: string) {
+  return path.replace(/^\/+/, '')
 }
 
 export const useAuthStore = create<AuthStore>()(
@@ -47,12 +56,22 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       async initialize() {
-        const permissionPaths = await request.get<string[], string[]>('/menu')
-        set({permissionPaths})
+        let permissionPaths: string[] = []
+        try {
+          permissionPaths = await request.get<string[]>('/menu')
+        } catch {
+          permissionPaths = []
+        }
+        const merged = Array.from(new Set([...permissionPaths, ...collectOpsPermissionPaths()]))
+        set({permissionPaths: merged})
       },
 
       checkPathPermission(path: string) {
-        return ['/404', '/login', '/main', ...get().permissionPaths].includes(path)
+        const normalized = normalizePath(path)
+        return ['/404', '/login', '/main'].includes(path)
+          || ['404', 'login', 'main'].includes(normalized)
+          || get().permissionPaths.includes(path)
+          || get().permissionPaths.includes(normalized)
       },
 
       checkPagePermission(path: string, currentPath: string) {
@@ -71,7 +90,7 @@ export const useAuthStore = create<AuthStore>()(
           set({timeZone: data.systemTimeZone as number})
         }
         set({userInfo: {...get().userInfo, ...data}})
-      }
+      },
 
     }),
     {
@@ -81,8 +100,8 @@ export const useAuthStore = create<AuthStore>()(
         permissionPaths: s.permissionPaths,
         onlineTime: s.onlineTime,
         lastLoginTime: s.lastLoginTime,
-        timeZone: s.timeZone
-      })
+        timeZone: s.timeZone,
+      }),
     }
   )
 )

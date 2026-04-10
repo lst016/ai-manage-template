@@ -30,11 +30,9 @@ export default function ViewPage() {
   const loadDashboard = async (dashboardId: number) => {
     try {
       const res = await dashboardApi.getById(dashboardId);
-      if (res.data) {
-        setDashboard(res.data);
-        const cardsRes = await dashboardApi.getCards(dashboardId);
-        setCards(cardsRes.data || []);
-      }
+      setDashboard(res);
+      const cardsRes = await dashboardApi.getCards(dashboardId);
+      setCards(cardsRes || []);
     } finally {
       setLoading(false);
     }

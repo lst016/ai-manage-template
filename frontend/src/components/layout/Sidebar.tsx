@@ -36,7 +36,13 @@ import {
   ConsoleSqlOutlined,
   SafetyCertificateOutlined,
   FileProtectOutlined,
-  AuditOutlined
+  AuditOutlined,
+  AlertOutlined,
+  WarningOutlined,
+  FlagOutlined,
+  SecurityScanOutlined,
+  UnorderedListOutlined,
+  SwapOutlined
 } from '@ant-design/icons'
 import { useMobileMenu } from '../../hooks/useMobileMenu'
 
@@ -108,6 +114,26 @@ const menuItems = [
     label: '运维中心',
     children: [
       {
+        key: '/ops/dashboard',
+        icon: <DashboardOutlined />,
+        label: '可观测性仪表盘'
+      },
+      {
+        key: '/ops/alert-center',
+        icon: <AlertOutlined />,
+        label: '告警中心'
+      },
+      {
+        key: '/ops/alert-rule',
+        icon: <WarningOutlined />,
+        label: '告警规则'
+      },
+      {
+        key: '/ops/alert-channel',
+        icon: <BellOutlined />,
+        label: '告警渠道'
+      },
+      {
         key: '/ops/health',
         icon: <HeartOutlined />,
         label: '系统健康'
@@ -136,6 +162,52 @@ const menuItems = [
         key: '/notification/hub',
         icon: <BellOutlined />,
         label: '通知聚合中心'
+      }
+    ]
+  },
+  {
+    key: 'incident',
+    icon: <WarningOutlined />,
+    label: '事件管理',
+    children: [
+      {
+        key: '/incident',
+        icon: <UnorderedListOutlined />,
+        label: '事件列表'
+      }
+    ]
+  },
+  {
+    key: 'feature-flag',
+    icon: <FlagOutlined />,
+    label: 'Feature Flag',
+    children: [
+      {
+        key: '/feature-flag',
+        icon: <FlagOutlined />,
+        label: '开关管理'
+      }
+    ]
+  },
+  {
+    key: 'ops-enhanced',
+    icon: <SecurityScanOutlined />,
+    label: '运维增强',
+    children: [
+      {
+        key: '/ops/command-audit',
+        icon: <AuditOutlined />,
+        label: '命令审计'
+      },
+      {
+        key: '/ops/session',
+        icon: <SwapOutlined />,
+        label: '会话管理'
+      },
+      {
+        key: '/ops/api-changelog',
+        icon: <HistoryOutlined />,
+        label: 'API变更记录'
       }
     ]
   },

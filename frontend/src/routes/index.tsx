@@ -52,6 +52,27 @@ import WorkflowListPage from '../pages/workflow/ListPage'
 import TemplateListPage from '../pages/workflow/TemplateListPage'
 import WorkflowEditor from '../pages/workflow/WorkflowEditor'
 
+// V30.0 可观测性/告警
+import ObservabilityDashboard from '../pages/ops/ObservabilityDashboard'
+import AlertRulePage from '../pages/ops/AlertRulePage'
+import AlertChannelPage from '../pages/ops/AlertChannelPage'
+import AlertCenter from '../pages/ops/AlertCenter'
+
+// V30.0 事件管理
+import IncidentPage from '../pages/ops/IncidentPage'
+import IncidentDetailPage from '../pages/ops/IncidentDetailPage'
+import PostmortemPage from '../pages/ops/PostmortemPage'
+
+// V30.0 Feature Flag
+import FeatureFlagPage from '../pages/ops/FeatureFlagPage'
+import FlagDetailPage from '../pages/ops/FlagDetailPage'
+import FlagAnalyticsPage from '../pages/ops/FlagAnalyticsPage'
+
+// V30.0 运维增强
+import CommandAuditPage from '../pages/ops/CommandAuditPage'
+import SessionManagementPage from '../pages/ops/SessionManagementPage'
+import ApiChangeLogPage from '../pages/ops/ApiChangeLogPage'
+
 const LazyAnalyticsCopilotPage = lazy(() => import('../pages/ai/AnalyticsCopilotPage'))
 const LazyTriggerPage = lazy(() => import('../pages/workflow/TriggerPage'))
 const LazyNotificationHubPage = lazy(() => import('../pages/notification/NotificationHubPage'))
@@ -139,7 +160,24 @@ const appRoutes: RouteConfig[] = [
     component: LazyNotificationHubPage,
     lazy: true,
     skeletonType: 'list'
-  }
+  },
+  // V30.0 可观测性
+  { path: '/ops/dashboard', component: ObservabilityDashboard, skeletonType: 'dashboard' },
+  { path: '/ops/alert-rule', component: AlertRulePage, skeletonType: 'table' },
+  { path: '/ops/alert-channel', component: AlertChannelPage, skeletonType: 'table' },
+  { path: '/ops/alert-center', component: AlertCenter, skeletonType: 'table' },
+  // V30.0 事件管理
+  { path: '/incident', component: IncidentPage, skeletonType: 'table' },
+  { path: '/incident/:id', component: IncidentDetailPage, skeletonType: 'table' },
+  { path: '/incident/:id/postmortem', component: PostmortemPage, skeletonType: 'form' },
+  // V30.0 Feature Flag
+  { path: '/feature-flag', component: FeatureFlagPage, skeletonType: 'table' },
+  { path: '/feature-flag/:key', component: FlagDetailPage, skeletonType: 'form' },
+  { path: '/feature-flag/analytics/:key', component: FlagAnalyticsPage, skeletonType: 'dashboard' },
+  // V30.0 运维增强
+  { path: '/ops/command-audit', component: CommandAuditPage, skeletonType: 'table' },
+  { path: '/ops/session', component: SessionManagementPage, skeletonType: 'table' },
+  { path: '/ops/api-changelog', component: ApiChangeLogPage, skeletonType: 'table' }
 ]
 
 function PageElement({

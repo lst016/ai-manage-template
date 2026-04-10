@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type {AxiosInstance, AxiosRequestConfig} from 'axios'
 import {message} from 'antd'
 import type {ResultBean} from '@/types/global'
 import {toWooLoginPage} from '@/utils/wooUtils'
@@ -6,16 +7,33 @@ import {toWooLoginPage} from '@/utils/wooUtils'
 const globalURLStore: Record<string, number> = {}
 const returnFullResponse = false
 
-const request = axios.create({
+interface TypedRequest extends Omit<AxiosInstance, 'request' | 'get' | 'delete' | 'head' | 'post' | 'put' | 'patch'> {
+  request<T = unknown, R = T>(config: AxiosRequestConfig): Promise<R>
+  get<T = unknown, R = T>(url: string, config?: AxiosRequestConfig): Promise<R>
+  delete<T = unknown, R = T>(url: string, config?: AxiosRequestConfig): Promise<R>
+  head<T = unknown, R = T>(url: string, config?: AxiosRequestConfig): Promise<R>
+  post<T = unknown, R = T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<R>
+  put<T = unknown, R = T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<R>
+  patch<T = unknown, R = T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<R>
+}
+
+const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_APP_API_BASE,
-  timeout: 150000
+  timeout: 150000,
 })
 
 function handleFetchError(url: string) {
   globalURLStore[url] = (globalURLStore[url] ?? 0) + 1
 }
 
-request.interceptors.request.use((config) => {
+function isResultBean(payload: unknown): payload is ResultBean<unknown> {
+  return payload != null
+    && typeof payload === 'object'
+    && 'code' in payload
+    && typeof (payload as {code?: unknown}).code === 'number'
+}
+
+axiosInstance.interceptors.request.use((config) => {
   const timeZone = localStorage.getItem('timeZone')
   const userId = localStorage.getItem('userId')
   if (timeZone != null) (config.headers as Record<string, string>)['timeZone'] = timeZone
@@ -31,17 +49,23 @@ request.interceptors.request.use((config) => {
   return config
 })
 
-request.interceptors.response.use(
-  (res) => {
-    const data = res.data as ResultBean<unknown> | undefined
-    if (data && data.code !== 0) {
-      handleFetchError(res.config.url ?? '')
-      message.error(data.message ?? (data.data as string) ?? '未知错误')
-      return Promise.reject(data.message ?? data.data)
+axiosInstance.interceptors.response.use(
+  ((res: any) => {
+    const payload = res.data as unknown
+
+    if (isResultBean(payload)) {
+      if (payload.code !== 0) {
+        handleFetchError(res.config.url ?? '')
+        message.error(payload.message ?? (typeof payload.data === 'string' ? payload.data : '未知错误'))
+        return Promise.reject(payload.message ?? payload.data)
+      }
+      if (returnFullResponse) return payload
+      return payload.data
     }
-    if (returnFullResponse && data != null && typeof data === 'object') return data
-    return data != null && typeof data === 'object' && 'data' in data ? (data as ResultBean).data : res.data
-  },
+
+    if (returnFullResponse) return res
+    return payload
+  }) as any,
   (err) => {
     const url = err.config?.url ?? ''
     handleFetchError(url)
@@ -54,5 +78,7 @@ request.interceptors.response.use(
     return Promise.reject(err)
   }
 )
+
+const request = axiosInstance as TypedRequest
 
 export default request

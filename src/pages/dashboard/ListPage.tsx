@@ -29,7 +29,7 @@ export default function DashboardListPage() {
     setLoading(true);
     try {
       const res = await dashboardApi.list();
-      if (res.data) setDashboards(res.data);
+      setDashboards(res);
     } finally {
       setLoading(false);
     }

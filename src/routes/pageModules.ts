@@ -1,7 +1,7 @@
-import { createElement } from 'react'
-import { lowerFirst } from '@/utils'
+import {createElement} from 'react'
+import {lowerFirst} from '@/utils'
 
-const modules = import.meta.glob('../pages/**/*.tsx', { eager: true }) as Record<string, any>
+const modules = import.meta.glob('../pages/**/*.tsx', {eager: true}) as Record<string, any>
 
 function getRoutePath(p: string) {
   const normalized = p.replace(/\\/g, '/')
@@ -15,6 +15,7 @@ function getRoutePath(p: string) {
 export const pageComponentMap: Record<string, React.ComponentType> = {}
 
 const entries = Object.keys(modules)
+  .filter((p) => !p.replace(/\\/g, '/').includes('/pages/ops/'))
   .map((p) => {
     const mod = modules[p]
     if (!mod?.default) return null
@@ -22,7 +23,7 @@ const entries = Object.keys(modules)
     if (!path) return null
     const Comp = mod.default
     pageComponentMap[path] = Comp
-    return { id: path, path, element: createElement(Comp) }
+    return {id: path, path, element: createElement(Comp)}
   })
   .filter(Boolean)
 

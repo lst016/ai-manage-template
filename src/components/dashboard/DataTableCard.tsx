@@ -7,10 +7,15 @@ interface Props {
   card: DashboardCard;
 }
 
+interface TableQueryResult {
+  columns?: string[];
+  rows?: Record<string, unknown>[];
+}
+
 export default function DataTableCard({ card }: Props) {
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<any[]>([]);
-  const [columns, setColumns] = useState<ColumnsType<any>>([]);
+  const [data, setData] = useState<Record<string, unknown>[]>([]);
+  const [columns, setColumns] = useState<ColumnsType<Record<string, unknown>>>([]);
 
   useEffect(() => {
     loadTableData();
@@ -22,16 +27,14 @@ export default function DataTableCard({ card }: Props) {
       setLoading(true);
       const config = card.queryConfig;
       if (config.datasourceId && config.query) {
-        const res = await dashboardApi.query(config.dashboardId || 0, config.query);
-        if (res.data) {
-          const { columns: cols, rows } = res.data;
-          setData(rows || []);
-          setColumns((cols || []).map((col: string) => ({
-            title: col,
-            dataIndex: col,
-            key: col,
-          })));
-        }
+        const result = await dashboardApi.query(config.dashboardId || 0, config.query) as TableQueryResult;
+        const cols = result.columns || [];
+        setData(result.rows || []);
+        setColumns(cols.map((col) => ({
+          title: col,
+          dataIndex: col,
+          key: col,
+        })));
       }
     } catch (e) {
       console.error('Table data load failed', e);

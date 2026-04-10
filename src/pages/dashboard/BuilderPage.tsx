@@ -30,12 +30,12 @@ export default function BuilderPage() {
 
   const loadDashboards = async () => {
     const res = await dashboardApi.list();
-    if (res.data) setDashboards(res.data);
+    setDashboards(res);
   };
 
-  const handleCreate = async (values: any) => {
+  const handleCreate = async (values: Dashboard) => {
     const res = await dashboardApi.create(values);
-    if (res.data?.id) {
+    if (res.id) {
       message.success('创建成功');
       setModalVisible(false);
       loadDashboards();
@@ -43,8 +43,6 @@ export default function BuilderPage() {
   };
 
   const handleLayoutChange = (layout: Layout) => {
-    // layout is readonly LayoutItem[]
-    // Update card positions from layout
     const updatedCards = cards.map((card, index) => {
       const layoutItem = layout.find((l: LayoutItem) => l.i === String(card.id || index));
       if (layoutItem) {
@@ -70,9 +68,9 @@ export default function BuilderPage() {
       width: c.width,
       height: c.height,
     })));
-    await dashboardApi.update(currentDashboard.id, { 
-      ...currentDashboard, 
-      layoutConfig: layout 
+    await dashboardApi.update(currentDashboard.id, {
+      ...currentDashboard,
+      layoutConfig: layout,
     });
     message.success('保存成功');
   };
@@ -81,11 +79,7 @@ export default function BuilderPage() {
     setCurrentDashboard(d);
     if (d.id) {
       const res = await dashboardApi.getCards(d.id);
-      if (res.data) {
-        setCards(res.data);
-      } else {
-        setCards([]);
-      }
+      setCards(res || []);
     }
   };
 

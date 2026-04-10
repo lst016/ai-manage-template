@@ -21,10 +21,8 @@ export default function ChartCard({ card }: Props) {
       setLoading(true);
       const config = card.chartConfig;
       if (config.datasourceId && config.query) {
-        const res = await dashboardApi.query(config.dashboardId || 0, config.query);
-        if (res.data) {
-          setOption(buildChartOption(res.data, config.chartType || 'bar'));
-        }
+        const data = await dashboardApi.query(config.dashboardId || 0, config.query) as { labels?: unknown[]; values?: unknown[] };
+        setOption(buildChartOption(data, config.chartType || 'bar'));
       }
     } catch (e) {
       console.error('Chart data load failed', e);
@@ -33,7 +31,7 @@ export default function ChartCard({ card }: Props) {
     }
   };
 
-  const buildChartOption = (data: any, chartType: string) => {
+  const buildChartOption = (data: { labels?: unknown[]; values?: unknown[] }, chartType: string) => {
     return {
       title: { text: card.title },
       tooltip: {},
