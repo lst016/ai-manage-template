@@ -34,7 +34,6 @@ public class PipelineExecutor {
         
         PipelineExecution execution = new PipelineExecution();
         execution.setPipelineId(pipelineId);
-        execution.setPipelineId(pipelineId);
         ModelPipeline pipeline = pipelineRepository.findById(pipelineId).orElse(null);
         execution.setVersion(pipeline != null ? pipeline.getVersion() : "unknown");
         execution.setStatus("running");
@@ -43,7 +42,7 @@ public class PipelineExecutor {
         execution = executionRepository.save(execution);
         
         try {
-            List<PipelineNode> nodes = nodeRepository.findByPipelineId(pipelineId);
+            List<PipelineNode> nodes = nodeRepository.findByPipelineIdAndDeletedFalseOrderByOrderIndex(pipelineId);
             if (nodes.isEmpty()) {
                 execution.setStatus("completed");
                 execution.setOutputPayload("{\"result\": \"No nodes in pipeline\"}");

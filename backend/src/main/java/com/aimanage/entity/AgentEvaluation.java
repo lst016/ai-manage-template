@@ -18,19 +18,19 @@ public class AgentEvaluation {
     private Long agentId;
 
     @Column(columnDefinition = "JSON")
-    private String taskTemplate; // JSON array of tasks
+    private String taskTemplate;
 
     @Column(columnDefinition = "JSON")
-    private String successCriteria; // JSON
+    private String successCriteria;
 
     @Column(length = 20)
-    private String status = "PENDING"; // PENDING/RUNNING/COMPLETED/FAILED
+    private String status = "PENDING";
 
     @Column(precision = 5, scale = 2)
     private BigDecimal score;
 
     @Column(columnDefinition = "JSON")
-    private String results; // JSON detailed results
+    private String results;
 
     @Column(name = "started_at")
     private LocalDateTime startedAt;
@@ -40,6 +40,9 @@ public class AgentEvaluation {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "last_run_at")
+    private LocalDateTime lastRunAt;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -73,4 +76,11 @@ public class AgentEvaluation {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public LocalDateTime getLastRunAt() { return lastRunAt; }
+    public void setLastRunAt(LocalDateTime lastRunAt) { this.lastRunAt = lastRunAt; }
+
+    public enum EvaluationStatus {
+        DRAFT, RUNNING, COMPLETED, FAILED
+    }
 }

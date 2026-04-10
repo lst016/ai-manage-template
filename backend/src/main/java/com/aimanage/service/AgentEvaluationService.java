@@ -26,7 +26,7 @@ public class AgentEvaluationService {
         evaluation.setAgentId(agentId);
         evaluation.setTaskTemplate(taskTemplate);
         evaluation.setSuccessCriteria(successCriteria);
-        evaluation.setStatus(AgentEvaluation.EvaluationStatus.DRAFT);
+        evaluation.setStatus("DRAFT");
         evaluation.setScore(BigDecimal.ZERO);
         evaluation.setCreatedAt(LocalDateTime.now());
         return evaluationRepository.save(evaluation);
@@ -36,7 +36,7 @@ public class AgentEvaluationService {
         AgentEvaluation evaluation = evaluationRepository.findById(evaluationId)
                 .orElseThrow(() -> new RuntimeException("Evaluation not found: " + evaluationId));
         
-        evaluation.setStatus(AgentEvaluation.EvaluationStatus.RUNNING);
+        evaluation.setStatus("RUNNING");
         evaluation.setLastRunAt(LocalDateTime.now());
         evaluationRepository.save(evaluation);
         
@@ -45,9 +45,9 @@ public class AgentEvaluationService {
             
             BigDecimal score = calculateScore(evaluation.getSuccessCriteria(), taskResult);
             evaluation.setScore(score);
-            evaluation.setStatus(AgentEvaluation.EvaluationStatus.COMPLETED);
+            evaluation.setStatus("COMPLETED");
         } catch (Exception e) {
-            evaluation.setStatus(AgentEvaluation.EvaluationStatus.FAILED);
+            evaluation.setStatus("FAILED");
         }
         
         return evaluationRepository.save(evaluation);
@@ -110,7 +110,7 @@ public class AgentEvaluationService {
         return evaluationRepository.findByAgentId(agentId);
     }
     
-    public List<AgentEvaluation> getEvaluationsByStatus(AgentEvaluation.EvaluationStatus status) {
+    public List<AgentEvaluation> getEvaluationsByStatus(String status) {
         return evaluationRepository.findByStatus(status);
     }
     

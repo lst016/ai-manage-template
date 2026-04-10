@@ -26,7 +26,7 @@ public class AgentMarketplaceService {
         agent.setPrice(price);
         agent.setRating(BigDecimal.ZERO);
         agent.setInstallCount(0);
-        agent.setStatus(MarketplaceAgent.AgentMarketStatus.PUBLISHED);
+        agent.setStatus("PUBLISHED");
         agent.setPublishedAt(LocalDateTime.now());
         return marketplaceRepository.save(agent);
     }
@@ -67,20 +67,20 @@ public class AgentMarketplaceService {
     
     public List<MarketplaceAgent> getAgentsByCategory(String category) {
         return marketplaceRepository.findByStatusAndCategory(
-                MarketplaceAgent.AgentMarketStatus.PUBLISHED, category);
+                "PUBLISHED", category);
     }
     
     public List<MarketplaceAgent> getFeaturedAgents() {
         return marketplaceRepository.findTop10ByStatusOrderByInstallCountDesc(
-                MarketplaceAgent.AgentMarketStatus.PUBLISHED);
+                "PUBLISHED");
     }
     
     public List<MarketplaceAgent> getAllPublishedAgents() {
-        return marketplaceRepository.findByStatus(MarketplaceAgent.AgentMarketStatus.PUBLISHED);
+        return marketplaceRepository.findByStatus("PUBLISHED");
     }
     
     public List<String> getCategories() {
-        List<MarketplaceAgent> agents = marketplaceRepository.findByStatus(MarketplaceAgent.AgentMarketStatus.PUBLISHED);
+        List<MarketplaceAgent> agents = marketplaceRepository.findByStatus("PUBLISHED");
         return agents.stream()
                 .map(MarketplaceAgent::getCategory)
                 .filter(Objects::nonNull)
@@ -93,7 +93,7 @@ public class AgentMarketplaceService {
         MarketplaceAgent agent = marketplaceRepository.findById(marketplaceAgentId)
                 .orElseThrow(() -> new RuntimeException("Marketplace agent not found: " + marketplaceAgentId));
         
-        agent.setStatus(MarketplaceAgent.AgentMarketStatus.UNPUBLISHED);
+        agent.setStatus("UNPUBLISHED");
         return marketplaceRepository.save(agent);
     }
 }

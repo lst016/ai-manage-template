@@ -46,6 +46,8 @@ public class MarketplaceAgent {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+    @Column(name = "published_at")
+    private LocalDateTime publishedAt;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -85,4 +87,11 @@ public class MarketplaceAgent {
 
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    
+    public LocalDateTime getPublishedAt() { return publishedAt; }
+    public void setPublishedAt(LocalDateTime publishedAt) { this.publishedAt = publishedAt; }
+    
+    public enum AgentMarketStatus {
+        DRAFT, PUBLISHED, UNPUBLISHED
+    }
 }

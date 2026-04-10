@@ -59,7 +59,8 @@ public class ModelPipelineService {
     }
 
     public void deletePipeline(Long id) {
-        nodeRepository.findByPipelineId(id).forEach(node -> nodeRepository.delete(node));
+        nodeRepository.findByPipelineIdAndDeletedFalseOrderByOrderIndex(id)
+            .forEach(node -> nodeRepository.delete(node));
         versionRepository.findByPipelineIdOrderByCreatedAtDesc(id).forEach(v -> versionRepository.delete(v));
         pipelineRepository.deleteById(id);
     }
@@ -73,6 +74,7 @@ public class ModelPipelineService {
         node.setPositionY(positionY);
         node.setConfig(config);
         node.setNextNodeIds(nextNodeIds);
+        node.setDeleted(0);
         return nodeRepository.save(node);
     }
 
@@ -81,7 +83,11 @@ public class ModelPipelineService {
     }
 
     public void deleteNode(Long nodeId) {
-        nodeRepository.deleteById(nodeId);
+        nodeRepository.findByIdAndDeletedFalse(nodeId).ifPresent(node -> {
+            node.setDeleted(1);
+            node.setUpdatedAt(LocalDateTime.now());
+            nodeRepository.save(node);
+        });
     }
 
     public PipelineVersion createVersion(Long pipelineId, String version, String configSnapshot, String changelog) {
