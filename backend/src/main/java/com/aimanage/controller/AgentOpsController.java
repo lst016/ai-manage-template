@@ -5,7 +5,7 @@ import com.aimanage.service.AgentOpsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/agent-ops")
@@ -13,28 +13,42 @@ public class AgentOpsController {
     @Autowired
     private AgentOpsService service;
 
-    @PostMapping("/metrics")
-    public AgentMetrics recordMetric(@RequestBody java.util.Map<String, Object> body) {
-        return service.recordMetric(
-                Long.valueOf(body.get("agentId").toString()),
-                (String) body.get("metricType"),
-                new BigDecimal(body.get("metricValue").toString()),
-                (String) body.get("unit")
+    @GetMapping("/stats")
+    public Map<String, Object> getStats() {
+        return service.getStats();
+    }
+    
+    @GetMapping("/stats/{agentId}")
+    public Map<String, Object> getStatsByAgent(@PathVariable Long agentId) {
+        return service.getStatsByAgent(agentId);
+    }
+    
+    @GetMapping("/token-usage/{agentId}")
+    public List<Map<String, Object>> getTokenUsage(@PathVariable Long agentId) {
+        return service.getTokenUsage(agentId);
+    }
+    
+    @GetMapping("/response-time/{agentId}")
+    public Map<String, Object> getResponseTime(@PathVariable Long agentId) {
+        return service.getResponseTime(agentId);
+    }
+    
+    @PostMapping("/record")
+    public void recordMetric(@RequestBody Map<String, Object> data) {
+        service.recordMetric(
+            Long.valueOf(data.get("agentId").toString()),
+            (String) data.get("metricType"),
+            new BigDecimal(data.get("value").toString())
         );
     }
-
+    
     @GetMapping("/metrics/{agentId}")
     public List<AgentMetrics> getMetrics(@PathVariable Long agentId) {
         return service.getMetrics(agentId);
     }
 
-    @GetMapping("/metrics/{agentId}/{metricType}")
-    public List<AgentMetrics> getMetricsByType(@PathVariable Long agentId, @PathVariable String metricType) {
-        return service.getMetricsByType(agentId, metricType);
-    }
-
     @PostMapping("/status")
-    public AgentStatus updateStatus(@RequestBody java.util.Map<String, String> body) {
+    public AgentStatus updateStatus(@RequestBody Map<String, String> body) {
         return service.updateStatus(
                 Long.valueOf(body.get("agentId")),
                 body.get("status"),

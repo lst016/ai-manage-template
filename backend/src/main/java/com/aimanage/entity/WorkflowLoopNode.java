@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "sys_workflow_loop_node")
 @Data
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(exclude = {"workflowId", "nodeId", "nodeType", "nodeName", "config", "positionX", "positionY", "nextNodeIds", "createdAt", "loopExpression", "maxIterations", "currentIteration", "loopVariableName", "loopStatus", "loopResult", "startedAt", "finishedAt"})
 public class WorkflowLoopNode extends WorkflowNode {
     
     @Column(name = "loop_expression", columnDefinition = "TEXT")

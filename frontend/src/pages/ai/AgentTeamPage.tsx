@@ -23,8 +23,9 @@ const MODE_OPTIONS = [
 ];
 const STATUS_OPTIONS = [
   { value: 'ACTIVE', label: '激活', color: 'success' },
-  { value: 'INACTIVE', label: '未激活', color: 'default' },
-  { value: 'SUSPENDED', label: '暂停', color: 'warning' },
+  { value: 'DRAFT', label: '草稿', color: 'default' },
+  { value: 'PAUSED', label: '暂停', color: 'warning' },
+  { value: 'STOPPED', label: '停止', color: 'error' },
 ];
 const ROLE_OPTIONS = [
   { value: 'LEADER', label: 'Leader' },
@@ -34,8 +35,9 @@ const ROLE_OPTIONS = [
 function getStatusMeta(status?: TeamStatus) {
   switch (status) {
     case 'ACTIVE': return { color: 'success', label: '激活' };
-    case 'INACTIVE': return { color: 'default', label: '未激活' };
-    case 'SUSPENDED': return { color: 'warning', label: '暂停' };
+    case 'DRAFT': return { color: 'default', label: '草稿' };
+    case 'PAUSED': return { color: 'warning', label: '暂停' };
+    case 'STOPPED': return { color: 'error', label: '停止' };
     default: return { color: 'default', label: status ?? '未知' };
   }
 }
