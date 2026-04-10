@@ -209,6 +209,11 @@ const menuItems = [
         key: '/ops/api-changelog',
         icon: <HistoryOutlined />,
         label: 'API变更记录'
+      },
+      {
+        key: '/ops/agent-ops',
+        icon: <DashboardOutlined />,
+        label: 'Agent 运维'
       }
     ]
   },
@@ -421,6 +426,26 @@ const menuItems = [
         label: 'Agent 工作室'
       },
       {
+        key: '/ai/agent-team',
+        icon: <TeamOutlined />,
+        label: 'Agent 团队'
+      },
+      {
+        key: '/ai/agent-marketplace',
+        icon: <ShopOutlined />,
+        label: 'Agent 市场'
+      },
+      {
+        key: '/ai/agent-evaluation',
+        icon: <BarChartOutlined />,
+        label: 'Agent 评估'
+      },
+      {
+        key: '/ai/agent-ops',
+        icon: <DashboardOutlined />,
+        label: 'Agent 运维'
+      },
+      {
         key: '/ai/chatbot-builder',
         icon: <RobotOutlined />,
         label: '对话机器人构建器'
@@ -461,6 +486,40 @@ const menuItems = [
     key: '/system/api-lifecycle',
     icon: <ApiOutlined />,
     label: 'API 生命周期'
+  },
+  {
+    key: 'knowledge',
+    icon: <NodeIndexOutlined />,
+    label: '知识管理',
+    children: [
+      {
+        key: '/knowledge/graph-builder',
+        icon: <NodeIndexOutlined />,
+        label: '知识图谱构建器'
+      },
+      {
+        key: '/knowledge/graph-explore',
+        icon: <SearchOutlined />,
+        label: '图谱探索'
+      }
+    ]
+  },
+  {
+    key: 'ai-lifecycle',
+    icon: <ThunderboltOutlined />,
+    label: 'AI 生命周期',
+    children: [
+      {
+        key: '/ai/model-pipeline',
+        icon: <NodeIndexOutlined />,
+        label: '模型编排'
+      },
+      {
+        key: '/ai/pipeline-builder',
+        icon: <AppstoreOutlined />,
+        label: '流水线构建'
+      }
+    ]
   }
 ]
 

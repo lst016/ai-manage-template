@@ -204,7 +204,18 @@ const appRoutes: RouteConfig[] = [
   { path: '/governance/data-quality', component: DataQualityPage, skeletonType: 'table' },
   { path: '/ops/backup-management', component: BackupManagementPage, skeletonType: 'table' },
   { path: '/system/api-lifecycle', component: ApiLifecyclePage, skeletonType: 'table' },
-  { path: '/tools/es-search', component: EsSearchPage, skeletonType: 'table' }
+  { path: '/tools/es-search', component: EsSearchPage, skeletonType: 'table' },
+  // V34.0 Multi-Agent Orchestration + AgentOps
+  { path: '/ai/agent-team', component: lazy(() => import('../pages/ai/AgentTeamPage')), lazy: true, skeletonType: 'table' },
+  { path: '/ai/agent-marketplace', component: lazy(() => import('../pages/ai/AgentMarketplacePage')), lazy: true, skeletonType: 'card' },
+  { path: '/ai/agent-evaluation', component: lazy(() => import('../pages/ai/AgentEvaluationPage')), lazy: true, skeletonType: 'table' },
+  { path: '/ops/agent-ops', component: lazy(() => import('../pages/ops/AgentOpsPage')), lazy: true, skeletonType: 'dashboard' },
+  // V34.0 知识图谱
+  { path: '/knowledge/graph-builder', component: lazy(() => import('../pages/knowledge/GraphBuilderPage')), lazy: true, skeletonType: 'card' },
+  { path: '/knowledge/graph-explore', component: lazy(() => import('../pages/knowledge/GraphExplorePage')), lazy: true, skeletonType: 'table' },
+  // V34.0 模型编排
+  { path: '/ai/model-pipeline', component: lazy(() => import('../pages/ai/ModelPipelinePage')), lazy: true, skeletonType: 'table' },
+  { path: '/ai/pipeline-builder', component: lazy(() => import('../pages/ai/PipelineBuilderPage')), lazy: true, skeletonType: 'form' }
 ]
 
 function PageElement({
