@@ -1,11 +1,42 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V35.0 Phase 5 ✅ 完成 (2026-04-11 10:50)
-- **当前执行:** V35.0 Phase 5 - Agent Workflow 前端页面验证完成
-- **下个版本:** V35.0 Phase 6 (验收测试)
-- **上次执行:** 2026-04-11 10:50 - V35.0 Phase 5 前端验证 ✅
-- **检查结果:** V35.0 Phase 5 前端页面 + API 验证通过
+- **当前版本:** V2.1 ✅ 完成 (2026-04-11 15:20)
+- **当前执行:** V2.1 - 权限隔离 Phase 1-3 完成
+- **下个版本:** V36.0 Phase 2
+- **上次执行:** 2026-04-11 15:20 - V2.1 前后端代码完成，前端编译通过
+- **检查结果:** V2.1 后端代码完成 + 前端编译通过 ⚠️ Backend 需要重新编译
+
+## 🚀 V2.1 权限隔离 (2026-04-11)
+
+### 功能范围
+- 表级权限配置 (sys_user_permission, sys_role_permission_v2)
+- 字段级权限配置 (visible/editable)
+- 前端权限透传 (useTablePermission hook)
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 1 | 后端实现 (SQL/Entity/Repository/Service/Controller) | ✅ 完成 |
+| Phase 2 | 前端实现 (API/Hook/集成) | ✅ 完成 |
+| Phase 3 | 编译验证 | ✅ 前端通过 / ⚠️ 后端预存错误 |
+| Phase 4 | Git 提交 | ✅ 完成 |
+
+### 已完成文件
+- backend/sql/v2.1-permission.sql
+- backend/entity/UserPermission.java, RolePermission.java
+- backend/repository/UserPermissionRepository.java, RolePermissionRepository.java
+- backend/service/DynamicPermissionService.java
+- backend/controller/DynamicController.java (更新)
+- src/api/dynamicPermission.ts
+- src/hooks/useTablePermission.ts
+- src/pages/aiDynamic/DynamicTablePage.tsx (更新)
+
+### 待解决问题
+- ⚠️ Backend 有预存编译错误 (PipelineNode 6.java 等)，需要先修复才能重新编译
+- ⚠️ Backend 需要重启才能使用新代码
+
+---
 
 ## 🚀 V33.0 AI Agent Builder + Data Catalog + Real-time Collaboration (2026-04-11)
 
