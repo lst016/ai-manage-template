@@ -446,6 +446,26 @@ const menuItems = [
         label: 'Agent 运维'
       },
       {
+        key: '/ai/agent-workflow',
+        icon: <NodeIndexOutlined />,
+        label: 'Agent 工作流'
+      },
+      {
+        key: '/ai/agent-workflow-monitor',
+        icon: <BarChartOutlined />,
+        label: '执行监控'
+      },
+      {
+        key: '/ai/agent-memory',
+        icon: <BulbOutlined />,
+        label: 'Agent 记忆'
+      },
+      {
+        key: '/ai/agent-tool',
+        icon: <ToolOutlined />,
+        label: 'Agent 工具'
+      },
+      {
         key: '/ai/chatbot-builder',
         icon: <RobotOutlined />,
         label: '对话机器人构建器'

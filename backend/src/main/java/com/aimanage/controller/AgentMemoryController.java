@@ -12,6 +12,21 @@ public class AgentMemoryController {
     @Autowired
     private AgentMemoryService service;
     
+    @GetMapping("/list")
+    public Map<String, Object> listMemories(
+            @RequestParam(required = false) Long agentId,
+            @RequestParam(required = false) String memoryType) {
+        List<AgentMemory> memories;
+        if (agentId != null && memoryType != null) {
+            memories = service.getMemoriesByType(agentId, memoryType);
+        } else if (agentId != null) {
+            memories = service.getMemories(agentId);
+        } else {
+            memories = service.getAllMemories();
+        }
+        return Map.of("code", 0, "data", memories);
+    }
+
     @GetMapping("/{agentId}")
     public Map<String, Object> getMemories(@PathVariable Long agentId) {
         List<AgentMemory> memories = service.getMemories(agentId);

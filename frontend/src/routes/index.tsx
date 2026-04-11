@@ -11,6 +11,10 @@ import PromptManagementPage from '../pages/ai/PromptManagementPage'
 import AgentStudioPage from '../pages/ai/AgentStudioPage'
 import ChatbotBuilderPage from '../pages/ai/ChatbotBuilderPage'
 import ChatbotSimulatorPage from '../pages/ai/ChatbotSimulatorPage'
+import AgentWorkflowBuilderPage from '../pages/ai/AgentWorkflowBuilderPage'
+import AgentExecutionMonitorPage from '../pages/ai/AgentExecutionMonitorPage'
+import AgentMemoryPage from '../pages/ai/AgentMemoryPage'
+import AgentToolPage from '../pages/ai/AgentToolPage'
 import DynamicTablePage from '../pages/aiDynamic'
 import FeedbackStatsPage from '../pages/aiFeedback/FeedbackStatsPage'
 import DataLineagePage from '../pages/analytics/DataLineagePage'
@@ -215,7 +219,14 @@ const appRoutes: RouteConfig[] = [
   { path: '/knowledge/graph-explore', component: lazy(() => import('../pages/knowledge/GraphExplorePage')), lazy: true, skeletonType: 'table' },
   // V34.0 模型编排
   { path: '/ai/model-pipeline', component: lazy(() => import('../pages/ai/ModelPipelinePage')), lazy: true, skeletonType: 'table' },
-  { path: '/ai/pipeline-builder', component: lazy(() => import('../pages/ai/PipelineBuilderPage')), lazy: true, skeletonType: 'form' }
+  { path: '/ai/pipeline-builder', component: lazy(() => import('../pages/ai/PipelineBuilderPage')), lazy: true, skeletonType: 'form' },
+  // V35.0 Agent Workflow
+  { path: '/ai/agent-workflow', component: AgentWorkflowBuilderPage, skeletonType: 'form' },
+  { path: '/ai/agent-workflow/:id', component: AgentWorkflowBuilderPage, skeletonType: 'form' },
+  { path: '/ai/agent-workflow-monitor', component: AgentExecutionMonitorPage, skeletonType: 'table' },
+  // V35.0 Agent Memory & Tools
+  { path: '/ai/agent-memory', component: AgentMemoryPage, skeletonType: 'table' },
+  { path: '/ai/agent-tool', component: AgentToolPage, skeletonType: 'table' },
 ]
 
 function PageElement({

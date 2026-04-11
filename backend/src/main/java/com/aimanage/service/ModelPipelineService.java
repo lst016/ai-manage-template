@@ -70,8 +70,8 @@ public class ModelPipelineService {
         node.setPipelineId(pipelineId);
         node.setNodeType(nodeType);
         node.setModelKey(modelKey);
-        node.setPositionX(positionX);
-        node.setPositionY(positionY);
+        node.setPositionX(positionX != null ? positionX.doubleValue() : null);
+        node.setPositionY(positionY != null ? positionY.doubleValue() : null);
         node.setConfig(config);
         node.setNextNodeIds(nextNodeIds);
         node.setDeleted(0);

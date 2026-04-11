@@ -12,6 +12,10 @@ public class AgentMemoryService {
     @Autowired
     private AgentMemoryRepository memoryRepository;
     
+    public List<AgentMemory> getAllMemories() {
+        return memoryRepository.findAll();
+    }
+
     public List<AgentMemory> getMemories(Long agentId) {
         return memoryRepository.findByAgentId(agentId);
     }
