@@ -1,8 +1,9 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V36.0 Phase 2-5 后端开发中
+- **当前版本:** V36.0 Phase 2-5 后端已完成
 - **下个版本:** V36.0 Phase 6 (前端页面)
+- **最新提交:** c4bfab3 feat(V36.0): Phase 2-5 后端完成
 
 ## 🚀 V36.0 Phase 2-5 后端并行开发 (2026-04-11 18:40 → 19:07 完成)
 - [x] Phase 2: AutoML 后端 (subagent: v36-phase2-automl) ✅ 完成 (2m28s)
@@ -197,7 +198,7 @@
 
 ## 版本计划
 ```
-V1.0 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅ → V28.0 ✅ → V29.0 ✅ → V30.0 ✅ → V31.0 ✅ → V32.0 Phase 7 ✅
+V1.0 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅ → V28.0 ✅ → V29.0 ✅ → V30.0 ✅ → V31.0 ✅ → V32.0 ✅ → V33.0 ✅ → V35.0 ✅ → V36.0 Phase 2-5 ✅
 ```
 
 > **V1.1 备注**: V1.1 功能（AI 对话界面完善 + AI 条件推送 + 搜索/列动态化）已合并到 V16.0 实现
@@ -1945,3 +1946,73 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 - [x] Phase 5: 前端页面 (WorkflowBuilder + ExecutionMonitor) ✅ (2026-04-11)
 - [x] Phase 6: 验收测试 ✅ (2026-04-11)
 - [x] Phase 7: Git 提交 + 文档更新 ✅ (2026-04-11)
+
+---
+
+## 🚀 V36.0 AutoML + A/B Test + Funnel Analysis + Custom Metrics (2026-04-11 19:07)
+
+### 功能范围
+- F1: AutoML 后端 - 训练任务/数据集/模型版本/评估指标
+- F2: A/B Test 后端 - 实验/变体/结果/流量分配
+- F3: Funnel Analysis 后端 - 漏斗步骤/结果/留存队列
+- F4: Custom Metrics 后端 - 自定义指标/计算/值追踪
+
+### 阶段计划
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| Phase 2 | AutoML 后端 | ✅ 完成 |
+| Phase 3 | A/B Test 后端 | ✅ 完成 |
+| Phase 4 | Funnel Analysis 后端 | ✅ 完成 |
+| Phase 5 | Custom Metrics 后端 | ✅ 完成 |
+| Phase 6 | 前端页面 | ⏳ 待开发 |
+| Phase 7 | 验收测试 | ⏳ 待开发 |
+| Phase 8 | Git 提交 | ⏳ 待开发 |
+
+### 已完成: Phase 2 后端 - AutoML
+- [x] entity/MlDataset.java - 数据集实体
+- [x] entity/MlTrainingJob.java - 训练任务实体
+- [x] entity/MlModel.java - 模型实体
+- [x] entity/MlEvaluation.java - 评估指标实体
+- [x] repository/MlDatasetRepository.java, MlTrainingJobRepository.java, MlModelRepository.java, MlEvaluationRepository.java
+- [x] service/MlDatasetService.java, MlTrainingService.java, MlModelService.java, MlEvaluationService.java
+- [x] controller/MlTrainingController.java, MlModelController.java
+
+### 已完成: Phase 3 后端 - A/B Test
+- [x] entity/AbExperiment.java - AB实验实体
+- [x] entity/AbVariant.java - 实验变体实体
+- [x] entity/AbResult.java - 实验结果实体
+- [x] entity/AbAssignment.java - 流量分配实体
+- [x] repository/AbExperimentRepository.java, AbVariantRepository.java, AbResultRepository.java, AbAssignmentRepository.java
+- [x] service/AbTestService.java
+- [x] controller/AbTestController.java
+
+### 已完成: Phase 4 后端 - Funnel Analysis
+- [x] entity/FunnelStep.java - 漏斗步骤实体
+- [x] entity/FunnelResult.java - 漏斗结果实体
+- [x] entity/RetentionCohort.java - 留存队列实体
+- [x] repository/FunnelRepository.java, FunnelStepRepository.java, FunnelResultRepository.java, RetentionCohortRepository.java
+- [x] service/FunnelService.java, RetentionService.java
+- [x] controller/FunnelController.java
+
+### 已完成: Phase 5 后端 - Custom Metrics
+- [x] entity/CustomMetric.java - 自定义指标实体
+- [x] entity/MetricComputation.java - 指标计算实体
+- [x] entity/MetricValue.java - 指标值实体
+- [x] repository/CustomMetricRepository.java, MetricComputationRepository.java, MetricValueRepository.java
+- [x] service/CustomMetricService.java
+- [x] controller/CustomMetricController.java
+
+### 数据库表
+- [x] `sys_ml_dataset` ✅ | [x] `sys_ml_training_job` ✅ | [x] `sys_ml_model` ✅ | [x] `sys_ml_model_version` ✅ | [x] `sys_ml_training_metrics` ✅
+- [x] `sys_ab_experiment` ✅ | [x] `sys_ab_variant` ✅ | [x] `sys_ab_result` ✅ | [x] `sys_ab_assignment` ✅
+- [x] `sys_funnel` ✅ | [x] `sys_funnel_step` ✅ | [x] `sys_funnel_result` ✅ | [x] `sys_funnel_result_v2` ✅ | [x] `sys_funnel_v2` ✅
+- [x] `sys_custom_metric` ✅
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅ (BUILD SUCCESS)
+- [x] 前端 `pnpm run build` ✅ (11.81s, PWA generated)
+
+### Git Commit
+| Commit | 描述 | 时间 |
+|--------|------|------|
+| c4bfab3 | feat(V36.0): Phase 2-5 后端完成 - AutoML/A/B Test/Funnel Analysis/Custom Metrics | 2026-04-11 |
