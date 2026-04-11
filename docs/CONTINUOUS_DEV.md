@@ -198,7 +198,7 @@
 
 ## 版本计划
 ```
-V1.0 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅ → V28.0 ✅ → V29.0 ✅ → V30.0 ✅ → V31.0 ✅ → V32.0 ✅ → V33.0 ✅ → V35.0 ✅ → V36.0 Phase 2-5 ✅
+V1.0 ✅ → V2.0 ✅ → V2.1 ✅ → V3.0 ✅ → V3.1 ✅ → M3.2 ✅ → M3.3 ✅ → M3.4 ✅ → V3.5 ✅ → V3.6 ✅ → V3.7 ✅ → V3.8 ✅ → V4.0 ✅ → V5.0 ✅ → V6.0 ✅ → V7.0 ✅ → V8.0 ✅ → V9.0 ✅ → V10.0 ✅ → V11.0 ✅ → V12.0 ✅ → V13.0 ✅ → V14.0 ✅ → V15.0 ✅ → V16.0 ✅ → V17.0 ✅ → V18.0 ✅ → V19.0 ✅ → V20.0 ✅ → V21.0 ✅ → V22.0 ✅ → V22.1 ✅ → V23.0 ✅ → V24.0 ✅ → V25.0 ✅ → V26.0 ✅ → V27.0 ✅ → V28.0 ✅ → V29.0 ✅ → V30.0 ✅ → V31.0 ✅ → V32.0 ✅ → V33.0 ✅ → V34.0 ✅ → V35.0 ✅ → V36.0 Phase 2-5 ✅
 ```
 
 > **V1.1 备注**: V1.1 功能（AI 对话界面完善 + AI 条件推送 + 搜索/列动态化）已合并到 V16.0 实现
@@ -1870,6 +1870,49 @@ SenderSwitch, Sources, Suggestion, Think, ThoughtChain, Welcome, XProvider
 | Commit | 描述 | 时间 |
 |--------|------|------|
 | a24f091 | feat(V31.0): Enterprise DataOps + API Lifecycle 前后端完成 | 2026-04-10 |
+
+---
+
+## ✅ V34.0 知识图谱 + 模型编排 (2026-04-11 19:43)
+
+### 功能范围
+- F1: Enterprise Knowledge Graph - 知识图谱（实体/关系/属性/图查询）
+- F2: Model Pipeline - 模型编排流水线（Sequential/Parallel/Hierarchical）
+- F3: Model Router - 基于条件的模型路由选择
+
+### 已完成: 后端 (18个文件)
+- [x] `entity/KnowledgeGraph.java`, `entity/KgEntity.java`, `entity/KgRelation.java`, `entity/KgProperty.java`, `entity/KgQueryHistory.java`
+- [x] `entity/ModelPipeline.java`, `entity/PipelineNode.java`, `entity/PipelineVersion.java`, `entity/PipelineExecution.java`, `entity/ModelRouter.java`
+- [x] `repository/KnowledgeGraphRepository.java`, `KgEntityRepository.java`, `KgRelationRepository.java`, `KgPropertyRepository.java`
+- [x] `repository/ModelPipelineRepository.java`, `PipelineNodeRepository.java`, `ModelRouterRepository.java`
+- [x] `service/KnowledgeGraphService.java`, `GraphAnalyticsService.java`, `ModelPipelineService.java`, `PipelineExecutor.java`, `ModelRouterService.java`
+- [x] `controller/KnowledgeGraphController.java`, `GraphQueryController.java`, `ModelPipelineController.java`
+
+### 数据库表 (Phase 9 创建)
+- [x] `sys_knowledge_graph` ✅
+- [x] `sys_kg_entity` ✅
+- [x] `sys_kg_relation` ✅
+- [x] `sys_kg_property` ✅
+- [x] `sys_kg_query_history` ✅
+- [x] `sys_model_pipeline` ✅
+- [x] `sys_pipeline_node` ✅
+- [x] `sys_pipeline_version` ✅
+- [x] `sys_pipeline_execution` ✅
+- [x] `sys_model_router` ✅
+
+### API 验收
+| 接口 | 路径 | 结果 |
+|------|------|------|
+| 知识图谱列表 | GET /api/kg/graph/list | ✅ 返回数据 |
+| 添加实体 | POST /api/kg/graph/1/entity | ✅ id=1 created |
+| 添加关系 | POST /api/kg/graph/1/relation | ✅ id=1 created |
+| 流水线列表 | GET /api/pipeline/list | ✅ |
+| 路由列表 | GET /api/model-pipeline/router/list | ✅ |
+| 健康检查 | GET /api/health | ✅ UP |
+
+### 编译验收
+- [x] 后端 `mvn compile` ✅
+- [x] 前端 `pnpm run build` ✅ (10.70s, PWA generated)
 
 ---
 
