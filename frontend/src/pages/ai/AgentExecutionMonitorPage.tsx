@@ -56,11 +56,11 @@ const AgentExecutionMonitorPage: React.FC = () => {
   // Load workflows list
   const loadWorkflows = useCallback(async () => {
     try {
-      const res = await agentWorkflowApi.listWorkflows();
-      setWorkflows(res.data || []);
+      const res = await agentWorkflowApi.list();
+      setWorkflows(res.workflows || []);
       // Auto-select first workflow
-      if (!selectedWorkflowId && res.data?.length > 0) {
-        setSelectedWorkflowId(res.data[0].id);
+      if (!selectedWorkflowId && res.workflows?.length > 0) {
+        setSelectedWorkflowId(res.workflows[0].id);
       }
     } catch (err) {
       message.error('加载工作流列表失败');
@@ -74,10 +74,10 @@ const AgentExecutionMonitorPage: React.FC = () => {
       setLoading(true);
       const [execRes, statsRes] = await Promise.all([
         agentWorkflowApi.getExecutions(selectedWorkflowId),
-        agentWorkflowApi.getWorkflowStats(selectedWorkflowId),
+        agentWorkflowApi.getStats(selectedWorkflowId),
       ]);
-      setExecutions(execRes.data || []);
-      setStats(statsRes.data);
+      setExecutions(execRes.executions || []);
+      setStats(statsRes.stats);
     } catch (err) {
       message.error('加载执行记录失败');
     } finally {
@@ -90,7 +90,7 @@ const AgentExecutionMonitorPage: React.FC = () => {
     try {
       setDetailLoading(true);
       const res = await agentWorkflowApi.getExecution(executionId);
-      setSelectedExecution(res.data);
+      setSelectedExecution(res.execution);
     } catch (err) {
       message.error('加载执行详情失败');
     } finally {
@@ -103,7 +103,7 @@ const AgentExecutionMonitorPage: React.FC = () => {
     if (!selectedWorkflowId || !autoRefresh) return;
     try {
       const res = await agentWorkflowApi.getActiveExecution(selectedWorkflowId);
-      if (res.data) {
+      if (res.hasActive) {
         // Refresh executions if there's an active one
         loadExecutions();
       }
@@ -140,7 +140,7 @@ const AgentExecutionMonitorPage: React.FC = () => {
   // Re-execute workflow
   const handleReExecute = async (workflowId: number) => {
     try {
-      await agentWorkflowApi.executeWorkflow(workflowId);
+      await agentWorkflowApi.execute(workflowId);
       message.success('工作流已开始执行');
       loadExecutions();
     } catch (err) {
