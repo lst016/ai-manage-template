@@ -9,6 +9,7 @@ import { useAiQueryStore } from '@/store/useAiQueryStore'
 import type { Form as FormTypes } from '@/types'
 import { definePageMeta, useResponsive } from '@/hooks'
 import { getTableConfig } from '@/api/aiChat'
+import { useTablePermission } from '@/hooks/useTablePermission'
 import SearchForm from '@/components/common/searchForm'
 import type { SearchFormRef } from '@/components/common/searchForm'
 
@@ -49,6 +50,9 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
     // 动态配置状态
     const [searchColumns, setSearchColumns] = useState<FormTypes.BaseFormItemConfig[]>([])
     const [tableColumns, setTableColumns] = useState<{title: string; dataIndex: string; dataType?: string; queryType?: string; width?: number; [key: string]: any}[]>([])
+
+    // V2.1 权限控制
+    const { permission, filterColumns } = useTablePermission(tableName)
 
     const tableRef = useRef<CrudTableRef>(null)
 
@@ -127,12 +131,19 @@ export default function DynamicTablePage({ tableName, title, apiKey }: DynamicTa
         return { tableName, conditions, orders: aiOrders }
     }, [aiConditions, aiOrders, tableName])
 
-    // 渲染配置
+    // 渲染配置 - 根据权限过滤字段
     const renderConfig = () => {
-        return tableColumns.map((col: any) => ({
+        const columns = tableColumns.map((col: any) => ({
             ...col,
             dataType: col.dataType === 'dateTime' ? 'dateTime' : col.dataType
         }))
+
+        // 根据权限过滤字段 (V2.1)
+        if (permission?.fields) {
+            return filterColumns(columns)
+        }
+
+        return columns
     }
 
     // 移动端 AI 助手按钮

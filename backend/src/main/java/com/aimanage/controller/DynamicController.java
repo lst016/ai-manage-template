@@ -2,6 +2,7 @@ package com.aimanage.controller;
 
 import com.aimanage.dto.*;
 import com.aimanage.service.AiChatService;
+import com.aimanage.service.DynamicPermissionService;
 import com.aimanage.service.DynamicTableService;
 import com.aimanage.service.PermissionService;
 import org.springframework.web.bind.annotation.*;
@@ -17,11 +18,13 @@ public class DynamicController {
     private final DynamicTableService dynamicTableService;
     private final AiChatService aiChatService;
     private final PermissionService permissionService;
+    private final DynamicPermissionService dynamicPermissionService;
 
-    public DynamicController(DynamicTableService dynamicTableService, AiChatService aiChatService, PermissionService permissionService) {
+    public DynamicController(DynamicTableService dynamicTableService, AiChatService aiChatService, PermissionService permissionService, DynamicPermissionService dynamicPermissionService) {
         this.dynamicTableService = dynamicTableService;
         this.aiChatService = aiChatService;
         this.permissionService = permissionService;
+        this.dynamicPermissionService = dynamicPermissionService;
     }
 
     /**
@@ -108,10 +111,22 @@ public class DynamicController {
     }
 
     /**
-     * 获取表权限配置
+     * 获取表权限配置 (V2.1 新权限系统)
+     * 使用 sys_user_permission 和 sys_role_permission_v2 表
      */
     @GetMapping("/dynamic/permission/{tableName}")
     public Result<TablePermissionDTO> getTablePermission(
+            @PathVariable String tableName,
+            @RequestHeader(value = "X-User-Id", required = false, defaultValue = "1") Long userId) {
+        return Result.success(dynamicPermissionService.getTablePermission(tableName, userId));
+    }
+
+    /**
+     * 获取表权限配置 (兼容旧系统)
+     * 使用 sys_table_permission 和 sys_field_permission 表
+     */
+    @GetMapping("/dynamic/permission/legacy/{tableName}")
+    public Result<TablePermissionDTO> getTablePermissionLegacy(
             @PathVariable String tableName,
             @RequestHeader(value = "X-User-Id", required = false, defaultValue = "1") Long userId) {
         return Result.success(permissionService.getTablePermission(tableName, userId));
