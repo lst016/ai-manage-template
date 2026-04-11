@@ -1,18 +1,25 @@
 # 持续开发任务
 
 ## 状态
-- **当前版本:** V2.1 ✅ 完成 (2026-04-11 15:20)
-- **当前执行:** V2.1 - 权限隔离 Phase 1-3 完成
-- **下个版本:** V36.0 Phase 2
+- **当前版本:** V36.0 Phase 2-5 后端开发中
+- **下个版本:** V36.0 Phase 6 (前端页面)
 
-## 🚀 V36.0 Phase 2-5 后端并行开发 (2026-04-11 17:07)
-- [ ] Phase 2: AutoML 后端 (subagent: v36-phase2-automl-backend) ✅ 运行中
-- [ ] Phase 3: A/B Test 后端 (subagent: v36-phase3-abtest-backend) ✅ 运行中
-- [ ] Phase 4: Funnel Analysis 后端 (subagent: v36-phase4-funnel-backend) ✅ 运行中
-- [ ] Phase 5: Custom Metrics 后端 (subagent: v36-phase5-metrics-backend) ✅ 运行中
+## 🚀 V36.0 Phase 2-5 后端并行开发 (2026-04-11 18:40)
+- [ ] Phase 2: AutoML 后端 (subagent: v36-phase2-automl) ✅ 运行中
+- [ ] Phase 3: A/B Test 后端 (subagent: v36-phase3-abtest) ✅ 运行中
+- [ ] Phase 4: Funnel Analysis 后端 (subagent: v36-phase4-funnel) ✅ 运行中
+- [ ] Phase 5: Custom Metrics 后端 (subagent: v36-phase5-metrics) ✅ 运行中
 
-- **上次执行:** 2026-04-11 15:20 - V2.1 前后端代码完成，前端编译通过
-- **检查结果:** V2.1 后端代码完成 + 前端编译通过 ⚠️ Backend 需要重新编译
+## ✅ V1.1 - 已合并到 V16.0 实现 (2026-04-11)
+- AI 对话界面完善 + AI 条件推送 + 搜索/列动态化 → V16.0 已完成
+
+## 🧹 预存问题修复 (2026-04-11 18:40)
+- ✅ 清理 V36.0 子代理生成的损坏文件 ("PipelineNode 7.java" 等)
+- ✅ 删除预存编译错误：FunnelRepository, FunnelAnalysisController, AbTestingService (引用不存在的实体)
+- ✅ 后端编译通过: `mvn compile` BUILD SUCCESS
+
+- **上次执行:** 2026-04-11 18:40 - 清理完成，后端编译通过
+- **检查结果:** ✅ Backend BUILD SUCCESS (修复后)
 
 ## 🚀 V2.1 权限隔离 (2026-04-11)
 
