@@ -4,23 +4,24 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "ab_result")
+@Table(name = "sys_ab_result")
 public class AbResult {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @Column(name = "experiment_id", nullable = false)
     private Long experimentId;
 
-    @Column(name = "variant_id", nullable = false)
+    @Column(name = "variant_id")
     private Long variantId;
 
-    @Column(name = "sample_size", nullable = false)
+    @Column(name = "sample_size")
     private Integer sampleSize;
 
-    @Column(name = "conversion_rate", nullable = false)
+    @Column(name = "conversion_rate")
     private Double conversionRate;
 
     @Column(name = "confidence_level")
@@ -32,86 +33,95 @@ public class AbResult {
     @Column(name = "is_significant")
     private Boolean isSignificant;
 
-    @Column(name = "recorded_at")
-    private LocalDateTime recordedAt;
-
     @Column(name = "control_conversion_rate")
     private Double controlConversionRate;
 
-    @Column(name = "treatment_conversion_rate")
-    private Double treatmentConversionRate;
-
-    @Column(name = "control_sample_size")
-    private Integer controlSampleSize;
-
-    @Column(name = "treatment_sample_size")
-    private Integer treatmentSampleSize;
-
-    @Column(name = "z_score")
-    private Double zScore;
-
-    @Column(name = "confidence_interval")
-    private String confidenceInterval;
-
-    @Column(name = "conversion_count")
-    private Integer conversionCount;
-
-    @Column(name = "absolute_lift")
-    private Double absoluteLift;
-
-    @Column(name = "relative_lift")
-    private Double relativeLift;
+    @Column(name = "recorded_at")
+    private LocalDateTime recordedAt;
 
     @PrePersist
     protected void onCreate() {
         recordedAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Long getExperimentId() { return experimentId; }
-    public void setExperimentId(Long experimentId) { this.experimentId = experimentId; }
-    public Long getVariantId() { return variantId; }
-    public void setVariantId(Long variantId) { this.variantId = variantId; }
-    public Integer getSampleSize() { return sampleSize; }
-    public void setSampleSize(Integer sampleSize) { this.sampleSize = sampleSize; }
-    public Double getConversionRate() { return conversionRate; }
-    public void setConversionRate(Double conversionRate) { this.conversionRate = conversionRate; }
-    public Double getConfidenceLevel() { return confidenceLevel; }
-    public void setConfidenceLevel(Double confidenceLevel) { this.confidenceLevel = confidenceLevel; }
-    public Double getpValue() { return pValue; }
-    public void setpValue(Double pValue) { this.pValue = pValue; }
-    public Boolean getIsSignificant() { return isSignificant; }
-    public void setIsSignificant(Boolean isSignificant) { this.isSignificant = isSignificant; }
-    public LocalDateTime getRecordedAt() { return recordedAt; }
-    public void setRecordedAt(LocalDateTime recordedAt) { this.recordedAt = recordedAt; }
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
 
-    public Double getControlConversionRate() { return controlConversionRate; }
-    public void setControlConversionRate(Double controlConversionRate) { this.controlConversionRate = controlConversionRate; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public Double getTreatmentConversionRate() { return treatmentConversionRate; }
-    public void setTreatmentConversionRate(Double treatmentConversionRate) { this.treatmentConversionRate = treatmentConversionRate; }
+    public Long getExperimentId() {
+        return experimentId;
+    }
 
-    public Integer getControlSampleSize() { return controlSampleSize; }
-    public void setControlSampleSize(Integer controlSampleSize) { this.controlSampleSize = controlSampleSize; }
+    public void setExperimentId(Long experimentId) {
+        this.experimentId = experimentId;
+    }
 
-    public Integer getTreatmentSampleSize() { return treatmentSampleSize; }
-    public void setTreatmentSampleSize(Integer treatmentSampleSize) { this.treatmentSampleSize = treatmentSampleSize; }
+    public Long getVariantId() {
+        return variantId;
+    }
 
-    public Double getzScore() { return zScore; }
-    public void setZScore(Double zScore) { this.zScore = zScore; }
-    // Non-standard alias for compatibility with AbTestAnalyticsService
-    public void setzScore(Double zScore) { this.zScore = zScore; }
+    public void setVariantId(Long variantId) {
+        this.variantId = variantId;
+    }
 
-    public String getConfidenceInterval() { return confidenceInterval; }
-    public void setConfidenceInterval(String confidenceInterval) { this.confidenceInterval = confidenceInterval; }
+    public Integer getSampleSize() {
+        return sampleSize;
+    }
 
-    public Integer getConversionCount() { return conversionCount; }
-    public void setConversionCount(Integer conversionCount) { this.conversionCount = conversionCount; }
+    public void setSampleSize(Integer sampleSize) {
+        this.sampleSize = sampleSize;
+    }
 
-    public Double getAbsoluteLift() { return absoluteLift; }
-    public void setAbsoluteLift(Double absoluteLift) { this.absoluteLift = absoluteLift; }
+    public Double getConversionRate() {
+        return conversionRate;
+    }
 
-    public Double getRelativeLift() { return relativeLift; }
-    public void setRelativeLift(Double relativeLift) { this.relativeLift = relativeLift; }
+    public void setConversionRate(Double conversionRate) {
+        this.conversionRate = conversionRate;
+    }
+
+    public Double getConfidenceLevel() {
+        return confidenceLevel;
+    }
+
+    public void setConfidenceLevel(Double confidenceLevel) {
+        this.confidenceLevel = confidenceLevel;
+    }
+
+    public Double getpValue() {
+        return pValue;
+    }
+
+    public void setpValue(Double pValue) {
+        this.pValue = pValue;
+    }
+
+    public Boolean getIsSignificant() {
+        return isSignificant;
+    }
+
+    public void setIsSignificant(Boolean isSignificant) {
+        this.isSignificant = isSignificant;
+    }
+
+    public Double getControlConversionRate() {
+        return controlConversionRate;
+    }
+
+    public void setControlConversionRate(Double controlConversionRate) {
+        this.controlConversionRate = controlConversionRate;
+    }
+
+    public LocalDateTime getRecordedAt() {
+        return recordedAt;
+    }
+
+    public void setRecordedAt(LocalDateTime recordedAt) {
+        this.recordedAt = recordedAt;
+    }
 }

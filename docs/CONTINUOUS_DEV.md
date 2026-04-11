@@ -4,11 +4,11 @@
 - **当前版本:** V36.0 Phase 2-5 后端开发中
 - **下个版本:** V36.0 Phase 6 (前端页面)
 
-## 🚀 V36.0 Phase 2-5 后端并行开发 (2026-04-11 18:40)
-- [ ] Phase 2: AutoML 后端 (subagent: v36-phase2-automl) ✅ 运行中
-- [ ] Phase 3: A/B Test 后端 (subagent: v36-phase3-abtest) ✅ 运行中
-- [ ] Phase 4: Funnel Analysis 后端 (subagent: v36-phase4-funnel) ✅ 运行中
-- [ ] Phase 5: Custom Metrics 后端 (subagent: v36-phase5-metrics) ✅ 运行中
+## 🚀 V36.0 Phase 2-5 后端并行开发 (2026-04-11 18:40 → 19:07 完成)
+- [x] Phase 2: AutoML 后端 (subagent: v36-phase2-automl) ✅ 完成 (2m28s)
+- [x] Phase 3: A/B Test 后端 (subagent: v36-phase3-abtest) ✅ 完成 (2m17s)
+- [x] Phase 4: Funnel Analysis 后端 (subagent: v36-phase4-funnel) ✅ 完成 (2m9s)
+- [x] Phase 5: Custom Metrics 后端 (subagent: v36-phase5-metrics) ✅ 完成 (2m53s)
 
 ## ✅ V1.1 - 已合并到 V16.0 实现 (2026-04-11)
 - AI 对话界面完善 + AI 条件推送 + 搜索/列动态化 → V16.0 已完成
@@ -17,6 +17,9 @@
 - ✅ 清理 V36.0 子代理生成的损坏文件 ("PipelineNode 7.java" 等)
 - ✅ 删除预存编译错误：FunnelRepository, FunnelAnalysisController, AbTestingService (引用不存在的实体)
 - ✅ 后端编译通过: `mvn compile` BUILD SUCCESS
+- ✅ 新增 PipelineNode.java 实体（修复编译错误：PipelineNodeRepository 引用了不存在的实体）
+- ✅ 后端 `mvn compile` ✅ BUILD SUCCESS (2026-04-11 19:07)
+- ✅ 前端 `pnpm run build` ✅ (11.81s, PWA generated)
 
 - **上次执行:** 2026-04-11 18:40 - 清理完成，后端编译通过
 - **检查结果:** ✅ Backend BUILD SUCCESS (修复后)

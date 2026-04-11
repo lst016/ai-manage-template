@@ -8,9 +8,7 @@ import java.util.List;
 @Repository
 public interface AbExperimentRepository extends JpaRepository<AbExperiment, Long> {
 
-    List<AbExperiment> findByStatusOrderByStartDateDesc(AbExperiment.ExperimentStatus status);
+    List<AbExperiment> findByStatus(String status);
 
-    List<AbExperiment> findByStatus(AbExperiment.ExperimentStatus status);
-
-    List<AbExperiment> findAllByOrderByStartDateDesc();
+    List<AbExperiment> findAllByOrderByCreatedAtDesc();
 }
